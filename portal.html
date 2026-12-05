@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>Portal do fornecedor · Compras360JB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#0f1730;--mute:#5a6482;--line:#dfe4ef;--soft:#f4f6fb;--blue:#0b1f4b;--blue2:#1d3a8a;--acc:#e0115f;--ok:#127a4a;--bad:#b3123e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--soft);color:var(--ink);font:15px/1.5 "Red Hat Text",system-ui,sans-serif}
+header{background:var(--blue);color:#fff;padding:14px max(5vw,16px);display:flex;align-items:center;gap:10px}
+header b{font:700 19px "Red Hat Display",sans-serif}header small{display:block;opacity:.75;font-size:12px}
+main{max-width:860px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}
+h1{font:700 clamp(22px,3vw,28px)/1.15 "Red Hat Display",sans-serif;margin:0 0 4px}h2{font:700 17px "Red Hat Display",sans-serif;margin:0 0 10px}
+.muted{color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mute);font-size:13px;font-weight:600}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}td.n,th.n{text-align:right;white-space:nowrap}
+input,select,textarea{font:16px "Red Hat Text",sans-serif;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px;width:100%;background:#fff;color:var(--ink)}
+input.pr{max-width:150px;text-align:right}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+button{font:600 15px "Red Hat Text",sans-serif;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:12px 18px;min-height:46px;cursor:pointer}
+button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.total{font:700 24px "Red Hat Display",sans-serif;white-space:nowrap}
+.alert{border-left:4px solid var(--blue2);background:#eef2fc;padding:10px 12px;border-radius:6px}
+.alert.ok{border-color:var(--ok);background:#e6f6ee}.alert.bad{border-color:var(--bad);background:#fdecf0}
+footer{text-align:center;color:var(--mute);font-size:12px;padding:10px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;text-align:left}.stack td.n{text-align:left}input.pr{max-width:none}}
+</style>
+</head>
+<body>
+<header>
+  <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><g fill="#f7931e"><circle cx="20" cy="20" r="13"/><rect id="t" x="17" y="2" width="6" height="7" rx="1"/><use href="#t" transform="rotate(60 20 20)"/><use href="#t" transform="rotate(120 20 20)"/><use href="#t" transform="rotate(180 20 20)"/><use href="#t" transform="rotate(240 20 20)"/><use href="#t" transform="rotate(300 20 20)"/></g><circle cx="20" cy="20" r="9" fill="#1d4ed8"/><text x="20" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="monospace">&lt;/&gt;</text></svg>
+  <div><b>Compras360JB</b><small>Portal do fornecedor</small></div>
+</header>
+<main id="app"><div class="panel">Carregando a cotação…</div></main>
+<footer>Compras360JB v1.3.0 · DomDevLabs · domdevlabs@gmail.com</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SB_URL='https://hcyvrzjncsfrraadjmvf.supabase.co',SB_KEY='sb_publishable_DAQltYQi-54Pn3WoNm4Myw_IBMJpUcC';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const nBR=s=>{let t=String(s).trim().replace(/[R$\s]/g,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');return t===''?NaN:+t};
+const CONDS=['30 dias','28/56','45 dias','À vista -3%'];
+const app=$('#app'),token=new URLSearchParams(location.search).get('t')||'';
+const sb=window.supabase&&supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
+const msg=(t,cls)=>{app.innerHTML=`<div class="panel"><div class="alert ${cls||''}">${t}</div></div>`};
+async function abrir(){
+  if(!sb)return msg('Não foi possível conectar. Verifique sua internet e recarregue a página.','bad');
+  if(!/^[0-9a-f-]{36}$/i.test(token))return msg('Link inválido. Use o link completo recebido por e-mail.','bad');
+  const{data:c,error}=await sb.rpc('c360_portal_get',{p_token:token});
+  if(error)return msg('Não foi possível abrir a cotação agora. Tente novamente em alguns minutos.','bad');
+  if(!c)return msg('Este link de cotação não existe. Confira se copiou o endereço inteiro.','bad');
+  if(c.status==='encerrado')return msg(`A cotação <b>${esc(c.req_num)}</b> já foi encerrada. Obrigado pelo interesse.`);
+  if(c.expirado)return msg(`O prazo para responder a cotação <b>${esc(c.req_num)}</b> terminou.`,'bad');
+  const p=c.proposta||{},precos=p.precos||[];
+  app.innerHTML=`<div class="panel"><p class="muted" style="margin:0 0 4px">Pedido de cotação ${esc(c.req_num)} · rodada ${esc(c.rodada)}</p><h1>${esc(c.titulo)}</h1>
+    <p class="muted" style="margin:0">Obra: ${esc(c.obra)} · Fornecedor: <b>${esc(c.forn_nome)}</b> · responda até ${new Date(c.expira_em).toLocaleDateString('pt-BR')}</p>
+    ${c.status==='respondido'?'<p class="alert ok" style="margin-top:12px">Já recebemos sua proposta. Se quiser, ajuste os valores e envie de novo: vale a última enviada.</p>':''}</div>
+  <form class="panel" id="f" novalidate><h2>Sua proposta</h2>
+    <table class="stack"><thead><tr><th>Item</th><th class="n">Quantidade</th><th class="n">Preço unitário (R$)</th><th class="n">Total</th></tr></thead><tbody>
+    ${c.itens.map((i,k)=>`<tr><td>${esc(i.desc)}</td><td class="n">${Number(i.qtd).toLocaleString('pt-BR')} ${esc(i.un)}</td><td class="n"><input class="pr" inputmode="decimal" data-k="${k}" aria-label="Preço unitário de ${esc(i.desc)}" value="${precos[k]!=null?String(precos[k]).replace('.',','):''}"></td><td class="n" id="t${k}">—</td></tr>`).join('')}
+    </tbody></table>
+    <div class="f2" style="margin-top:14px"><label>Frete total (R$)<input id="fr" inputmode="decimal" value="${p.frete!=null?String(p.frete).replace('.',','):'0'}"></label><label>Prazo de entrega (dias)<input id="pz" type="number" min="0" value="${esc(p.prazo??7)}"></label><label>Condição de pagamento<select id="cd">${CONDS.map(x=>`<option${x===p.cond?' selected':''}>${x}</option>`).join('')}</select></label></div>
+    <label style="margin-top:12px">Observações (marca, validade da proposta, impostos inclusos…)<textarea id="ob" rows="3" maxlength="500">${esc(p.obs||'')}</textarea></label>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:16px"><div><span class="muted">Total da proposta</span><div class="total" id="tot">R$ 0,00</div></div><button id="env">Enviar proposta</button></div>
+    <p id="er" class="muted"></p></form>`;
+  const calc=()=>{let t=0;$$('.pr').forEach(i=>{const v=nBR(i.value),q=+c.itens[i.dataset.k].qtd,s=isNaN(v)?0:v*q;t+=s;$('#t'+i.dataset.k).textContent=isNaN(v)?'—':brl(s)});const fr=nBR($('#fr').value);t+=isNaN(fr)?0:fr;$('#tot').textContent=brl(t)};
+  $('#f').addEventListener('input',calc);calc();
+  $('#f').addEventListener('submit',async e=>{e.preventDefault();
+    const pr=$$('.pr').map(i=>nBR(i.value));if(pr.some(x=>isNaN(x)||x<0)){$('#er').textContent='Preencha o preço unitário de todos os itens (use 0 se não fornece o item).';return}
+    const fr=nBR($('#fr').value);
+    $('#env').disabled=true;$('#er').textContent='Enviando…';
+    const{data:r,error}=await sb.rpc('c360_portal_enviar',{p_token:token,p_proposta:{precos:pr,frete:isNaN(fr)?0:fr,prazo:+$('#pz').value||0,cond:$('#cd').value,obs:$('#ob').value}});
+    $('#env').disabled=false;
+    if(error||r!=='ok'){$('#er').textContent={encerrado:'Esta cotação foi encerrada.',expirado:'O prazo desta cotação terminou.',precos_invalidos:'Confira os preços informados.'}[r]||'Não foi possível enviar agora. Tente de novo.';return}
+    msg(`<b>Proposta enviada!</b> Obrigado, ${esc(c.forn_nome)}. Ela já está no mapa comparativo do comprador. Você pode abrir este mesmo link para ajustar enquanto a cotação estiver aberta.`,'ok');
+  });
+}
+abrir();
+}
+</script>
+</body>
+</html>
