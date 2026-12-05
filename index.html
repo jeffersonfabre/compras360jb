@@ -90,7 +90,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div><b>Compras<span class="n360">360</span>JB</b><small>Suprimentos de obra</small></div>
   </div>
   <nav id="nav"></nav>
-  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="34" height="32"><span>Desenvolvido por<br><b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.3.3</div>
+  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="34" height="32"><span>Desenvolvido por<br><b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.4.0</div>
 </aside>
 <main>
   <div class="top">
@@ -98,7 +98,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div class="who"><span id="net" class="pill"></span><span id="melbl">Usando como</span><select id="me" aria-label="Usuário atual" style="width:auto"></select><button id="sair" class="g" style="display:none">Sair</button></div>
   </div>
   <div class="wrap" id="view"></div>
-  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.3.3 · Dados de demonstração salvos só neste navegador. DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
+  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.4.0 · Dados de demonstração salvos só neste navegador. DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
 </main>
 </div>
 <dialog id="dlg"><form method="dialog" id="dlgf"><div class="mh"><h2 id="mt"></h2><button value="x" class="g" aria-label="Fechar">✕</button></div><div class="mb" id="mbody"></div><div class="mf" id="mfoot"></div></form></dialog>
@@ -279,7 +279,7 @@ function pendencias(){
 function seed(){
   const t=today(),cert=(o)=>Object.fromEntries(CERTS.map((c,i)=>[c,addDays(t,(o&&o[i]!=null)?o[i]:60+i*20)]));
   const REG=[['Metropolitana','g1','e1'],['Baixada','g2','e2'],['Serrana','g3','e3'],['Costa Verde e Interior','g4','e4']];
-  const users=[{id:'u1',nome:'Jefferson Fabre',cargo:'Administrador · Comprador',tipo:'operador',email:'jeffersonfabre@gmail.com'}];
+  const users=[{id:'u1',nome:'Jefferson Fabre',cargo:'Administrador · Comprador',assinatura:'Administração do sistema',tipo:'operador',admin:true,email:'jeffersonfabre@gmail.com'},{id:'rodrigo',nome:'Rodrigo Bernardo',cargo:'Administrador',assinatura:'Administração do sistema',tipo:'operador',admin:true,email:'zaynconsultoria@gmail.com'}];
   REG.forEach(([r,g,e])=>{users.push({id:e,nome:'Solicitação · Engenheiro Regional '+r,cargo:'Abre requisições e aprova boletins de medição',tipo:'operador',email:''})});
   users.push({id:'alm',nome:'Recebimento · Almoxarife Central',cargo:'Confere NF-e e movimenta estoque',tipo:'operador',email:''});
   REG.forEach(([r,g])=>{users.push({id:g,nome:'1ª assinatura · Gerente Regional '+r,cargo:'Aprova até a 1ª alçada e libera NF travada',tipo:'aprovador',email:''})});
@@ -287,6 +287,7 @@ function seed(){
   users.push({id:'cfo',nome:'3ª assinatura · Diretor Financeiro (CFO)',cargo:'Aprova acima da 2ª alçada',tipo:'aprovador',email:''});
   users.push({id:'fin',nome:'Pagamento · Analista Financeiro',cargo:'Baixa pagamentos e acompanha o caixa',tipo:'operador',email:''});
   users.push({id:'aud',nome:'Consulta · Auditoria Interna',cargo:'Somente leitura',tipo:'consulta',email:''});
+  users.forEach(u=>{u.assinatura=u.assinatura||({e:'Solicitação (abre requisições)',g:'1ª assinatura (gerente da obra)'}[u.id[0]])||({alm:'Recebimento (confere NF e estoque)',dir:'2ª assinatura (diretoria)',cfo:'3ª assinatura (CFO)',fin:'Pagamento (financeiro)',aud:'Somente consulta'}[u.id])||''});
   const OBR=[
    ['OB-01','Escola Municipal Vila Nova','Prefeitura de Duque de Caxias','escola',1,'RJ',1],
    ['OB-02','UBS Jardim Primavera','Prefeitura de Nova Iguaçu','ubs',1,'RJ',1],
@@ -390,19 +391,37 @@ const commit=m=>{save();render();if(m)toast(m)};
 const err=(id,m)=>{$('#'+id).textContent=m;return false};
 
 /* ---------- roteamento ---------- */
-const ROUTES=[['painel','Painel'],['requisicoes','Requisições'],['aprovacoes','Aprovações'],['pedidos','Pedidos e recebimento'],['orcamento','Orçamento e rastreio'],['estoque','Estoque'],['financeiro','Financeiro'],['contratos','Contratos'],['fornecedores','Fornecedores'],['despesas','Despesas'],['config','Configurações']];
+const ROUTES=[['painel','Painel'],['requisicoes','Requisições'],['aprovacoes','Aprovações'],['pedidos','Pedidos e recebimento'],['orcamento','Orçamento e rastreio'],['estoque','Estoque'],['financeiro','Financeiro'],['contratos','Contratos'],['fornecedores','Fornecedores'],['despesas','Despesas'],['config','Configurações'],['acessos','Pessoas e assinaturas']];
+const MODS=ROUTES.filter(r=>r[0]!=='acessos');
+const ASSIN=['Solicitação (abre requisições)','Recebimento (confere NF e estoque)','Compras (cota e emite OC)','1ª assinatura (gerente da obra)','2ª assinatura (diretoria)','3ª assinatura (CFO)','Aprovação de medições (engenheiro)','Pagamento (financeiro)','Somente consulta','Administração do sistema'];
+const defMods=t=>MODS.map(m=>m[0]).filter(k=>k!=='config'&&!(t==='aprovador'&&k==='estoque'));
+const simAdmin=()=>!ONLINE?!!me().admin:(isAdmin()&&S.me===REAL_ME);
+const userMods=u=>u.admin?MODS.map(m=>m[0]):(u.modulos&&u.modulos.length?u.modulos:defMods(u.tipo));
+const podeVer=k=>{if(k==='acessos')return simAdmin();if(simAdmin())return true;const u=me();if(k==='config')return !!u.admin;return userMods(u).includes(k)};
+const obraVis=(u,ob)=>u.admin||!u.escopo||u.escopo==='todas'||(u.obras||[]).includes(ob);
+function escopoS(){
+  const u=me();if(simAdmin()||u.admin||!u.escopo||u.escopo==='todas')return S;
+  const ok=ob=>(u.obras||[]).includes(ob);
+  const reqs=S.reqs.filter(r=>ok(r.cc)),nums=new Set(S.reqs.filter(r=>!ok(r.cc)).map(r=>r.num));
+  return{...S,obras:S.obras.filter(o=>ok(o.id)),reqs,orc:S.orc.filter(l=>ok(l.obra)),mov:S.mov.filter(m=>ok(m.obra)),pagar:S.pagar.filter(x=>!x.obra||ok(x.obra)),
+    contratos:S.contratos.filter(c=>c.tipo!=='empreitada'||ok(c.obra)),desp:S.desp.filter(d=>ok(d.cc)),log:S.log.filter(e=>!nums.has(e.ref))};
+}
 const route=()=>(location.hash||'#painel').slice(1);
 function render(){
+  const FULL=S;S=escopoS();try{render2()}finally{S=FULL}
+}
+function render2(){
   const rt=route(),base=rt.startsWith('req-')?'requisicoes':rt,pn=pendencias().length;
   const nfb=S.reqs.reduce((a,r)=>a+(r.pedido?.receb||[]).filter(x=>x.status==='Bloqueada').length,0);
   const irr=S.forn.filter(f=>compl(f).cls==='bad').length,venc=S.contratos.filter(c=>diff(today(),c.fim)<=60).length;
   const bd={aprovacoes:pn,pedidos:nfb,fornecedores:irr,contratos:venc};
-  $('#nav').innerHTML=ROUTES.map(([k,l])=>`<a href="#${k}" class="${k===base?'on':''}">${l}${bd[k]?`<span class="badge">${bd[k]}</span>`:''}</a>`).join('');
+  $('#nav').innerHTML=ROUTES.filter(([k])=>podeVer(k)).map(([k,l])=>`<a href="#${k}" class="${k===base?'on':''}">${l}${bd[k]?`<span class="badge">${bd[k]}</span>`:''}</a>`).join('');
   const sim=!ONLINE||isAdmin();$('#me').innerHTML=(sim?S.users:S.users.filter(u=>u.id===S.me)).map(u=>`<option value="${u.id}"${u.id===S.me?' selected':''}>${esc(u.nome)}</option>`).join('');$('#me').disabled=!sim;
   $('#melbl').textContent=ONLINE&&S.me!==REAL_ME?'Simulando':'Usando como';$('#sair').style.display=ONLINE?'':'none';if(!ONLINE)setNet('Modo demonstração','warn');
-  const V={painel,requisicoes,aprovacoes,pedidos,orcamento,estoque,financeiro,contratos,fornecedores,despesas,config}[base]||painel;
+  const V={painel,requisicoes,aprovacoes,pedidos,orcamento,estoque,financeiro,contratos,fornecedores,despesas,config,acessos}[base]||painel;
+  const libera=rt.startsWith('req-')?(podeVer('requisicoes')||podeVer('aprovacoes')):podeVer(base);
   $('#ttl').textContent=rt.startsWith('req-')?'Requisição':(ROUTES.find(r=>r[0]===base)||ROUTES[0])[1];
-  $('#view').innerHTML=rt.startsWith('req-')?detalhe(rt.slice(4)):V();
+  $('#view').innerHTML=!libera?`<div class="panel"><h2>Sem acesso a esta tela</h2><p class="muted">O seu perfil não inclui "${esc((ROUTES.find(r=>r[0]===base)||['',''])[1])}". Fale com o administrador em Pessoas e assinaturas.</p></div>`:rt.startsWith('req-')?detalhe(rt.slice(4)):V();
 }
 
 /* ---------- views ---------- */
@@ -507,6 +526,7 @@ function pedidos(){
 }
 let obraSel='OB-01';
 function orcamento(){
+  if(!S.obras.some(x=>x.id===obraSel&&x.controla)){const f=S.obras.find(x=>x.controla);if(f)obraSel=f.id}
   const o=OB(obraSel),L=S.orc.filter(l=>l.obra===obraSel);
   const line=l=>{let req=0,comp=0;S.reqs.forEach(r=>{if(r.status==='reprovada')return;r.itens.forEach((it,k)=>{if(it.orc!==l.id)return;req+=it.qtd;if(r.pedido)comp+=Math.max(0,it.qtd-recebido(r,k))*precoPed(r,k)})});const real=S.mov.filter(m=>m.tipo==='Entrada'&&m.orc===l.id).reduce((a,m)=>a+m.valor,0);const orc=l.qtd*l.preco;return{req,comp,real,orc,saldo:orc-comp-real}};
   const tot={orc:0,comp:0,real:0};
@@ -578,6 +598,34 @@ function config(){
   <div class="panel"><div class="ph"><div><h2>Dados</h2><p class="muted" style="margin:4px 0 0">${ONLINE?'Salvos no servidor (Supabase) e compartilhados entre os usuários.':'Modo demonstração: tudo fica salvo só neste navegador.'}</p></div><div class="row"><button data-a="exportar">Copiar backup (JSON)</button>${(!ONLINE||isAdmin())?'<button data-a="reset">Recriar dados de exemplo</button>':''}</div></div></div>`;
 }
 
+function papelTxt(u){return u.admin?'Administrador':LIC[u.tipo]}
+function assinaEm(u){
+  const g=S.obras.filter(o=>o.gerente===u.id&&o.controla),e=S.obras.filter(o=>o.eng===u.id&&o.controla),a=[];
+  if(g.length)a.push(`1ª assinatura em ${g.length} obra(s)`);
+  if(S.alcadas[1].user===u.id)a.push('2ª assinatura (diretoria) e liberação de estouro');
+  if(S.alcadas[2].user===u.id)a.push('3ª assinatura (CFO)');
+  if(e.length)a.push(`Medições em ${e.length} obra(s)`);
+  if(S.obras.some(o=>o.id==='ADM'&&o.gerente===u.id))a.push('Aprova compras da Administração central');
+  return a;
+}
+function acessos(){
+  const ap=S.users.filter(u=>u.tipo==='aprovador').map(u=>[u.id,u.nome]),op=S.users.filter(u=>u.tipo!=='consulta').map(u=>[u.id,u.nome]);
+  const regs=[...new Set(S.obras.map(o=>o.regiao||'—'))];
+  return `<div class="alert info">Aqui os administradores cadastram cada pessoa, a função dela, em que etapa ela assina e o que pode ver. Quem tiver e-mail entra no sistema com esse e-mail (Google ou link de acesso).</div>
+  <div class="panel"><div class="ph"><h2>Pessoas</h2><button class="p" data-a="pessoa">Incluir pessoa</button></div>
+  <table class="stack"><thead><tr><th>Nome</th><th>Função · etapa</th><th>E-mail de acesso</th><th>Perfil</th><th>Assina em</th><th>Pode ver</th><th></th></tr></thead><tbody>
+  ${S.users.map(u=>{const a=assinaEm(u),m=userMods(u),obs=u.admin||!u.escopo||u.escopo==='todas'?'Todas as obras':`${(u.obras||[]).length} obra(s)`;return`<tr><td><b>${esc(u.nome)}</b>${u.ativo===false?' '+tag('Inativo','bad'):''}</td><td>${esc(u.cargo||'')}<br><span class="muted">${esc(u.assinatura||'—')}</span></td><td>${u.email?esc(u.email):'<span class="muted">sem acesso</span>'}</td><td>${tag(papelTxt(u),u.admin?'acc':u.tipo==='aprovador'?'blue':u.tipo==='consulta'?'':'ok')}</td><td>${a.length?a.map(x=>esc(x)).join('<br>'):'<span class="muted">—</span>'}</td><td>${obs}<br><span class="muted">${m.length===MODS.length?'Todas as telas':m.length+' de '+MODS.length+' telas'}</span></td><td><button data-a="pessoa" data-id="${u.id}">Editar</button></td></tr>`}).join('')}
+  </tbody></table></div>
+  <div class="grid2"><div class="panel"><h2 style="margin-bottom:6px">Assinaturas por valor</h2><p class="muted" style="margin-top:0">Toda compra passa pelo gerente da obra. Acima dos limites, sobe para as próximas assinaturas.</p>
+   <div class="f2"><label>1ª assinatura (gerente da obra) até R$<input type="number" id="al0" value="${S.alcadas[0].ate}"></label><label>2ª assinatura até R$<input type="number" id="al1" value="${S.alcadas[1].ate}"></label>
+   <label>2ª assinatura — diretoria (também libera estouro)<select id="al1u">${opt(ap,S.alcadas[1].user)}</select></label><label>3ª assinatura — acima do limite (CFO)<select id="al2u">${opt(ap,S.alcadas[2].user)}</select></label></div>
+   <div class="row" style="margin-top:12px"><button class="p" data-a="salvarAlc">Salvar assinaturas</button></div></div>
+  <div class="panel"><h2 style="margin-bottom:6px">Quem assina em cada obra</h2><p class="muted" style="margin-top:0">Gerente = 1ª assinatura, libera NF travada e aprova reembolsos. Engenheiro = aprova boletins de medição.</p>
+   <div class="scroll" style="max-height:420px"><table><thead><tr><th>Obra</th><th>Gerente (1ª assinatura)</th><th>Engenheiro</th></tr></thead><tbody>
+   ${regs.map(rg=>`<tr class="grp"><td colspan="3">${esc(rg)}</td></tr>`+S.obras.filter(o=>(o.regiao||'—')===rg).map(o=>`<tr><td><b>${esc(o.id)}</b> ${esc(o.nome)}</td><td><select class="ob-g" data-id="${esc(o.id)}">${opt(ap,o.gerente)}</select></td><td><select class="ob-e" data-id="${esc(o.id)}">${opt(op,o.eng)}</select></td></tr>`).join('')).join('')}
+   </tbody></table></div><div class="row" style="margin-top:12px"><button class="p" data-a="salvarObrasAss">Salvar responsáveis das obras</button></div></div></div>`;
+}
+
 /* ---------- ações ---------- */
 const curReq=()=>{const rt=route();return rt.startsWith('req-')?S.reqs.find(r=>r.id===rt.slice(4)):null};
 const orcOpts=(obra,etapa)=>`<option value="">Outro (fora da planilha)</option>`+S.orc.filter(l=>l.obra===obra&&l.etapa===etapa).map(l=>`<option value="${l.id}">${esc(l.insumo)} · saldo ${num(l.qtd-usadoOrc(l.id))} ${esc(l.un)}</option>`).join('');
@@ -603,7 +651,7 @@ function lerPlanilha(rows){
   return{linhas,ignoradas};
 }
 const A={
- novaReq(){modal('Nova requisição de compra',`<label>Título<input id="q-t" placeholder="Ex.: Brita 1 para fundação do bloco B"></label><div class="f2"><label>Obra (centro de custo)<select id="q-cc">${opt(S.obras.map(o=>[o.id,o.id+' · '+o.nome]))}</select></label><label>Etapa do serviço<select id="q-et">${opt(ETAPAS.map(x=>[x,x]))}</select></label><label>Categoria<select id="q-c">${opt(['Materiais','Aço','Concreto','Elétrica','Asfalto','Pré-moldados','Escritório'].map(x=>[x,x]))}</select></label><label>Urgência<select id="q-u">${opt(['Baixa','Média','Alta'].map(x=>[x,x]),'Média')}</select></label><label>Entrega<select id="q-d">${opt([['obra','Aplicação direta no canteiro'],['central','Almoxarifado central']])}</select></label></div><label class="ck"><input type="checkbox" id="q-em"> Compra emergencial (exige justificativa)</label><label>Justificativa<textarea id="q-j" rows="2"></textarea></label><div id="its" style="display:grid;gap:8px"></div><button type="button" id="addIt">+ Adicionar item</button><p class="muted" id="q-err"></p>`,'Abrir requisição',()=>{
+ novaReq(){modal('Nova requisição de compra',`<label>Título<input id="q-t" placeholder="Ex.: Brita 1 para fundação do bloco B"></label><div class="f2"><label>Obra (centro de custo)<select id="q-cc">${opt(S.obras.filter(o=>obraVis(me(),o.id)).map(o=>[o.id,o.id+' · '+o.nome]))}</select></label><label>Etapa do serviço<select id="q-et">${opt(ETAPAS.map(x=>[x,x]))}</select></label><label>Categoria<select id="q-c">${opt(['Materiais','Aço','Concreto','Elétrica','Asfalto','Pré-moldados','Escritório'].map(x=>[x,x]))}</select></label><label>Urgência<select id="q-u">${opt(['Baixa','Média','Alta'].map(x=>[x,x]),'Média')}</select></label><label>Entrega<select id="q-d">${opt([['obra','Aplicação direta no canteiro'],['central','Almoxarifado central']])}</select></label></div><label class="ck"><input type="checkbox" id="q-em"> Compra emergencial (exige justificativa)</label><label>Justificativa<textarea id="q-j" rows="2"></textarea></label><div id="its" style="display:grid;gap:8px"></div><button type="button" id="addIt">+ Adicionar item</button><p class="muted" id="q-err"></p>`,'Abrir requisição',()=>{
    const itens=$$('.it').map(e=>({orc:e.querySelector('.i-o').value,desc:e.querySelector('.i-d').value.trim(),qtd:+e.querySelector('.i-q').value,un:e.querySelector('.i-u').value.trim()||'un',est:+e.querySelector('.i-e').value})).filter(i=>i.desc&&i.qtd>0);
    if(!v('q-t')||!itens.length)return err('q-err','Informe o título e pelo menos um item com quantidade.');
    if($('#q-em').checked&&!v('q-j'))return err('q-err','Compra emergencial precisa de justificativa.');
@@ -702,8 +750,36 @@ const A={
  dRepr(b){const d=S.desp.find(x=>x.id===b.dataset.id);d.status='reprovada';log(null,`${d.num} reprovada por ${me().nome}`);commit('Despesa reprovada')},
  salvarCfg(){S.alcadas[0].ate=+v('a0');S.alcadas[1].ate=+v('a1');S.alcadas[1].user=v('u1');S.alcadas[2].user=v('u2');S.erp=v('erp');$$('.lic').forEach(i=>S.lic[i.dataset.k]=+i.value);log(null,'Configurações atualizadas');commit('Configurações salvas')},
  novaObra(){const ap=S.users.filter(u=>u.tipo==='aprovador'),op=S.users.filter(u=>u.tipo==='operador');modal('Nova obra',`<div class="f2"><label>Código<input id="x-i" placeholder="OB-03"></label><label>Nome<input id="x-n"></label><label>Órgão contratante<input id="x-g"></label><label>Contrato<input id="x-c"></label><label>UF<select id="x-u">${opt(Object.keys(ALIQ).map(x=>[x,x]),'RJ')}</select></label><label>Gerente (aprovador)<select id="x-d">${opt(ap.map(u=>[u.id,u.nome]))}</select></label><label>Engenheiro<select id="x-e">${opt(op.map(u=>[u.id,u.nome]))}</select></label></div><label class="ck"><input type="checkbox" id="x-t" checked> Aplicar trava pela planilha orçamentária</label><p class="muted" id="x-x"></p>`,'Salvar',()=>{if(!v('x-i')||!v('x-n'))return err('x-x','Informe código e nome.');S.obras.push({id:v('x-i'),nome:v('x-n'),orgao:v('x-g')||'—',contrato:v('x-c')||'—',uf:v('x-u'),gerente:v('x-d'),eng:v('x-e'),controla:$('#x-t').checked});toast('Obra cadastrada. Importe a planilha em Orçamento.')})},
- novoUser(){A.editUser()},
- editUser(b){if(ONLINE&&!isAdmin())return toast('Só o administrador gerencia usuários');const u=b?S.users.find(x=>x.id===b.dataset.id):null;
+ pessoa(b){if(!simAdmin())return toast('Só administradores editam pessoas');const u=b&&b.dataset.id?S.users.find(x=>x.id===b.dataset.id):null;
+   const mods=u?userMods(u):defMods('operador'),esc_=u&&u.escopo==='obras',obs=new Set(u?.obras||[]);
+   const regs=[...new Set(S.obras.map(o=>o.regiao||'—'))];
+   modal(u?'Editar pessoa':'Incluir pessoa',`<div class="f2"><label>Nome<input id="pe-n" value="${esc(u?.nome||'')}"></label><label>Função / cargo<input id="pe-c" value="${esc(u?.cargo||'')}" placeholder="Ex.: Gerente regional Baixada"></label>
+   <label>Etapa em que assina<select id="pe-a">${opt([['','—'],...ASSIN.map(x=>[x,x])],u?.assinatura||'')}</select></label><label>E-mail de acesso<input type="email" id="pe-e" value="${esc(u?.email||'')}" placeholder="opcional"></label>
+   <label>Perfil<select id="pe-t">${opt([['operador','Opera (pede, cota, recebe)'],['aprovador','Aprova (assina compras)'],['consulta','Só consulta']],u?.tipo||'operador')}</select></label></div>
+   <label class="ck"><input type="checkbox" id="pe-adm"${u?.admin?' checked':''}> Administrador (vê tudo e edita pessoas e assinaturas)</label>
+   <label class="ck"><input type="checkbox" id="pe-at"${u?.ativo===false?'':' checked'}> Ativo (pode entrar no sistema)</label>
+   <h3>Obras que pode ver</h3><div class="row"><label class="ck"><input type="radio" name="pe-s" value="todas"${esc_?'':' checked'}> Todas</label><label class="ck"><input type="radio" name="pe-s" value="obras"${esc_?' checked':''}> Só as marcadas</label></div>
+   <div class="scroll" style="max-height:220px;border:1px solid var(--line);border-radius:8px;padding:8px">${regs.map(rg=>`<div class="muted" style="margin-top:6px"><b>${esc(rg)}</b></div>`+S.obras.filter(o=>(o.regiao||'—')===rg).map(o=>`<label class="ck"><input type="checkbox" class="pe-ob" value="${esc(o.id)}"${obs.has(o.id)?' checked':''}> ${esc(o.id)} · ${esc(o.nome)}</label>`).join('')).join('')}</div>
+   <h3>Telas que pode ver</h3><div class="f2">${MODS.map(([k,l])=>`<label class="ck"><input type="checkbox" class="pe-m" value="${k}"${mods.includes(k)?' checked':''}> ${l}</label>`).join('')}</div>
+   <p class="muted">Administrador vê todas as obras e telas, independentemente das marcações.</p><p class="muted" id="pe-x"></p>`,'Salvar',()=>{
+   if(!v('pe-n'))return err('pe-x','Informe o nome.');const em=v('pe-e').toLowerCase();if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return err('pe-x','E-mail inválido.');
+   if(em&&S.users.some(x=>x!==u&&(x.email||'').toLowerCase()===em))return err('pe-x','Esse e-mail já está em outra pessoa.');
+   const adm=$('#pe-adm').checked,at=$('#pe-at').checked;
+   if(u&&u.id===REAL_ME&&ONLINE&&(!adm||!at))return err('pe-x','Você não pode tirar o seu próprio acesso de administrador.');
+   const escopo=document.querySelector('input[name=pe-s]:checked').value,obras=$$('.pe-ob:checked').map(x=>x.value),modulos=$$('.pe-m:checked').map(x=>x.value);
+   if(escopo==='obras'&&!obras.length&&!adm)return err('pe-x','Marque pelo menos uma obra ou escolha "Todas".');
+   if(!modulos.length&&!adm)return err('pe-x','Marque pelo menos uma tela.');
+   const antigo=(u?.email||'').toLowerCase(),x=u||{id:uid()};
+   Object.assign(x,{nome:v('pe-n'),cargo:v('pe-c'),assinatura:v('pe-a'),tipo:v('pe-t'),email:em,admin:adm,ativo:at,escopo,obras,modulos});if(!u)S.users.push(x);
+   log(null,`${u?'Pessoa atualizada':'Pessoa incluída'}: ${x.nome} (${papelTxt(x)})`);
+   if(ONLINE&&sb){const ops=[];if(antigo&&antigo!==em)ops.push(sb.from('c360_membros').delete().eq('email',antigo));
+     if(em)ops.push(sb.from('c360_membros').upsert({email:em,nome:x.nome,papel:adm?'admin':x.tipo,user_key:x.id,ativo:at}));
+     Promise.all(ops).then(rs=>{const e=rs.find(r=>r&&r.error);toast(e?'Salvo, mas o acesso não foi atualizado: '+e.error.message:em?(at?'Salvo. Acesso liberado para '+em:'Salvo. Acesso bloqueado para '+em):'Pessoa salva')})}
+   else toast('Pessoa salva')})},
+ salvarAlc(){if(!simAdmin())return;S.alcadas[0].ate=+v('al0');S.alcadas[1].ate=+v('al1');S.alcadas[1].user=v('al1u');S.alcadas[2].user=v('al2u');log(null,'Assinaturas por valor atualizadas');commit('Assinaturas salvas')},
+ salvarObrasAss(){if(!simAdmin())return;$$('.ob-g').forEach(s=>{const o=S.obras.find(x=>x.id===s.dataset.id);if(o)o.gerente=s.value});$$('.ob-e').forEach(s=>{const o=S.obras.find(x=>x.id===s.dataset.id);if(o)o.eng=s.value});log(null,'Responsáveis pelas assinaturas das obras atualizados');commit('Responsáveis das obras salvos')},
+ novoUser(){A.pessoa()},
+ editUser(b){return A.pessoa(b);if(ONLINE&&!isAdmin())return toast('Só o administrador gerencia usuários');const u=b?S.users.find(x=>x.id===b.dataset.id):null;
    modal(u?'Editar usuário':'Novo usuário',`<div class="f2"><label>Nome<input id="y-n" value="${esc(u?.nome||'')}"></label><label>Cargo / etapa de assinatura<input id="y-c" value="${esc(u?.cargo||'')}"></label><label>Tipo de licença<select id="y-t">${opt(Object.entries(LIC),u?.tipo||'operador')}</select></label><label>E-mail de acesso (opcional)<input type="email" id="y-e" value="${esc(u?.email||'')}"></label></div><p class="muted">Com e-mail, a pessoa entra no sistema e recebe os avisos. Sem e-mail, o usuário fica só para simulação.</p><p class="muted" id="y-x"></p>`,'Salvar',()=>{
    if(!v('y-n'))return err('y-x','Informe o nome.');const em=v('y-e').toLowerCase();if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return err('y-x','E-mail inválido.');
    if(em&&S.users.some(x=>x!==u&&(x.email||'').toLowerCase()===em))return err('y-x','Esse e-mail já está em outro usuário.');
