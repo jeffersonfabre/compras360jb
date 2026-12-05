@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230b1f4b%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%23e0115f%22%20stroke-width%3D%223.5%22/%3E%3Crect%20x%3D%2221%22%20y%3D%2216%22%20width%3D%2220%22%20height%3D%2227%22%20rx%3D%222.5%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M25%2023H37M25%2028H34%22%20stroke%3D%22%239aa5c4%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2241%22%20r%3D%228%22%20fill%3D%22%23e0115f%22/%3E%3Cpath%20d%3D%22M36.3%2041l2.7%202.8%204.8-5.3%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
 <title>Portal do fornecedor · Compras360JB</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
@@ -32,15 +33,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .alert.ok{border-color:var(--ok);background:#e6f6ee}.alert.bad{border-color:var(--bad);background:#fdecf0}
 footer{text-align:center;color:var(--mute);font-size:12px;padding:10px}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;text-align:left}.stack td.n{text-align:left}input.pr{max-width:none}}
+.n360{color:#ff5c96}#gate .n360{color:#e0115f}
 </style>
 </head>
 <body>
 <header>
-  <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><g fill="#f7931e"><circle cx="20" cy="20" r="13"/><rect id="t" x="17" y="2" width="6" height="7" rx="1"/><use href="#t" transform="rotate(60 20 20)"/><use href="#t" transform="rotate(120 20 20)"/><use href="#t" transform="rotate(180 20 20)"/><use href="#t" transform="rotate(240 20 20)"/><use href="#t" transform="rotate(300 20 20)"/></g><circle cx="20" cy="20" r="9" fill="#1d4ed8"/><text x="20" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="monospace">&lt;/&gt;</text></svg>
-  <div><b>Compras360JB</b><small>Portal do fornecedor</small></div>
+  <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0b1f4b"/><circle cx="32" cy="32" r="22" fill="none" stroke="#e0115f" stroke-width="3.5"/><rect x="21" y="16" width="20" height="27" rx="2.5" fill="#fff"/><path d="M25 23H37M25 28H34" stroke="#9aa5c4" stroke-width="2" stroke-linecap="round"/><circle cx="40" cy="41" r="8" fill="#e0115f"/><path d="M36.3 41l2.7 2.8 4.8-5.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div><b>Compras<span class="n360">360</span>JB</b><small>Portal do fornecedor</small></div>
 </header>
 <main id="app"><div class="panel">Carregando a cotação…</div></main>
-<footer>Compras360JB v1.3.0 · DomDevLabs · domdevlabs@gmail.com</footer>
+<footer>Compras360JB v1.3.1 · DomDevLabs · domdevlabs@gmail.com</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
