@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Verificar guia de transporte · Compras360JB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#0f1730;--mute:#5a6482;--line:#dfe4ef;--soft:#f4f6fb;--blue:#00139e;--acc:#e10600;--ok:#127a4a;--bad:#b3123e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--soft);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif}
+header{background:var(--blue);color:#fff;padding:12px max(5vw,16px);display:flex;align-items:center;gap:10px;border-bottom:4px solid var(--acc)}
+header img{background:#fff;border-radius:6px;padding:3px;height:40px}header b{font:700 18px "Red Hat Display",sans-serif}header small{display:block;opacity:.8;font-size:12px}
+main{max-width:760px;margin:0 auto;padding:16px 14px 40px;display:grid;gap:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+h1{font:700 24px/1.15 "Red Hat Display",sans-serif;margin:0 0 4px}h2{font:700 17px "Red Hat Display",sans-serif;margin:0 0 8px}
+.muted{color:var(--mute);font-size:14px}
+form{display:flex;gap:8px;flex-wrap:wrap}input{font:18px "Red Hat Text",sans-serif;letter-spacing:1px;text-transform:uppercase;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:48px;flex:1 1 220px}
+button{font:700 16px "Red Hat Text",sans-serif;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:12px 18px;min-height:48px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.alert{border-left:4px solid var(--blue);background:#eef1fc;padding:12px;border-radius:6px}.alert.ok{border-color:var(--ok);background:#e6f6ee}.alert.bad{border-color:var(--bad);background:#fdecf0}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mute);font-size:13px}th,td{padding:7px 6px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right;white-space:nowrap}
+.sig{display:grid;gap:4px;border:1px solid var(--line);border-radius:10px;padding:12px}.sig b.c{color:var(--acc);letter-spacing:1px}
+footer{text-align:center;color:var(--mute);font-size:12px;padding:10px}footer img{vertical-align:middle;background:#fff;border-radius:6px;padding:2px;margin-right:4px}
+</style>
+</head>
+<body>
+<header><img src="logo-agabo.png" alt="Ágabo Construtora"><div><b>Verificar guia de transporte</b><small>Autenticidade de liberação e recebimento · Compras360JB</small></div></header>
+<main><div class="panel"><h2>Código de autenticação</h2><form id="f"><input id="c" placeholder="XXXX-XXXX-XXXX" aria-label="Código de autenticação" autocomplete="off"><button>Verificar</button></form><p class="muted">O código está impresso na guia em PDF, ao lado da liberação e do recebimento.</p></div><div id="r"></div></main>
+<footer><img src="logo-domdevlabs.png" alt="DomDevLabs" width="26" height="25"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com · Compras360JB v1.5.0</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SB_URL='https://hcyvrzjncsfrraadjmvf.supabase.co',SB_KEY='sb_publishable_DAQltYQi-54Pn3WoNm4Myw_IBMJpUcC';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:3});
+const dt=s=>new Date(s).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+const sb=window.supabase&&supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
+async function verificar(c){
+  c=c.trim().toUpperCase();if(!c)return;$('#r').innerHTML='<div class="panel">Verificando…</div>';
+  if(!sb){$('#r').innerHTML='<div class="panel"><div class="alert bad">Sem conexão.</div></div>';return}
+  const{data:x,error}=await sb.rpc('c360_gt_verificar',{p_codigo:c});
+  if(error){$('#r').innerHTML='<div class="panel"><div class="alert bad">Não foi possível verificar agora.</div></div>';return}
+  if(!x){$('#r').innerHTML=`<div class="panel"><div class="alert bad"><b>Código não encontrado.</b> O código ${esc(c)} não corresponde a nenhuma assinatura registrada. A guia pode ser falsa ou o código foi digitado errado.</div></div>`;return}
+  const L=x.liberacao||{},R=x.recebimento,its=L.itens||[];
+  $('#r').innerHTML=`<div class="panel"><div class="alert ok"><b>Autêntico.</b> O código pertence à ${x.etapa==='liberacao'?'liberação':'conferência de recebimento'} da guia <b>${esc(x.gt_num)}</b>, registrada pelo servidor.</div>
+   <h1 style="margin-top:12px">${esc(x.gt_num)}</h1><p class="muted" style="margin:0 0 10px">${esc(L.origem)} &gt; ${esc(L.destino)}${L.sobraDe?' · sobra da guia '+esc(L.sobraDe):''}</p>
+   <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${(x.assinaturas||[]).map(a=>`<div class="sig"><span class="muted">${a.etapa==='liberacao'?'1. Liberado por':'2. Recebido por'}</span><b>${esc(a.nome)}</b><span class="muted">${esc(a.email)} · ${dt(a.em)}</span><b class="c">${esc(a.codigo)}</b></div>`).join('')}${R?'':'<div class="sig"><span class="muted">2. Recebimento</span><b>Aguardando conferência</b></div>'}</div>
+   <h2 style="margin-top:14px">Itens</h2><table><thead><tr><th>Código</th><th>Descrição</th><th class="n">Enviado</th><th class="n">Recebido</th></tr></thead><tbody>
+   ${its.map((it,k)=>{const r=R?.itens?.[k];return`<tr><td>${esc(it.ins||'')}</td><td>${esc(it.desc)}${r?.obs?'<br><span class="muted">'+esc(r.obs)+'</span>':''}</td><td class="n">${nf(it.qtd)} ${esc(it.un)}</td><td class="n">${r?nf(r.qtd)+(r.ok?' ✓':' ✗'):'—'}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+$('#f').addEventListener('submit',e=>{e.preventDefault();verificar($('#c').value)});
+const c0=new URLSearchParams(location.search).get('c');if(c0){$('#c').value=c0;verificar(c0)}
+}
+</script>
+</body>
+</html>

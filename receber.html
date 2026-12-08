@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>Conferência de recebimento · Compras360JB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#0f1730;--mute:#5a6482;--line:#dfe4ef;--soft:#f4f6fb;--blue:#00139e;--acc:#e10600;--ok:#127a4a;--bad:#b3123e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--soft);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif}
+header{background:var(--blue);color:#fff;padding:12px max(5vw,16px);display:flex;align-items:center;gap:10px;border-bottom:4px solid var(--acc)}
+header img{background:#fff;border-radius:6px;padding:3px;height:40px}header b{font:700 18px "Red Hat Display",sans-serif}header small{display:block;opacity:.8;font-size:12px}
+main{max-width:760px;margin:0 auto;padding:16px 14px 40px;display:grid;gap:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+h1{font:700 24px/1.15 "Red Hat Display",sans-serif;margin:0 0 4px}h2{font:700 17px "Red Hat Display",sans-serif;margin:0 0 8px}
+.muted{color:var(--mute);font-size:14px}
+.it{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px}
+.it.nok{border-color:var(--acc);background:#fff5f5}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:600}.ck input{width:26px;height:26px;flex:none;margin:0;accent-color:var(--ok)}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+input,textarea{font:16px "Red Hat Text",sans-serif;border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%;color:var(--ink);background:#fff}
+button{font:700 16px "Red Hat Text",sans-serif;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:14px 18px;min-height:52px;width:100%;cursor:pointer}
+button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.alert{border-left:4px solid var(--blue);background:#eef1fc;padding:12px;border-radius:6px}.alert.ok{border-color:var(--ok);background:#e6f6ee}.alert.bad{border-color:var(--bad);background:#fdecf0}
+.cod{font:700 26px "Red Hat Display",sans-serif;letter-spacing:2px;color:var(--acc)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14px}dt{color:var(--mute)}dd{margin:0;font-weight:600}
+footer{text-align:center;color:var(--mute);font-size:12px;padding:10px}footer img{vertical-align:middle;background:#fff;border-radius:6px;padding:2px;margin-right:4px}
+</style>
+</head>
+<body>
+<header><img src="logo-agabo.png" alt="Ágabo Construtora"><div><b>Conferência de recebimento</b><small>Guia de transporte · Compras360JB</small></div></header>
+<main id="app"><div class="panel">Carregando a guia…</div></main>
+<footer><img src="logo-domdevlabs.png" alt="DomDevLabs" width="26" height="25"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com · Compras360JB v1.5.0</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SB_URL='https://hcyvrzjncsfrraadjmvf.supabase.co',SB_KEY='sb_publishable_DAQltYQi-54Pn3WoNm4Myw_IBMJpUcC';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:3});
+const dt=s=>new Date(s).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+const app=$('#app'),token=new URLSearchParams(location.search).get('t')||'';
+const sb=window.supabase&&supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
+const msg=(h,c)=>{app.innerHTML=`<div class="panel"><div class="alert ${c||''}">${h}</div></div>`};
+const verif=c=>location.origin+'/verificar.html?c='+encodeURIComponent(c);
+async function abrir(){
+  if(!sb)return msg('Sem conexão. Verifique a internet e recarregue.','bad');
+  if(!/^[0-9a-f-]{36}$/i.test(token))return msg('Link inválido. Use o link completo recebido por e-mail.','bad');
+  const{data:x,error}=await sb.rpc('c360_gt_receber_info',{p_token:token});
+  if(error)return msg('Não foi possível abrir a guia agora. Tente de novo em instantes.','bad');
+  if(!x)return msg('Este link de recebimento não existe.','bad');
+  const s=x.snapshot;
+  if(x.usado_em)return msg(`A guia <b>${esc(x.gt_num)}</b> já foi recebida em ${dt(x.usado_em)}.<br>Código de recebimento: <span class="cod">${esc(x.codigo||'')}</span><br><a href="${verif(x.codigo||'')}">Ver autenticidade</a>`,'ok');
+  app.innerHTML=`<div class="panel"><p class="muted" style="margin:0">Guia de transporte</p><h1>${esc(s.num)}</h1>
+   <dl><dt>Origem</dt><dd>${esc(s.origem)}</dd><dt>Destino</dt><dd>${esc(s.destino)}</dd><dt>Liberado por</dt><dd>${esc(s.autorizador)}</dd>${s.veiculo?`<dt>Veículo</dt><dd>${esc(s.veiculo)}</dd>`:''}${s.motorista?`<dt>Motorista</dt><dd>${esc(s.motorista)}</dd>`:''}<dt>Recebedor</dt><dd>${esc(x.recebedor||'')}</dd></dl>
+   ${s.obs?`<p class="muted">${esc(s.obs)}</p>`:''}</div>
+  <form class="panel" id="f" novalidate><h2>Confira item a item</h2><p class="muted" style="margin-top:0">Deixe marcado o que chegou certo. Se faltou ou chegou com avaria, desmarque e informe a quantidade recebida.</p>
+   <div style="display:grid;gap:10px">${s.itens.map((it,k)=>`<div class="it" id="b${k}"><label class="ck"><input type="checkbox" class="ok" data-k="${k}" checked><span>${esc(it.desc)}<br><span class="muted" style="font-weight:400">${esc(it.ins||'')} · enviado ${nf(it.qtd)} ${esc(it.un)}</span></span></label>
+     <div class="f2"><label>Recebido (${esc(it.un)})<input type="number" inputmode="decimal" step="any" min="0" class="q" data-k="${k}" value="${it.qtd}"></label><label>Observação<input class="o" data-k="${k}" placeholder="falta, avaria…"></label></div></div>`).join('')}</div>
+   <div class="f2" style="margin-top:12px"><label>Seu nome completo<input id="nm" value="${esc(x.recebedor||'')}" autocomplete="name"></label><label>Observação geral<input id="og"></label></div>
+   <p class="muted">Ao confirmar, o servidor registra data, hora e o seu e-mail (${'o mesmo que recebeu este link'}) e gera o código de recebimento.</p>
+   <button id="b">Conferi e recebi o material</button><p class="muted" id="er"></p></form>`;
+  const marca=()=>s.itens.forEach((it,k)=>{const ok=$(`.ok[data-k="${k}"]`).checked,q=+$(`.q[data-k="${k}"]`).value;$('#b'+k).classList.toggle('nok',!ok||q!==Number(it.qtd))});
+  $('#f').addEventListener('input',marca);$('#f').addEventListener('change',marca);
+  $('#f').addEventListener('submit',async e=>{e.preventDefault();
+    const itens=s.itens.map((it,k)=>({qtd:Number($(`.q[data-k="${k}"]`).value),ok:$(`.ok[data-k="${k}"]`).checked,obs:$(`.o[data-k="${k}"]`).value.trim()}));
+    if(itens.some(i=>isNaN(i.qtd)||i.qtd<0)){$('#er').textContent='Confira as quantidades.';return}
+    if(!$('#nm').value.trim()){$('#er').textContent='Informe seu nome.';return}
+    $('#b').disabled=true;$('#er').textContent='Registrando…';
+    const{data:r,error}=await sb.rpc('c360_gt_receber',{p_token:token,p_gt_id:null,p_itens:itens,p_nome:$('#nm').value.trim(),p_obs:$('#og').value.trim()});
+    $('#b').disabled=false;
+    if(error||r?.erro){$('#er').textContent={ja_recebida:'Esta guia já foi recebida.',itens_invalidos:'Confira as quantidades.',link_invalido:'Link inválido.'}[r?.erro]||'Não foi possível registrar. Tente de novo.';return}
+    msg(`<b>Recebimento registrado${r.status==='recebida_divergencia'?' com divergência':''}.</b><br>Guia ${esc(s.num)} · ${dt(r.em)}<br>Código de recebimento:<br><span class="cod">${esc(r.codigo)}</span><br><a href="${verif(r.codigo)}">Ver comprovante de autenticidade</a>`,r.status==='recebida'?'ok':'bad');
+  });
+}
+abrir();
+}
+</script>
+</body>
+</html>
