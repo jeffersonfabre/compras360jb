@@ -91,7 +91,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div><b>Compras<span class="n360">360</span>JB</b><small>Suprimentos de obra</small></div>
   </div>
   <nav id="nav"></nav>
-  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.6.0</div>
+  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.6.1</div>
 </aside>
 <main>
   <div class="top">
@@ -99,7 +99,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div class="who"><span id="net" class="pill"></span><span id="melbl">Usando como</span><select id="me" aria-label="Usuário atual" style="width:auto"></select><button id="sair" class="g" style="display:none">Sair</button></div>
   </div>
   <div class="wrap" id="view"></div>
-  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.6.0 · Dados de demonstração salvos só neste navegador. DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
+  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.6.1 · Dados de demonstração salvos só neste navegador. DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
 </main>
 </div>
 <dialog id="dlg"><form method="dialog" id="dlgf"><div class="mh"><h2 id="mt"></h2><button value="x" class="g" aria-label="Fechar">✕</button></div><div class="mb" id="mbody"></div><div class="mf" id="mfoot"></div></form></dialog>
@@ -284,6 +284,7 @@ function seed(){
   const REG=[['Metropolitana','g1','e1'],['Baixada','g2','e2'],['Serrana','g3','e3'],['Costa Verde e Interior','g4','e4']];
   const users=[{id:'u1',nome:'Jefferson Fabre',cargo:'Administrador · Comprador',assinatura:'Administração do sistema',tipo:'operador',admin:true,email:'jeffersonfabre@gmail.com'},{id:'rodrigo',nome:'Rodrigo Bernardo',cargo:'Administrador',assinatura:'Administração do sistema',tipo:'operador',admin:true,email:'zaynconsultoria@gmail.com'}];
   REG.forEach(([r,g,e])=>{users.push({id:e,nome:'Solicitação · Engenheiro Regional '+r,cargo:'Abre requisições e aprova boletins de medição',tipo:'operador',email:''})});
+  users.push({id:'hubaut',nome:'Liberação · Autorizador do Hub',cargo:'Libera a saída de material do Hub',assinatura:'Liberação do Hub (guias de transporte)',tipo:'operador',email:''});
   users.push({id:'alm',nome:'Recebimento · Almoxarife Central',cargo:'Confere NF-e e movimenta estoque',tipo:'operador',email:''});
   REG.forEach(([r,g])=>{users.push({id:g,nome:'1ª assinatura · Gerente Regional '+r,cargo:'Aprova até a 1ª alçada e libera NF travada',tipo:'aprovador',email:''})});
   users.push({id:'dir',nome:'2ª assinatura · Diretor de Operações',cargo:'Aprova até a 2ª alçada e libera estouro de planilha',tipo:'aprovador',email:''});
@@ -405,7 +406,7 @@ const err=(id,m)=>{$('#'+id).textContent=m;return false};
 /* ---------- roteamento ---------- */
 const ROUTES=[['painel','Painel'],['guias','Guia de Transporte'],['requisicoes','Requisições'],['aprovacoes','Aprovações'],['pedidos','Pedidos e recebimento'],['orcamento','Orçamento e rastreio'],['estoque','Estoque'],['financeiro','Financeiro'],['contratos','Contratos'],['catalogo','Catálogo de insumos'],['fornecedores','Fornecedores'],['despesas','Despesas'],['config','Configurações'],['acessos','Pessoas e assinaturas']];
 const MODS=ROUTES.filter(r=>r[0]!=='acessos');
-const ASSIN=['Solicitação (abre requisições)','Recebimento (confere NF e estoque)','Compras (cota e emite OC)','1ª assinatura (gerente da obra)','2ª assinatura (diretoria)','3ª assinatura (CFO)','Aprovação de medições (engenheiro)','Pagamento (financeiro)','Somente consulta','Administração do sistema'];
+const ASSIN=['Liberação do Hub (guias de transporte)','Solicitação (abre requisições)','Recebimento (confere NF e estoque)','Compras (cota e emite OC)','1ª assinatura (gerente da obra)','2ª assinatura (diretoria)','3ª assinatura (CFO)','Aprovação de medições (engenheiro)','Pagamento (financeiro)','Somente consulta','Administração do sistema'];
 const defMods=t=>MODS.map(m=>m[0]).filter(k=>k!=='config'&&!(t==='aprovador'&&k==='estoque'));
 const simAdmin=()=>!ONLINE?!!me().admin:(isAdmin()&&S.me===REAL_ME);
 const userMods=u=>u.admin?MODS.map(m=>m[0]):(u.modulos&&u.modulos.length?u.modulos:defMods(u.tipo));
@@ -668,8 +669,9 @@ function vuEm(local,desc){const e=allMov().filter(m=>m.local===local&&m.insumo==
 function saldosLocal(local){const g={};allMov().filter(m=>m.local===local).forEach(m=>{g[m.insumo]=g[m.insumo]||{desc:m.insumo,un:m.un,ins:m.ins,qtd:0};g[m.insumo].qtd+=(m.tipo==='Saída'?-1:1)*m.qtd});return Object.values(g).filter(x=>x.qtd>1e-9).sort((a,b)=>a.desc.localeCompare(b.desc))}
 const GT=id=>(S.guias||[]).find(g=>g.id===id);
 function cadeia(g){const up=[];let p=g;while(p&&p.sobraDe){p=GT(p.sobraDe);if(p)up.unshift(p)}const down=[];let c=g;for(;;){const n=(S.guias||[]).find(x=>x.sobraDe===c.id&&x.status!=='cancelada');if(!n)break;down.push(n);c=n}return up.concat([g],down)}
-const ehAutorizador=g=>ONLINE?(g.autorizador===REAL_ME&&S.me===REAL_ME):S.me===g.autorizador;
-const ehRecebedor=g=>{if(ONLINE)return S.me===REAL_ME&&(g.recebedor?.email||'').toLowerCase()===EMAIL;return g.recebedor?.user?S.me===g.recebedor.user:S.me==='u1'};
+const testeAss=()=>ONLINE&&isAdmin()&&S.me!==REAL_ME;
+const ehAutorizador=g=>ONLINE?((g.autorizador===REAL_ME&&S.me===REAL_ME)||(testeAss()&&S.me===g.autorizador)):S.me===g.autorizador;
+const ehRecebedor=g=>{if(ONLINE)return(S.me===REAL_ME&&(g.recebedor?.email||'').toLowerCase()===EMAIL)||(testeAss()&&(g.recebedor?.user?S.me===g.recebedor.user:false));return g.recebedor?.user?S.me===g.recebedor.user:S.me==='u1'};
 async function sha12(txt){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return(Math.random().toString(16)+Math.random().toString(16)).replace(/0\./g,'')}}
 const codFmt=h=>(h.slice(0,4)+'-'+h.slice(4,8)+'-'+h.slice(8,12)).toUpperCase();
 
@@ -699,11 +701,11 @@ function detalheGT(id){
   <div class="grid2">
    <div class="panel"><h2 style="margin-bottom:8px">1. Liberação</h2><p style="margin:0 0 6px">Responsável: <b>${esc(U(g.autorizador).nome)}</b></p>
     ${lb?`<div class="alert info">Liberado por <b>${esc(lb.nome)}</b> em ${fd(isoLocal(lb.em))}<br>Código de autenticação: <b style="font-size:17px;letter-spacing:1px">${esc(lb.codigo)}</b>${lb.demo?'<br><span class="muted">Modo demonstração: código não registrado no servidor.</span>':''}</div>`:
-     g.status==='cancelada'?'<p class="muted">Guia cancelada.</p>':ehAutorizador(g)?`<p class="muted">Ao liberar, o servidor registra seu e-mail, data e hora e gera o código de autenticação. O material sai do estoque de origem e o recebedor recebe o link de conferência por e-mail.</p><div class="row"><button class="p" data-a="liberarGT">Liberar e assinar</button><button data-a="cancelarGT">Cancelar guia</button></div>`:`<p class="muted">Aguardando ${esc(U(g.autorizador).nome)} entrar no sistema com o próprio e-mail e liberar.${ONLINE&&S.me!==REAL_ME?' A assinatura não pode ser feita em modo de simulação.':''}</p>`}
+     g.status==='cancelada'?'<p class="muted">Guia cancelada.</p>':ehAutorizador(g)?`${testeAss()?'<div class="alert" style="margin-bottom:8px"><b>Assinatura de teste.</b> Você está simulando este usuário. O servidor registra a liberação com o seu e-mail real e marca como TESTE no sistema, no PDF e na verificação.</div>':''}<p class="muted">Ao liberar, o servidor registra seu e-mail, data e hora e gera o código de autenticação. O material sai do estoque de origem e o recebedor recebe o link de conferência por e-mail.</p><div class="row"><button class="p" data-a="liberarGT">${testeAss()?'Liberar e assinar (teste)':'Liberar e assinar'}</button><button data-a="cancelarGT">Cancelar guia</button></div>`:`<p class="muted">Aguardando ${esc(U(g.autorizador).nome)} entrar no sistema com o próprio e-mail e liberar.${ONLINE&&S.me!==REAL_ME?' A assinatura não pode ser feita em modo de simulação.':''}</p>`}
    </div>
    <div class="panel"><h2 style="margin-bottom:8px">2. Recebimento e conferência</h2><p style="margin:0 0 6px">Recebedor: <b>${esc(g.recebedor?.nome||'')}</b> <span class="muted">${esc(g.recebedor?.email||'')}</span></p>
     ${rc?`<div class="alert ${g.status==='recebida'?'info':'bad'}">Recebido por <b>${esc(rc.nome)}</b> em ${fd(isoLocal(rc.em))}${g.status==='recebida_divergencia'?' <b>com divergência</b>':' com tudo conferido'}<br>Código de autenticação: <b style="font-size:17px;letter-spacing:1px">${esc(rc.codigo)}</b>${rc.obs?'<br>Obs.: '+esc(rc.obs):''}${rc.demo?'<br><span class="muted">Modo demonstração: código não registrado no servidor.</span>':''}</div>`:
-     g.status==='liberada'?(ehRecebedor(g)?`<p class="muted">Confira item a item o que chegou e confirme. O check final gera o código de recebimento.</p><button class="p" data-a="receberGT">Conferir e dar o recebido</button>`:`<p class="muted">O recebedor confere pelo link que chegou no e-mail dele${ONLINE?'':' (em demonstração, use o usuário do recebedor)'}.</p>${ONLINE&&!ro()?'<button data-a="reenviarGT">Reenviar link ao recebedor</button>':''}`):'<p class="muted">Liberada a guia, o recebedor confere e dá o check de recebido.</p>'}
+     g.status==='liberada'?(ehRecebedor(g)?`${testeAss()?'<div class="alert" style="margin-bottom:8px"><b>Recebimento de teste</b> simulando este usuário: fica marcado como TESTE.</div>':''}<p class="muted">Confira item a item o que chegou e confirme. O check final gera o código de recebimento.</p><button class="p" data-a="receberGT">${testeAss()?'Conferir e dar o recebido (teste)':'Conferir e dar o recebido'}</button>`:`<p class="muted">O recebedor confere pelo link que chegou no e-mail dele${ONLINE?'':' (em demonstração, use o usuário do recebedor)'}.</p>${ONLINE&&!ro()?'<button data-a="reenviarGT">Reenviar link ao recebedor</button>':''}`):'<p class="muted">Liberada a guia, o recebedor confere e dá o check de recebido.</p>'}
    </div></div>
   <div class="panel"><div class="row"><button class="b" data-a="pdfGT">Gerar PDF da guia</button>${lb?`<a class="btn" href="${esc(gtLink(lb.codigo))}" target="_blank" rel="noopener">Verificar autenticidade</a>`:''}${sobra&&!ro()?`<button class="p" data-a="sobraGT">Enviar sobra para outra obra</button>`:''}</div>
    ${sobra?`<p class="muted" style="margin:8px 0 0">Ainda há saldo destes itens em ${esc(g.destinoNome)}. Gere uma nova guia levando a sobra para outra obra: ela fica ligada a esta e aparece no rastreio acima.</p>`:''}</div>`;
@@ -726,12 +728,12 @@ function itemGuiaRow(origem,it){
 function dlGuia(origem){return `<datalist id="dl-gi">${saldosLocal(localNome(origem)).map(x=>`<option value="${esc(x.desc)}">${esc((x.ins||'')+' · saldo '+num(x.qtd)+' '+x.un)}</option>`).join('')}</datalist>`}
 function modalGuia(pre){
   const obs=OBA().filter(o=>o.id!=='ADM'),orig=pre?.origem||'HUB';
-  const pessoas=S.users.filter(u=>u.ativo!==false&&u.tipo!=='consulta'),comMail=ONLINE?pessoas.filter(u=>u.email):pessoas;
+  const pessoas=S.users.filter(u=>u.ativo!==false&&u.tipo!=='consulta'),comMail=ONLINE&&!isAdmin()?pessoas.filter(u=>u.email):pessoas;
   modal(pre?.sobraDe?'Nova guia — envio de sobra':'Nova guia de transporte',`<div class="f2"><label>Origem<select id="g-o"${pre?.sobraDe?' disabled':''}>${opt([['HUB',HUB],...obs.map(o=>[o.id,o.id+' · '+o.nome])],orig)}</select></label><label>Destino (obra)<select id="g-d">${opt(obs.filter(o=>o.id!==orig).map(o=>[o.id,o.id+' · '+o.nome]))}</select></label>
    <label>Previsão de entrega<input type="date" id="g-p" value="${today()}"></label><label>Veículo / placa<input id="g-v" placeholder="Ex.: Caminhão baú ABC-1D23"></label><label>Motorista<input id="g-m"></label></div>
    <div id="g-its" style="display:grid;gap:8px">${(pre?.itens||[null]).map(it=>itemGuiaRow(orig,it)).join('')}</div>${dlGuia(orig)}<button type="button" id="g-add">+ Adicionar item</button>
-   <h3>Quem libera e quem recebe</h3><div class="f2"><label>Autorizado por (assina a liberação)<select id="g-a">${opt(comMail.map(u=>[u.id,u.nome+' · '+u.email]),comMail.some(u=>u.id===REAL_ME)?REAL_ME:'')}</select></label>
-   <label>Recebedor na obra<select id="g-r">${opt([...comMail.map(u=>[u.id,u.nome+' · '+u.email]),['ext','Outra pessoa (informar abaixo)']])}</select></label></div>
+   <h3>Quem libera e quem recebe</h3><div class="f2"><label>Autorizado por (assina a liberação)<select id="g-a">${opt(comMail.map(u=>[u.id,u.nome+(u.email?' · '+u.email:' · sem e-mail (só teste)')]),comMail.some(u=>u.id==='hubaut')&&orig==='HUB'?'hubaut':comMail.some(u=>u.id===REAL_ME)?REAL_ME:'')}</select></label>
+   <label>Recebedor na obra<select id="g-r">${opt([...comMail.map(u=>[u.id,u.nome+(u.email?' · '+u.email:' · sem e-mail (só teste)')]),['ext','Outra pessoa (informar abaixo)']])}</select></label></div>
    <div class="f2" id="g-ext" style="display:none"><label>Nome do recebedor<input id="g-rn"></label><label>E-mail do recebedor<input type="email" id="g-re"></label></div>
    <label>Observações<textarea id="g-obs" rows="2">${esc(pre?.obs||'')}</textarea></label>
    <p class="muted">Só quem tem e-mail cadastrado pode assinar: o autorizador libera logado no sistema e o recebedor confere pelo link que chega no e-mail dele.</p><p class="muted" id="g-x"></p>`,'Salvar guia',()=>{
@@ -794,6 +796,7 @@ async function pdfGuia(g){
     d.text(['Leia o QR Code ou acesse '+gtLink('').replace('?c=',''),'e informe o código de liberação ou de recebimento.','Os códigos são gerados e registrados pelo servidor no momento','em que cada pessoa assina no sistema.'],42,y+11);}
   else{d.setFontSize(8.5);d.setTextColor(90,100,130);d.text('Guia ainda não liberada: sem código de autenticação. Não transporte o material antes da liberação.',12,y+6)}
   if(lb?.demo||rc?.demo){d.setTextColor(...VM);d.setFontSize(8);d.text('Gerada em modo demonstração: códigos não registrados no servidor.',12,y+32)}
+  if(lb?.teste||rc?.teste){d.setTextColor(...VM);d.setFont('helvetica','bold');d.setFontSize(9);d.text('ASSINATURA DE TESTE: feita por administrador simulando o responsável ('+(lb?.teste?lb.email:rc.email)+'). Não vale como liberação real.',12,y+36,{maxWidth:186});d.setFont('helvetica','normal')}
   const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setDrawColor(220,225,236);d.line(12,284,W-12,284);if(dev)d.addImage(dev,'PNG',12,285.5,6,5.7);d.setFontSize(7.5);d.setTextColor(90,100,130);
     d.text('Desenvolvido por DomDevLabs · domdevlabs@gmail.com',dev?19.5:12,289.5);d.text(`Compras360JB · ${g.num} · página ${i} de ${n}`,W-12,289.5,{align:'right'})}
   d.save(`Guia-${g.num}.pdf`);toast('PDF gerado: Guia-'+g.num+'.pdf');
@@ -833,8 +836,8 @@ const A={
    for(const it of g.itens){const s=saldoEm(g.origemNome,it.desc);if(it.qtd>s+1e-9)return toast(`Saldo insuficiente de ${it.desc} em ${g.origemNome} (${num(s)} ${it.un}).`)}
    if(!ONLINE){const h=await sha12(JSON.stringify(g)+'|lib|'+Date.now());const u=U(g.autorizador);g.liberacao={nome:u.nome,email:u.email,em:new Date().toISOString(),codigo:codFmt(h),demo:true};g.status='liberada';log(null,`Guia ${g.num} liberada por ${u.nome}`);commit('Guia liberada. Material em trânsito.');return}
    toast('Registrando a liberação no servidor…');await flush();
-   const{data,error}=await sb.rpc('c360_gt_liberar',{p_gt_id:g.id});
-   if(error||data?.erro)return toast({nao_autorizado:'Só o autorizador indicado, logado com o próprio e-mail, pode liberar.',ja_liberada:'Esta guia já foi liberada.',recebedor_sem_email:'O recebedor precisa ter e-mail.',status_invalido:'A guia não está aguardando liberação.',guia_nao_encontrada:'A guia ainda não foi salva no servidor. Tente de novo em instantes.'}[data?.erro]||'Erro ao liberar: '+(error?.message||data?.erro));
+   const{data,error}=await sb.rpc('c360_gt_liberar',{p_gt_id:g.id,p_teste:testeAss()});
+   if(error||data?.erro)return toast({nao_autorizado:'Só o autorizador indicado, logado com o próprio e-mail, pode liberar.',ja_liberada:'Esta guia já foi liberada.',recebedor_sem_email:'O recebedor precisa ter e-mail (ou faça uma liberação de teste simulando o autorizador).',status_invalido:'A guia não está aguardando liberação.',guia_nao_encontrada:'A guia ainda não foi salva no servidor. Tente de novo em instantes.'}[data?.erro]||'Erro ao liberar: '+(error?.message||data?.erro));
    await recarregar('guias',g.id);log(null,`Guia ${g.num} liberada por ${me().nome} · código ${data.codigo}`);save();render();
    const res=await emailFn({tipo:'guia',gt_id:g.id});const st=Object.values(res?.resultado||{})[0];
    toast(st==='enviado'?`Liberada (código ${data.codigo}). Link de conferência enviado a ${g.recebedor.email}.`:`Liberada (código ${data.codigo}). E-mail ao recebedor: ${st==='simulado'?'simulado (e-mail de exemplo)':st||res?.erro||'não enviado'}.`)},
@@ -848,7 +851,7 @@ const A={
    const div=its.some((i,k)=>!i.ok||i.qtd!==g.itens[k].qtd);
    if(!ONLINE){sha12(JSON.stringify(its)+'|rec|'+Date.now()).then(h=>{g.recebimento={nome:v('rc-n')||me().nome,email:me().email||'',em:new Date().toISOString(),codigo:codFmt(h),itens:its,obs:$('#rc-g')?.value||'',demo:true};g.status=div?'recebida_divergencia':'recebida';log(null,`Guia ${g.num} recebida por ${g.recebimento.nome}${div?' com divergência':''}`);commit('Recebimento registrado')});return}
    const nome=v('rc-n'),obs=v('rc-g');
-   (async()=>{toast('Registrando o recebimento…');const{data,error}=await sb.rpc('c360_gt_receber',{p_token:null,p_gt_id:g.id,p_itens:its,p_nome:nome,p_obs:obs});
+   (async()=>{toast('Registrando o recebimento…');const{data,error}=await sb.rpc('c360_gt_receber',{p_token:null,p_gt_id:g.id,p_itens:its,p_nome:nome,p_obs:obs,p_teste:testeAss()});
      if(error||data?.erro){toast({nao_e_o_recebedor:'Só o recebedor indicado, logado com o próprio e-mail, pode dar o recebido.',ja_recebida:'Esta guia já foi recebida.'}[data?.erro]||'Erro: '+(error?.message||data?.erro));return}
      await recarregar('guias',g.id);log(null,`Guia ${g.num} recebida por ${nome}${div?' com divergência':''} · código ${data.codigo}`);save();render();toast('Recebido registrado. Código '+data.codigo);
      if(div)avisar([g.autorizador],`Guia ${g.num} recebida com divergência`,`${g.origemNome} > ${g.destinoNome}\nConferido por ${nome}.`,'gt-'+g.id)})()})},
