@@ -91,7 +91,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div><b>Compras<span class="n360">360</span>JB</b><small>Suprimentos de obra</small></div>
   </div>
   <nav id="nav"></nav>
-  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.6.1</div>
+  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.6.2</div>
 </aside>
 <main>
   <div class="top">
@@ -99,7 +99,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div class="who"><span id="net" class="pill"></span><span id="melbl">Usando como</span><select id="me" aria-label="Usuário atual" style="width:auto"></select><button id="sair" class="g" style="display:none">Sair</button></div>
   </div>
   <div class="wrap" id="view"></div>
-  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.6.1 · Dados de demonstração salvos só neste navegador. DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
+  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.6.2 · Dados de demonstração salvos só neste navegador. DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
 </main>
 </div>
 <dialog id="dlg"><form method="dialog" id="dlgf"><div class="mh"><h2 id="mt"></h2><button value="x" class="g" aria-label="Fechar">✕</button></div><div class="mb" id="mbody"></div><div class="mf" id="mfoot"></div></form></dialog>
@@ -421,7 +421,7 @@ function escopoS(){
 }
 const route=()=>(location.hash||'#painel').slice(1);
 function render(){
-  const FULL=S;S=escopoS();try{render2()}finally{S=FULL}
+  const FULL=S;S=escopoS();try{render2()}catch(e){console.error(e);$('#view').innerHTML=`<div class="panel"><h2>Não consegui abrir esta tela</h2><p class="muted">Algum registro está incompleto. Detalhe técnico: ${esc(e.message)}</p><p><a href="#painel">Voltar ao painel</a></p></div>`}finally{S=FULL}
 }
 function render2(){
   const rt=route(),base=rt.startsWith('req-')?'requisicoes':rt.startsWith('gt-')?'guias':rt,pn=pendencias().length;
@@ -654,7 +654,7 @@ function movGuias(){
   const out=[];
   (S.guias||[]).forEach(g=>{
     if(!['liberada','recebida','recebida_divergencia'].includes(g.status))return;
-    const dl=String(g.liberacao?.em||g.criada).slice(0,10);
+    const dl=String(g.liberacao?.em||g.criada||'').slice(0,10);
     g.itens.forEach((it,k)=>{
       out.push({id:'gs-'+g.id+'-'+k,data:dl,tipo:'Saída',local:g.origemNome,obra:g.origem,orc:'',ins:it.ins,insumo:it.desc,un:it.un,qtd:it.qtd,valor:it.qtd*(it.vu||0),ref:'Guia '+g.num+' > '+g.destinoNome});
       const rq=g.recebimento?.itens?.[k]?.qtd;
@@ -683,7 +683,7 @@ function guias(){
   return `<div class="kpis"><div class="kpi hot"><span>Em trânsito</span><b>${transito}</b></div><div class="kpi"><span>Para eu liberar</span><b>${lib}</b></div><div class="kpi"><span>Para eu receber</span><b>${rec}</b></div><div class="kpi"><span>Recebidas com divergência</span><b>${div}</b></div><div class="kpi"><span>Estoque no Hub</span><b>${brl(vHub)}</b></div></div>
   <div class="panel"><div class="ph"><div class="row"><select id="fgt" style="width:auto" aria-label="Status"><option value="">Todas as guias</option>${opt(Object.entries(GST),f)}</select></div><div class="row"><button data-a="entradaHub"${dis()}>Entrada no Hub</button><button class="p" data-a="novaGuia"${dis()}>Nova guia de transporte</button></div></div>
   <table class="stack"><thead><tr><th>Guia</th><th>Emissão</th><th>Origem &gt; destino</th><th class="n">Itens</th><th>Autorização</th><th>Recebedor</th><th>Status</th></tr></thead><tbody>
-  ${L.map(g=>`<tr class="click" data-go="gt-${g.id}"><td><b>${esc(g.num)}</b>${g.sobraDe?'<br><span class="muted">sobra da '+esc(g.sobraDeNum||'')+'</span>':''}</td><td>${fd(g.criada.slice(0,10))}</td><td>${esc(g.origemNome)} &gt; <b>${esc(g.destinoNome)}</b></td><td class="n">${g.itens.length}</td><td>${esc(U(g.autorizador).nome)}</td><td>${esc(g.recebedor?.nome||'')}</td><td>${tag(GST[g.status]||g.status,GCOL[g.status])}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Nenhuma guia ainda. Clique em "Nova guia de transporte".</td></tr>'}</tbody></table></div>
+  ${L.map(g=>`<tr class="click" data-go="gt-${g.id}"><td><b>${esc(g.num)}</b>${g.sobraDe?'<br><span class="muted">sobra da '+esc(g.sobraDeNum||'')+'</span>':''}</td><td>${fd(String(g.criada||g.liberacao?.em||'').slice(0,10))}</td><td>${esc(g.origemNome)} &gt; <b>${esc(g.destinoNome)}</b></td><td class="n">${g.itens.length}</td><td>${esc(U(g.autorizador).nome)}</td><td>${esc(g.recebedor?.nome||'')}</td><td>${tag(GST[g.status]||g.status,GCOL[g.status])}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Nenhuma guia ainda. Clique em "Nova guia de transporte".</td></tr>'}</tbody></table></div>
   <div class="panel"><div class="ph"><h2>Estoque do Hub</h2><span class="muted">${hub.length} insumo(s) com saldo</span></div><div class="scroll" style="max-height:360px"><table><thead><tr><th>Código</th><th>Descrição padronizada</th><th>Un</th><th class="n">Saldo</th><th class="n">Valor</th></tr></thead><tbody>
   ${hub.map(x=>`<tr><td>${esc(x.ins||'')}</td><td>${esc(x.desc)}</td><td>${esc(x.un)}</td><td class="n">${num(x.qtd)}</td><td class="n">${brl(x.qtd*vuEm(HUB,x.desc))}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Hub sem saldo. Use "Entrada no Hub".</td></tr>'}</tbody></table></div></div>`;
 }
@@ -693,7 +693,7 @@ function detalheGT(id){
   const ch=cadeia(g),rc=g.recebimento,lb=g.liberacao;
   const insOf=it=>INS(it.ins)||{};
   const sobra=['recebida','recebida_divergencia'].includes(g.status)&&g.destino!=='HUB'&&g.itens.some(it=>saldoEm(g.destinoNome,it.desc)>0);
-  return `<div class="panel"><div class="ph"><div><a href="#guias" class="muted">&lt; Guias de transporte</a><h2 style="margin-top:6px">Guia de transporte ${esc(g.num)}</h2><div class="muted">Emitida em ${fd(g.criada)} por ${esc(U(g.criadoPor).nome)}${g.previsao?' · previsão de entrega '+fd(g.previsao):''}${g.veiculo?' · veículo '+esc(g.veiculo):''}${g.motorista?' · motorista '+esc(g.motorista):''}</div></div>${tag(GST[g.status]||g.status,GCOL[g.status])}</div>
+  return `<div class="panel"><div class="ph"><div><a href="#guias" class="muted">&lt; Guias de transporte</a><h2 style="margin-top:6px">Guia de transporte ${esc(g.num)}</h2><div class="muted">Emitida em ${fd(g.criada||'')} por ${esc(U(g.criadoPor).nome)}${g.previsao?' · previsão de entrega '+fd(g.previsao):''}${g.veiculo?' · veículo '+esc(g.veiculo):''}${g.motorista?' · motorista '+esc(g.motorista):''}</div></div>${tag(GST[g.status]||g.status,GCOL[g.status])}</div>
    <div class="chain" style="margin:6px 0 10px">${ch.map((x,i)=>`${i?'<span style="background:none">&gt;</span>':''}<span style="${x.id===g.id?'background:var(--blue);color:#fff':''}">${i===0?esc(x.origemNome)+' &gt; ':''}${esc(x.destinoNome)} <small>(${esc(x.num)})</small></span>`).join('')}</div>
    ${g.obs?`<p class="muted" style="margin:0 0 8px">${esc(g.obs)}</p>`:''}
    <div class="scroll"><table><thead><tr><th>Código</th><th>Descrição padronizada</th><th>Segmento · categoria</th><th>Un</th><th class="n">Enviado</th><th class="n">Recebido</th><th>Conferido</th></tr></thead><tbody>
@@ -775,7 +775,7 @@ async function pdfGuia(g){
   d.setFont('helvetica','normal');d.setFontSize(9);d.text('Hub > obras · Compras360JB',agabo?40:12,18);
   d.setFont('helvetica','bold');d.setFontSize(14);d.text(g.num,W-12,12,{align:'right'});d.setFont('helvetica','normal');d.setFontSize(9);d.text((GST[g.status]||g.status).toUpperCase(),W-12,18,{align:'right'});
   d.setTextColor(15,23,48);
-  const info=[['Emissão',fd(g.criada)],['Origem',g.origemNome],['Destino',g.destinoNome],['Previsão de entrega',g.previsao?fd(g.previsao):'—'],['Veículo / placa',g.veiculo||'—'],['Motorista',g.motorista||'—'],['Autorizado por',U(g.autorizador).nome],['Recebedor',(g.recebedor?.nome||'')+(g.recebedor?.email?' ('+g.recebedor.email+')':'')]];
+  const info=[['Emissão',fd(g.criada||'')],['Origem',g.origemNome],['Destino',g.destinoNome],['Previsão de entrega',g.previsao?fd(g.previsao):'—'],['Veículo / placa',g.veiculo||'—'],['Motorista',g.motorista||'—'],['Autorizado por',U(g.autorizador).nome],['Recebedor',(g.recebedor?.nome||'')+(g.recebedor?.email?' ('+g.recebedor.email+')':'')]];
   if(g.sobraDe)info.push(['Sobra da guia',g.sobraDeNum||'']);
   d.autoTable({startY:32,body:info,theme:'plain',styles:{fontSize:9,cellPadding:1.2},columnStyles:{0:{fontStyle:'bold',cellWidth:38,textColor:AZ}},margin:{left:12,right:12}});
   const rows=g.itens.map((it,k)=>{const r=rc?.itens?.[k],ci=INS(it.ins)||{};return[k+1,it.ins||'',it.desc+(r?.obs?'\nObs.: '+r.obs:''),(ci.seg||it.seg||'')+(ci.cat?' / '+ci.cat:''),it.un,num(it.qtd),r?num(r.qtd):'',r?(r.ok?'Sim':'NÃO'):'[   ]']});
@@ -936,6 +936,7 @@ const A={
    modal('Importar planilha orçamentária (XLSX)',`<p class="muted" style="margin:0">Envie a planilha da licitação em Excel (.xlsx ou .xls). O sistema lê a primeira aba e reconhece as colunas pelo cabeçalho. Insumos que já existem na mesma etapa são atualizados.</p>
    <div class="scroll"><table><thead><tr><th>Etapa</th><th>Insumo</th><th>Unidade</th><th class="n">Quantidade</th><th class="n">Preço unitário</th></tr></thead><tbody><tr><td>Estrutura</td><td>Brita 1</td><td>m³</td><td class="n">150</td><td class="n">95,50</td></tr></tbody></table></div>
    <p class="muted" style="margin:0">Nomes aceitos no cabeçalho: etapa/serviço; insumo/descrição/item; unidade/un; quantidade/qtd; preço/valor unitário. Sem cabeçalho, vale a ordem acima.</p>
+   <p class="muted" style="margin:0">Esta é a planilha <b>orçamentária da licitação</b> de cada obra (quanto foi orçado de cada insumo). O catálogo padrão "Relação de Insumos" é importado em <b>Catálogo de insumos</b>. <a href="modelo-planilha-orcamentaria.xlsx" download>Baixar modelo em Excel</a></p>
    <label>Obra<select id="i-o">${opt(S.obras.filter(o=>o.controla).map(o=>[o.id,o.nome]),obraSel)}</select></label>
    <label>Arquivo da planilha<input type="file" id="i-f" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label>
    <div id="i-pv"></div><p class="muted" id="i-e"></p>`,'Importar',()=>{

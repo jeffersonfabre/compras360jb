@@ -2,7 +2,7 @@
 
 Sistema web de compras para construtoras de obras públicas: requisição no canteiro, trava pela planilha orçamentária da licitação (importada em .xlsx), cotação com portal do fornecedor e mapa comparativo (frete + DIFAL), aprovação por alçada, ordem de compra, recebimento pelo XML da NF-e, estoque, contas a pagar, contratos guarda-chuva, medições de empreiteiros e compliance de fornecedores.
 
-- Versão: 1.6.1
+- Versão: 1.6.2
 - `index.html`: o sistema (login Google ou link por e-mail; dados no Supabase, tabelas `c360_*`).
 - `portal.html`: portal do fornecedor (abre pelo link enviado na cotação, sem login).
 - `receber.html`: conferência e recebimento da guia de transporte (link enviado ao recebedor).
