@@ -91,7 +91,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div><b>Compras<span class="n360">360</span>JB</b><small>Suprimentos de obra</small></div>
   </div>
   <nav id="nav"></nav>
-  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.6.2</div>
+  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.6.3</div>
 </aside>
 <main>
   <div class="top">
@@ -99,7 +99,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div class="who"><span id="net" class="pill"></span><span id="melbl">Usando como</span><select id="me" aria-label="Usuário atual" style="width:auto"></select><button id="sair" class="g" style="display:none">Sair</button></div>
   </div>
   <div class="wrap" id="view"></div>
-  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.6.2 · Dados de demonstração salvos só neste navegador. DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
+  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.6.3 · Dados de demonstração salvos só neste navegador. DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
 </main>
 </div>
 <dialog id="dlg"><form method="dialog" id="dlgf"><div class="mh"><h2 id="mt"></h2><button value="x" class="g" aria-label="Fechar">✕</button></div><div class="mb" id="mbody"></div><div class="mf" id="mfoot"></div></form></dialog>
@@ -812,20 +812,25 @@ function loadXLSX(){if(window.XLSX)return Promise.resolve();return xlsxP=xlsxP||
 const nBR=x=>{if(typeof x==='number')return x;let t=String(x).replace(/[R$\s]/g,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');return parseFloat(t)};
 const normH=x=>String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
 function lerPlanilha(rows){
-  const pats={etapa:/^(etapa|servico|fase|grupo)/,insumo:/^(insumo|descri|item|material|produto)/,un:/^(un|unid|und)/,qtd:/^(qtd|quant)/,preco:/^(preco|valor unit|vl unit|custo unit|p\.? ?unit|unitario)/};
+  const pats={cod:/^(codigo|cod\b|cod\.)/,seg:/^segmento/,etapa:/^(etapa|servico|fase|grupo)/,padr:/padronizada/,insumo:/^(insumo|descri|item|material|produto)/,un:/^(un|unid|und)/,qtd:/^(qtd|quant)/,preco:/^(preco|valor unit|vl unit|custo unit|p\.? ?unit|unitario)/};
   let hi=-1,map=null;
-  for(let i=0;i<Math.min(rows.length,10)&&hi<0;i++){const m={};rows[i].forEach((c,j)=>{const h=normH(c);for(const k in pats)if(m[k]==null&&pats[k].test(h))m[k]=j});if(m.insumo!=null&&m.qtd!=null&&m.preco!=null){hi=i;map=m}}
+  for(let i=0;i<Math.min(rows.length,15)&&hi<0;i++){const m={};rows[i].forEach((c,j)=>{const h=normH(c);for(const k in pats)if(m[k]==null&&pats[k].test(h))m[k]=j});if(m.padr!=null)m.insumo=m.padr;if(m.insumo!=null&&m.qtd!=null&&m.preco!=null){hi=i;map=m}}
   if(!map)map={etapa:0,insumo:1,un:2,qtd:3,preco:4};
+  const cel=(r,k)=>map[k]!=null?String(r[map[k]]??'').trim():'';
   let ignoradas=0,etapaAtual='Geral';const linhas=[];
   rows.slice(hi+1).forEach(r=>{
-    const et=map.etapa!=null?String(r[map.etapa]||'').trim():'';if(et)etapaAtual=et;
-    const ins=String(r[map.insumo]||'').trim(),q=nBR(r[map.qtd]),p=nBR(r[map.preco]);
+    const et=cel(r,'etapa');if(et)etapaAtual=et;
+    const cod=cel(r,'cod'),ci=(cod&&(S.insumos||[]).find(x=>x.id===cod))||null;
+    let ins=cel(r,'insumo');const q=nBR(r[map.qtd]),p=nBR(r[map.preco]);
+    if(!ins&&ci)ins=ci.desc;
     if(!ins||!(q>0)||!(p>=0)||isNaN(p)){ignoradas++;return}
-    const etapa=ETAPAS.find(e=>normH(e)===normH(etapaAtual))||etapaAtual||'Geral';
+    const ref=ci||insPorDesc(ins);
+    const base=map.seg!=null?(et||cel(r,'seg')||'Geral'):etapaAtual;
+    const etapa=ETAPAS.find(e=>normH(e)===normH(base))||base||'Geral';
     if(!ETAPAS.includes(etapa))ETAPAS.splice(ETAPAS.length-1,0,etapa);
-    linhas.push({etapa,insumo:ins,un:map.un!=null?String(r[map.un]||'').trim():'un',qtd:q,preco:Math.round(p*100)/100});
+    linhas.push({etapa,ins:ref?ref.id:'',insumo:ref?ref.desc:ins,un:cel(r,'un')||(ref?ref.un:'un'),qtd:q,preco:Math.round(p*100)/100});
   });
-  return{linhas,ignoradas};
+  return{linhas,ignoradas,padrao:map.padr!=null};
 }
 const A={
  novaGuia(){modalGuia()},
@@ -933,25 +938,24 @@ const A={
    const k=v('b-k'),q=+v('b-q');if(!k||!(q>0)||q>g[k])return err('b-e2','Quantidade inválida.');const[loc,ins]=k.split('|'),base=S.mov.find(m=>m.local===loc&&m.insumo===ins);S.mov.push({id:uid(),data:today(),tipo:'Saída',local:loc,obra:base.obra,orc:'',insumo:ins,un:base.un,qtd:q,valor:q*base.valor/base.qtd,ref:'Aplicado em '+v('b-e')});log(null,`Aplicação de ${num(q)} ${base.un} de ${ins} (${v('b-e')})`);toast('Baixa registrada')})},
  importOrc(){
    let linhas=[];
-   modal('Importar planilha orçamentária (XLSX)',`<p class="muted" style="margin:0">Envie a planilha da licitação em Excel (.xlsx ou .xls). O sistema lê a primeira aba e reconhece as colunas pelo cabeçalho. Insumos que já existem na mesma etapa são atualizados.</p>
-   <div class="scroll"><table><thead><tr><th>Etapa</th><th>Insumo</th><th>Unidade</th><th class="n">Quantidade</th><th class="n">Preço unitário</th></tr></thead><tbody><tr><td>Estrutura</td><td>Brita 1</td><td>m³</td><td class="n">150</td><td class="n">95,50</td></tr></tbody></table></div>
-   <p class="muted" style="margin:0">Nomes aceitos no cabeçalho: etapa/serviço; insumo/descrição/item; unidade/un; quantidade/qtd; preço/valor unitário. Sem cabeçalho, vale a ordem acima.</p>
-   <p class="muted" style="margin:0">Esta é a planilha <b>orçamentária da licitação</b> de cada obra (quanto foi orçado de cada insumo). O catálogo padrão "Relação de Insumos" é importado em <b>Catálogo de insumos</b>. <a href="modelo-planilha-orcamentaria.xlsx" download>Baixar modelo em Excel</a></p>
+   modal('Importar planilha orçamentária (XLSX)',`<p class="muted" style="margin:0">O modelo é a própria <b>Relação de Insumos</b> padrão (SEGMENTO, CATEGORIA, SUBCATEGORIA, NOME DO INSUMO, ESPECIFICAÇÃO / VARIANTE, DESCRIÇÃO PADRONIZADA, UNIDADE, TIPO, STATUS, OBSERVAÇÃO DE CADASTRO) com 5 colunas a mais no fim: <b>CÓDIGO, ETAPA DA OBRA, QUANTIDADE ORÇADA, PREÇO UNITÁRIO (R$)</b> e VALOR TOTAL (R$). <a href="modelo-planilha-orcamentaria.xlsx" download><b>Baixar modelo em Excel</b></a></p>
+   <div class="scroll"><table><thead><tr><th>…</th><th>Descrição padronizada</th><th>Unidade</th><th>…</th><th>Código</th><th>Etapa da obra</th><th class="n">Quantidade orçada</th><th class="n">Preço unitário</th></tr></thead><tbody><tr><td>…</td><td>CIMENTO PORTLAND CP II-E 32 - 50 KG</td><td>SC</td><td>…</td><td>01.001</td><td>Estrutura</td><td class="n">800</td><td class="n">38,90</td></tr></tbody></table></div>
+   <p class="muted" style="margin:0">Preencha só quantidade e preço dos insumos que estão no orçamento da obra; linhas sem quantidade são ignoradas. Etapa em branco usa o SEGMENTO. Insumos que já existem na mesma etapa são atualizados. Planilhas simples (etapa, insumo, unidade, quantidade, preço) continuam aceitas.</p>
    <label>Obra<select id="i-o">${opt(S.obras.filter(o=>o.controla).map(o=>[o.id,o.nome]),obraSel)}</select></label>
    <label>Arquivo da planilha<input type="file" id="i-f" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label>
    <div id="i-pv"></div><p class="muted" id="i-e"></p>`,'Importar',()=>{
    if(!linhas.length)return err('i-e','Selecione um arquivo .xlsx com pelo menos uma linha válida.');
    const ob=v('i-o');let a=0,u=0;
-   linhas.forEach(l=>{const ex=S.orc.find(x=>x.obra===ob&&x.etapa===l.etapa&&x.insumo.toLowerCase()===l.insumo.toLowerCase());if(ex){ex.qtd=l.qtd;ex.preco=l.preco;ex.un=l.un||ex.un;u++}else{S.orc.push({id:uid(),obra:ob,etapa:l.etapa,insumo:l.insumo,un:l.un||'un',qtd:l.qtd,preco:l.preco});a++}});
+   linhas.forEach(l=>{const ex=S.orc.find(x=>x.obra===ob&&x.etapa===l.etapa&&x.insumo.toLowerCase()===l.insumo.toLowerCase());if(ex){ex.qtd=l.qtd;ex.preco=l.preco;ex.un=l.un||ex.un;if(l.ins)ex.ins=l.ins;u++}else{S.orc.push({id:uid(),obra:ob,etapa:l.etapa,ins:l.ins||'',insumo:l.insumo,un:l.un||'un',qtd:l.qtd,preco:l.preco});a++}});
    obraSel=ob;log(null,`Planilha XLSX de ${OB(ob).nome}: ${a} insumo(s) novo(s), ${u} atualizado(s)`);toast(`Planilha importada: ${a} novo(s), ${u} atualizado(s)`)});
    $('#i-f').onchange=async e=>{
      const fl=e.target.files[0];linhas=[];$('#i-pv').innerHTML='';$('#i-e').textContent='';if(!fl)return;
      try{$('#i-e').textContent='Lendo a planilha…';await loadXLSX();
-       const wb=XLSX.read(await fl.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];
+       const wb=XLSX.read(await fl.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames.find(n=>/or[cç]ament|insumo/i.test(n))||wb.SheetNames[0]];
        const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}).filter(r=>r.some(c=>String(c).trim()!==''));
        const r=lerPlanilha(rows);linhas=r.linhas;
-       $('#i-e').textContent=linhas.length?`${linhas.length} insumo(s) prontos para importar${r.ignoradas?` · ${r.ignoradas} linha(s) ignorada(s) por falta de insumo, quantidade ou preço`:''}.`:'Nenhuma linha válida encontrada. Confira as colunas.';
-       $('#i-pv').innerHTML=linhas.length?`<div class="scroll" style="max-height:240px"><table><thead><tr><th>Etapa</th><th>Insumo</th><th>Un</th><th class="n">Qtd</th><th class="n">Preço</th><th class="n">Total</th></tr></thead><tbody>${linhas.slice(0,50).map(l=>`<tr><td>${esc(l.etapa)}</td><td>${esc(l.insumo)}</td><td>${esc(l.un)}</td><td class="n">${num(l.qtd)}</td><td class="n">${brl(l.preco)}</td><td class="n">${brl(l.qtd*l.preco)}</td></tr>`).join('')}</tbody></table></div>${linhas.length>50?`<p class="muted">Mostrando 50 de ${linhas.length}.</p>`:''}<p class="muted"><b>Total da planilha: ${brl(linhas.reduce((t,l)=>t+l.qtd*l.preco,0))}</b></p>`:'';
+       $('#i-e').textContent=linhas.length?`${linhas.length} insumo(s) prontos para importar${r.padrao?' (padrão Relação de Insumos)':''}${r.ignoradas?` · ${r.ignoradas} linha(s) sem quantidade ou preço ignorada(s)`:''}.`:(r.padrao?'Nenhum insumo com QUANTIDADE ORÇADA e PREÇO UNITÁRIO preenchidos. Preencha as colunas amarelas do modelo.':'Nenhuma linha válida encontrada. Confira as colunas.');
+       $('#i-pv').innerHTML=linhas.length?`<div class="scroll" style="max-height:240px"><table><thead><tr><th>Etapa</th><th>Código</th><th>Insumo</th><th>Un</th><th class="n">Qtd</th><th class="n">Preço</th><th class="n">Total</th></tr></thead><tbody>${linhas.slice(0,50).map(l=>`<tr><td>${esc(l.etapa)}</td><td>${esc(l.ins||'—')}</td><td>${esc(l.insumo)}</td><td>${esc(l.un)}</td><td class="n">${num(l.qtd)}</td><td class="n">${brl(l.preco)}</td><td class="n">${brl(l.qtd*l.preco)}</td></tr>`).join('')}</tbody></table></div>${linhas.length>50?`<p class="muted">Mostrando 50 de ${linhas.length}.</p>`:''}<p class="muted"><b>Total da planilha: ${brl(linhas.reduce((t,l)=>t+l.qtd*l.preco,0))}</b></p>`:'';
      }catch(x){$('#i-e').textContent='Não consegui ler o arquivo. Verifique se é uma planilha Excel válida.'}
    }},
  novoCt(){modal('Novo contrato',`<div class="f2"><label>Tipo<select id="t-tp">${opt([['fornecimento','Fornecimento (guarda-chuva)'],['empreitada','Empreitada / serviço']])}</select></label><label>Fornecedor<select id="t-f">${opt(S.forn.map(f=>[f.id,f.nome]))}</select></label><label>Início<input type="date" id="t-i" value="${today()}"></label><label>Fim<input type="date" id="t-f2" value="${addDays(today(),365)}"></label></div><label>Objeto<input id="t-o"></label>
