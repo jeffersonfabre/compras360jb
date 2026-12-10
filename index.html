@@ -91,7 +91,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div><b>Compras<span class="n360">360</span>JB</b><small>Suprimentos de obra</small></div>
   </div>
   <nav id="nav"></nav>
-  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.7.2</div>
+  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.7.3</div>
 </aside>
 <main>
   <div class="top">
@@ -99,7 +99,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div class="who"><span id="net" class="pill"></span><span id="melbl">Usando como</span><select id="me" aria-label="Usuário atual" style="width:auto"></select><button id="sair" class="g" style="display:none">Sair</button></div>
   </div>
   <div class="wrap" id="view"></div>
-  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.7.2 · Dados de demonstração salvos só neste navegador. DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
+  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.7.3 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
 </main>
 </div>
 <dialog id="dlg"><form method="dialog" id="dlgf"><div class="mh"><h2 id="mt"></h2><button value="x" class="g" aria-label="Fechar">✕</button></div><div class="mb" id="mbody"></div><div class="mf" id="mfoot"></div></form></dialog>
@@ -724,9 +724,12 @@ function catalogo(){
 }
 let filtroCat='',filtroSeg='';
 const SEGCOD=()=>{const m={};(S.insumos||[]).forEach(x=>{m[x.seg]=x.id.split('.')[0]});return m};
+function giOpts(loc,sel,q){const L=saldosLocal(loc),t=normH(q||'').split(/\s+/).filter(Boolean);
+  const F=L.filter(x=>!t.length||t.every(w=>normH(x.desc+' '+SEGI(x)+' '+((INS(x.ins)||{}).cat||'')+' '+x.un).includes(w)));
+  return `<option value="">${t.length?(F.length?F.length+' encontrado(s) de '+L.length+'. Escolha…':'Nada encontrado para "'+esc(q)+'"'):'Escolha o material…'}</option>`+F.map(x=>`<option value="${esc(x.desc)}"${sel===x.desc?' selected':''}>${esc(x.desc)} · ${esc(SEGI(x)||'—')} · saldo ${num(x.qtd)} ${esc(x.un)}</option>`).join('')}
 function itemGuiaRow(origem,it){
   const loc=localNome(origem),vu=it?vuEm(loc,it.desc):0;
-  return `<div class="f2 it gi"><label style="grid-column:span 2">Material disponível na origem<select class="gi-d"><option value="">Escolha o material…</option>${saldosLocal(loc).map(x=>`<option value="${esc(x.desc)}"${it&&it.desc===x.desc?' selected':''}>${esc(x.desc)} · ${esc(SEGI(x)||'—')} · saldo ${num(x.qtd)} ${esc(x.un)}</option>`).join('')}</select></label><label>Etapa da obra<select class="gi-e"><option value="">—</option>${opt(ETAPAS.map(x=>[x,x]),it?.etapa||'')}</select></label><label>Quantidade<input type="number" class="gi-q" step="any" min="0" value="${it?.qtd??''}"></label><label>Saldo na origem<input class="gi-s" disabled value="${it?num(saldoEm(loc,it.desc))+' '+esc(it.un):''}"></label><label>Preço unit. (custo médio)<input class="gi-p" disabled value="${it?brl(vu):''}"></label></div>`;
+  return `<div class="f2 it gi"><label style="grid-column:1/-1">Buscar material<input class="gi-b" type="search" placeholder="Digite parte do nome, segmento ou unidade (ex.: cimento, cabo 2,5, EPI)" autocomplete="off"></label><label style="grid-column:span 2">Material disponível na origem<select class="gi-d">${giOpts(loc,it?.desc||'','')}</select></label><label>Etapa da obra<select class="gi-e"><option value="">—</option>${opt(ETAPAS.map(x=>[x,x]),it?.etapa||'')}</select></label><label>Quantidade<input type="number" class="gi-q" step="any" min="0" value="${it?.qtd??''}"></label><label>Saldo na origem<input class="gi-s" disabled value="${it?num(saldoEm(loc,it.desc))+' '+esc(it.un):''}"></label><label>Preço unit. (custo médio)<input class="gi-p" disabled value="${it?brl(vu):''}"></label></div>`;
 }
 function dlGuia(origem){return `<datalist id="dl-gi">${saldosLocal(localNome(origem)).map(x=>`<option value="${esc(x.desc)}">${esc(SEGI(x)+' · saldo '+num(x.qtd)+' '+x.un)}</option>`).join('')}</datalist>`}
 function modalGuia(pre){
@@ -763,7 +766,7 @@ function modalGuia(pre){
   const upd=b=>{const loc=localNome(oAt()),inp=b.querySelector('.gi-d'),d=inp.value.trim(),s=achar(loc,d);b.querySelector('.gi-s').value=s?num(s.qtd)+' '+s.un:(d?'sem saldo':'');b.querySelector('.gi-p').value=s?brl(vuEm(loc,s.desc)):'';tot()};
   const tot=()=>{const loc=localNome(oAt());let t=0;$$('.gi').forEach(b=>{const s=achar(loc,b.querySelector('.gi-d').value);if(s)t+=(+b.querySelector('.gi-q').value||0)*vuEm(loc,s.desc)});$('#g-tot').textContent=t?'Valor total da guia: '+brl(t):''};
 $('#g-o').onchange=refresh;$('#g-add').onclick=()=>$('#g-its').insertAdjacentHTML('beforeend',itemGuiaRow(oAt()));$$('.gi').forEach(b=>upd(b));disp();
-  $('#g-its').addEventListener('input',e=>{const b=e.target.closest('.gi');if(b)upd(b)});$('#g-its').addEventListener('change',e=>{const b=e.target.closest('.gi');if(b)upd(b)});
+  $('#g-its').addEventListener('input',e=>{const b=e.target.closest('.gi');if(!b)return;if(e.target.classList.contains('gi-b')){const sl=b.querySelector('.gi-d'),loc=localNome(oAt());sl.innerHTML=giOpts(loc,sl.value,e.target.value);const op=[...sl.options].filter(o=>o.value);if(op.length===1&&e.target.value.trim())sl.value=op[0].value}upd(b)});$('#g-its').addEventListener('change',e=>{const b=e.target.closest('.gi');if(b)upd(b)});
   $('#g-r').onchange=()=>{$('#g-ext').style.display=v('g-r')==='ext'?'':'none'};
 }
 async function pdfGuia(g){
@@ -1065,6 +1068,7 @@ const A={
 /* ---------- modo online (Supabase) ---------- */
 const SB_URL='https://hcyvrzjncsfrraadjmvf.supabase.co',SB_KEY='sb_publishable_DAQltYQi-54Pn3WoNm4Myw_IBMJpUcC';
 const ONLINE=/vercel\.app$|compras360jb/i.test(location.hostname)||new URLSearchParams(location.search).has('online');
+if(ONLINE){const fm=document.getElementById('ft-modo');if(fm)fm.textContent='Dados salvos no servidor e compartilhados entre os usuários.'}
 const COLS=['users','obras','orc','forn','reqs','contratos','desp','mov','pagar','log','guias','insumos'];
 let sb=null,EMAIL='',PAPEL='',REAL_ME='',snap=new Map(),syncing=false,dirtyAgain=false,pendRender=false,rtTimer=0;
 const isAdmin=()=>PAPEL==='admin';
