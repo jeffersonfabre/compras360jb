@@ -29,7 +29,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:10px}footer im
 <body>
 <header><img src="logo-agabo.png" alt="Ágabo Construtora"><div><b>Verificar guia de transporte</b><small>Autenticidade de liberação e recebimento · Compras360JB</small></div></header>
 <main><div class="panel"><h2>Código de autenticação</h2><form id="f"><input id="c" placeholder="XXXX-XXXX-XXXX" aria-label="Código de autenticação" autocomplete="off"><button>Verificar</button></form><p class="muted">O código está impresso na guia em PDF, ao lado da liberação e do recebimento.</p></div><div id="r"></div></main>
-<footer><img src="logo-domdevlabs.png" alt="DomDevLabs" width="26" height="25"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com · Compras360JB v1.7.0</footer>
+<footer><img src="logo-domdevlabs.png" alt="DomDevLabs" width="26" height="25"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com · Compras360JB v1.7.1</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -49,8 +49,8 @@ async function verificar(c){
   $('#r').innerHTML=`<div class="panel"><div class="alert ok"><b>Autêntico.</b> O código pertence à ${x.etapa==='liberacao'?'liberação':'conferência de recebimento'} da guia <b>${esc(x.gt_num)}</b>, registrada pelo servidor.</div>
    <h1 style="margin-top:12px">${esc(x.gt_num)}</h1><p class="muted" style="margin:0 0 10px">${esc(L.origem)} &gt; ${esc(L.destino)}${L.sobraDe?' · sobra da guia '+esc(L.sobraDe):''}</p>
    <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${(x.assinaturas||[]).map(a=>`<div class="sig"><span class="muted">${a.etapa==='liberacao'?'1. Liberado por':'2. Recebido por'}</span><b>${esc(a.nome)}</b><span class="muted">${esc(a.email)} · ${dt(a.em)}</span><b class="c">${esc(a.codigo)}</b></div>`).join('')}${R?'':'<div class="sig"><span class="muted">2. Recebimento</span><b>Aguardando conferência</b></div>'}</div>
-   <h2 style="margin-top:14px">Itens</h2><table><thead><tr><th>Código</th><th>Descrição</th><th class="n">Enviado</th><th class="n">Recebido</th></tr></thead><tbody>
-   ${its.map((it,k)=>{const r=R?.itens?.[k];return`<tr><td>${esc(it.ins||'')}</td><td>${esc(it.desc)}${r?.obs?'<br><span class="muted">'+esc(r.obs)+'</span>':''}</td><td class="n">${nf(it.qtd)} ${esc(it.un)}</td><td class="n">${r?nf(r.qtd)+(r.ok?' ✓':' ✗'):'—'}</td></tr>`}).join('')}</tbody></table></div>`;
+   <h2 style="margin-top:14px">Itens</h2><table><thead><tr><th>Segmento</th><th>Descrição</th><th class="n">Enviado</th><th class="n">Recebido</th></tr></thead><tbody>
+   ${its.map((it,k)=>{const r=R?.itens?.[k];return`<tr><td>${esc(it.seg||'')}</td><td>${esc(it.desc)}${r?.obs?'<br><span class="muted">'+esc(r.obs)+'</span>':''}</td><td class="n">${nf(it.qtd)} ${esc(it.un)}</td><td class="n">${r?nf(r.qtd)+(r.ok?' ✓':' ✗'):'—'}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 $('#f').addEventListener('submit',e=>{e.preventDefault();verificar($('#c').value)});
 const c0=new URLSearchParams(location.search).get('c');if(c0){$('#c').value=c0;verificar(c0)}

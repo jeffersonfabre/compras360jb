@@ -36,7 +36,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:10px}footer im
 <body>
 <header><img src="logo-agabo.png" alt="Ágabo Construtora"><div><b>Conferência de recebimento</b><small>Guia de transporte · Compras360JB</small></div></header>
 <main id="app"><div class="panel">Carregando a guia…</div></main>
-<footer><img src="logo-domdevlabs.png" alt="DomDevLabs" width="26" height="25"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com · Compras360JB v1.7.0</footer>
+<footer><img src="logo-domdevlabs.png" alt="DomDevLabs" width="26" height="25"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com · Compras360JB v1.7.1</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -61,7 +61,7 @@ async function abrir(){
    <dl><dt>Origem</dt><dd>${esc(s.origem)}</dd><dt>Destino</dt><dd>${esc(s.destino)}</dd><dt>Liberado por</dt><dd>${esc(s.autorizador)}</dd>${s.veiculo?`<dt>Veículo</dt><dd>${esc(s.veiculo)}</dd>`:''}${s.motorista?`<dt>Motorista</dt><dd>${esc(s.motorista)}</dd>`:''}<dt>Recebedor</dt><dd>${esc(x.recebedor||'')}</dd></dl>
    ${s.obs?`<p class="muted">${esc(s.obs)}</p>`:''}</div>
   <form class="panel" id="f" novalidate><h2>Confira item a item</h2><p class="muted" style="margin-top:0">Deixe marcado o que chegou certo. Se faltou ou chegou com avaria, desmarque e informe a quantidade recebida.</p>
-   <div style="display:grid;gap:10px">${s.itens.map((it,k)=>`<div class="it" id="b${k}"><label class="ck"><input type="checkbox" class="ok" data-k="${k}" checked><span>${esc(it.desc)}<br><span class="muted" style="font-weight:400">${esc(it.ins||'')}${it.etapa?' · '+esc(it.etapa):''} · enviado ${nf(it.qtd)} ${esc(it.un)}</span></span></label>
+   <div style="display:grid;gap:10px">${s.itens.map((it,k)=>`<div class="it" id="b${k}"><label class="ck"><input type="checkbox" class="ok" data-k="${k}" checked><span>${esc(it.desc)}<br><span class="muted" style="font-weight:400">${esc(it.seg||'')}${it.etapa?' · '+esc(it.etapa):''} · enviado ${nf(it.qtd)} ${esc(it.un)}</span></span></label>
      <div class="f2"><label>Recebido (${esc(it.un)})<input type="number" inputmode="decimal" step="any" min="0" class="q" data-k="${k}" value="${it.qtd}"></label><label>Observação<input class="o" data-k="${k}" placeholder="falta, avaria…"></label></div></div>`).join('')}</div>
    <div class="f2" style="margin-top:12px"><label>Seu nome completo<input id="nm" value="${esc(x.recebedor||'')}" autocomplete="name"></label><label>Observação geral<input id="og"></label></div>
    <p class="muted">Ao confirmar, o servidor registra data, hora e o seu e-mail (${'o mesmo que recebeu este link'}) e gera o código de recebimento.</p>
