@@ -91,7 +91,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div><b>Compras<span class="n360">360</span>JB</b><small>Suprimentos de obra</small></div>
   </div>
   <nav id="nav"></nav>
-  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.7.1</div>
+  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.7.2</div>
 </aside>
 <main>
   <div class="top">
@@ -99,7 +99,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div class="who"><span id="net" class="pill"></span><span id="melbl">Usando como</span><select id="me" aria-label="Usuário atual" style="width:auto"></select><button id="sair" class="g" style="display:none">Sair</button></div>
   </div>
   <div class="wrap" id="view"></div>
-  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.7.1 · Dados de demonstração salvos só neste navegador. DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
+  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.7.2 · Dados de demonstração salvos só neste navegador. DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
 </main>
 </div>
 <dialog id="dlg"><form method="dialog" id="dlgf"><div class="mh"><h2 id="mt"></h2><button value="x" class="g" aria-label="Fechar">✕</button></div><div class="mb" id="mbody"></div><div class="mf" id="mfoot"></div></form></dialog>
@@ -726,16 +726,16 @@ let filtroCat='',filtroSeg='';
 const SEGCOD=()=>{const m={};(S.insumos||[]).forEach(x=>{m[x.seg]=x.id.split('.')[0]});return m};
 function itemGuiaRow(origem,it){
   const loc=localNome(origem),vu=it?vuEm(loc,it.desc):0;
-  return `<div class="f2 it gi"><label style="grid-column:span 2">Insumo (descrição padronizada)<input class="gi-d" list="dl-gi" value="${esc(it?.desc||'')}" placeholder="Digite para buscar"></label><label>Etapa da obra<select class="gi-e"><option value="">—</option>${opt(ETAPAS.map(x=>[x,x]),it?.etapa||'')}</select></label><label>Quantidade<input type="number" class="gi-q" step="any" min="0" value="${it?.qtd??''}"></label><label>Saldo na origem<input class="gi-s" disabled value="${it?num(saldoEm(loc,it.desc))+' '+esc(it.un):''}"></label><label>Preço unit. (custo médio)<input class="gi-p" disabled value="${it?brl(vu):''}"></label></div>`;
+  return `<div class="f2 it gi"><label style="grid-column:span 2">Material disponível na origem<select class="gi-d"><option value="">Escolha o material…</option>${saldosLocal(loc).map(x=>`<option value="${esc(x.desc)}"${it&&it.desc===x.desc?' selected':''}>${esc(x.desc)} · ${esc(SEGI(x)||'—')} · saldo ${num(x.qtd)} ${esc(x.un)}</option>`).join('')}</select></label><label>Etapa da obra<select class="gi-e"><option value="">—</option>${opt(ETAPAS.map(x=>[x,x]),it?.etapa||'')}</select></label><label>Quantidade<input type="number" class="gi-q" step="any" min="0" value="${it?.qtd??''}"></label><label>Saldo na origem<input class="gi-s" disabled value="${it?num(saldoEm(loc,it.desc))+' '+esc(it.un):''}"></label><label>Preço unit. (custo médio)<input class="gi-p" disabled value="${it?brl(vu):''}"></label></div>`;
 }
 function dlGuia(origem){return `<datalist id="dl-gi">${saldosLocal(localNome(origem)).map(x=>`<option value="${esc(x.desc)}">${esc(SEGI(x)+' · saldo '+num(x.qtd)+' '+x.un)}</option>`).join('')}</datalist>`}
 function modalGuia(pre){
   const obs=OBA().filter(o=>o.id!=='ADM'),orig=pre?.origem||'HUB';
   const pessoas=S.users.filter(u=>u.ativo!==false&&u.tipo!=='consulta'),comMail=ONLINE&&!isAdmin()?pessoas.filter(u=>u.email):pessoas;
-  modal(pre?.sobraDe?'Nova guia — envio de sobra':'Nova guia de transporte',`<div class="f2"><label>Origem<select id="g-o"${pre?.sobraDe?' disabled':''}>${opt([['HUB',HUB],...obs.map(o=>[o.id,o.id+' · '+o.nome])],orig)}</select></label><label>Destino (obra)<select id="g-d">${opt(obs.filter(o=>o.id!==orig).map(o=>[o.id,o.id+' · '+o.nome]))}</select></label>
+  modal(pre?.sobraDe?'Nova guia — envio de sobra':'Nova guia de transporte',`<div class="f2"><label>Origem (Hub ou obra com sobra)<select id="g-o"${pre?.sobraDe?' disabled':''}>${opt([['HUB',HUB+' · '+saldosLocal(HUB).length+' material(is)'],...obs.filter(o=>o.id===orig||saldosLocal(o.nome).length).map(o=>[o.id,o.id+' · '+o.nome+' · '+saldosLocal(o.nome).length+' material(is)'])],orig)}</select></label><label>Destino (obra)<select id="g-d">${opt(obs.filter(o=>o.id!==orig).map(o=>[o.id,o.id+' · '+o.nome]))}</select></label>
    <label>Previsão de entrega<input type="date" id="g-p" value="${today()}"></label><label>Veículo / placa<input id="g-v" placeholder="Ex.: Caminhão baú ABC-1D23"></label><label>Motorista<input id="g-m"></label></div>
-   <div class="alert info" style="margin:0">Itens no padrão da planilha modelo (código, descrição padronizada, unidade, etapa, quantidade, preço unitário e valor total). Dá para <a href="#" id="g-mod">baixar o estoque da origem no modelo</a>, preencher a coluna QUANTIDADE e importar aqui: <input type="file" id="g-xf" accept=".xlsx,.xls" style="display:inline;width:auto;min-height:0;padding:2px"></div>
-   <div id="g-its" style="display:grid;gap:8px">${(pre?.itens||[null]).map(it=>itemGuiaRow(orig,it)).join('')}</div>${dlGuia(orig)}<div class="row"><button type="button" id="g-add">+ Adicionar item</button><span class="muted" id="g-tot"></span></div>
+   <p class="muted" style="margin:0" id="g-disp"></p>
+   <div id="g-its" style="display:grid;gap:8px">${(pre?.itens||[null]).map(it=>itemGuiaRow(orig,it)).join('')}</div><div class="row"><button type="button" id="g-add">+ Adicionar item</button><span class="muted" id="g-tot"></span></div>
    <h3>Quem libera e quem recebe</h3><div class="f2"><label>Autorizado por (assina a liberação)<select id="g-a">${opt(comMail.map(u=>[u.id,u.nome+(u.email?' · '+u.email:' · sem e-mail (só teste)')]),comMail.some(u=>u.id==='hubaut')&&orig==='HUB'?'hubaut':comMail.some(u=>u.id===REAL_ME)?REAL_ME:'')}</select></label>
    <label>Recebedor na obra<select id="g-r">${opt([...comMail.map(u=>[u.id,u.nome+(u.email?' · '+u.email:' · sem e-mail (só teste)')]),['ext','Outra pessoa (informar abaixo)']])}</select></label></div>
    <div class="f2" id="g-ext" style="display:none"><label>Nome do recebedor<input id="g-rn"></label><label>E-mail do recebedor<input type="email" id="g-re"></label></div>
@@ -756,18 +756,13 @@ function modalGuia(pre){
    S.guias=S.guias||[];S.guias.push(g);log(null,`Guia ${g.num} criada: ${loc} > ${g.destinoNome} (${itens.length} item(ns))`);
    if(aut!==S.me)avisar([aut],`Guia ${g.num} aguardando sua liberação`,`${loc} > ${g.destinoNome}\n${itens.map(i=>`${num(i.qtd)} ${i.un} ${i.desc}`).join('\n')}`,'gt-'+g.id);
    location.hash='gt-'+g.id;toast('Guia salva. Falta a liberação.')});
-  const refresh=()=>{const o=pre?.sobraDe?orig:v('g-o');$('#dl-gi').outerHTML=dlGuia(o);$('#g-d').innerHTML=opt(obs.filter(x=>x.id!==o).map(x=>[x.id,x.id+' · '+x.nome]));$$('.gi').forEach(b=>upd(b))};
+  const disp=()=>{const loc=localNome(oAt()),n=saldosLocal(loc).length;$('#g-disp').innerHTML=n?`Escolha os materiais em estoque em <b>${esc(loc)}</b> (${n} disponível(is)).`:`<b>${esc(loc)}</b> não tem material em estoque.`};
+  const refresh=()=>{const o=oAt();$('#g-d').innerHTML=opt(obs.filter(x=>x.id!==o).map(x=>[x.id,x.id+' · '+x.nome]));$('#g-its').innerHTML=itemGuiaRow(o);disp();tot()};
   const oAt=()=>pre?.sobraDe?orig:v('g-o');
   const achar=(loc,d)=>{d=d.trim().toLowerCase();return saldosLocal(loc).find(x=>x.desc.toLowerCase()===d||(x.ins||'').toLowerCase()===d)};
-  const upd=b=>{const loc=localNome(oAt()),inp=b.querySelector('.gi-d'),d=inp.value.trim(),s=achar(loc,d);if(s&&inp.value!==s.desc)inp.value=s.desc;b.querySelector('.gi-s').value=s?num(s.qtd)+' '+s.un:(d?'sem saldo':'');b.querySelector('.gi-p').value=s?brl(vuEm(loc,s.desc)):'';tot()};
+  const upd=b=>{const loc=localNome(oAt()),inp=b.querySelector('.gi-d'),d=inp.value.trim(),s=achar(loc,d);b.querySelector('.gi-s').value=s?num(s.qtd)+' '+s.un:(d?'sem saldo':'');b.querySelector('.gi-p').value=s?brl(vuEm(loc,s.desc)):'';tot()};
   const tot=()=>{const loc=localNome(oAt());let t=0;$$('.gi').forEach(b=>{const s=achar(loc,b.querySelector('.gi-d').value);if(s)t+=(+b.querySelector('.gi-q').value||0)*vuEm(loc,s.desc)});$('#g-tot').textContent=t?'Valor total da guia: '+brl(t):''};
-  $('#g-mod').onclick=e=>{e.preventDefault();const loc=localNome(oAt());const L=saldosLocal(loc).map(x=>({ins:x.ins,desc:x.desc,un:x.un,etapa:'',qtd:'',preco:vuEm(loc,x.desc),saldo:x.qtd}));if(!L.length)return toast('Sem saldo em '+loc);
-    baixarModelo('Estoque '+loc.replace(/[^\w\s-]/g,'')+' - modelo guia.xlsx','Guia de transporte',L,'QUANTIDADE',[['SALDO NA ORIGEM',l=>l.saldo]])};
-  $('#g-xf').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{const r=await lerArqModelo(fl,{semPreco:true}),loc=localNome(oAt()),ok=[],falta=[];
-    r.linhas.forEach(l=>{const s=achar(loc,l.ins)||achar(loc,l.insumo);if(!s)return falta.push(l.insumo);ok.push({desc:s.desc,un:s.un,qtd:l.qtd,etapa:l.etx&&ETAPAS.find(x=>normH(x)===normH(l.etx))||''})});
-    if(!ok.length)return err('g-x',falta.length?'Nenhum item da planilha tem saldo em '+loc+'.':'Nenhuma linha com QUANTIDADE preenchida.');
-    $('#g-its').innerHTML=ok.map(it=>itemGuiaRow(oAt(),it)).join('');$$('.gi').forEach(b=>upd(b));$('#g-x').textContent=`${ok.length} item(ns) importado(s) da planilha.`+(falta.length?` Sem saldo em ${loc}: ${falta.slice(0,5).join('; ')}${falta.length>5?'…':''}`:'')}catch(x){err('g-x','Não consegui ler a planilha.')}};
-  $('#g-o').onchange=refresh;$('#g-add').onclick=()=>$('#g-its').insertAdjacentHTML('beforeend',itemGuiaRow(oAt()));$$('.gi').forEach(b=>upd(b));
+$('#g-o').onchange=refresh;$('#g-add').onclick=()=>$('#g-its').insertAdjacentHTML('beforeend',itemGuiaRow(oAt()));$$('.gi').forEach(b=>upd(b));disp();
   $('#g-its').addEventListener('input',e=>{const b=e.target.closest('.gi');if(b)upd(b)});$('#g-its').addEventListener('change',e=>{const b=e.target.closest('.gi');if(b)upd(b)});
   $('#g-r').onchange=()=>{$('#g-ext').style.display=v('g-r')==='ext'?'':'none'};
 }
