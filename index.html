@@ -80,6 +80,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:90px minmax(0,1fr) 60px}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 .n360{color:#ff5a5a}#gate .n360{color:#e10600}
+.gi-w{position:relative;display:block}.gi-l{position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,19,158,.18);max-height:280px;overflow:auto;font-size:14px}.gi-l[hidden]{display:none}.gi-o{padding:8px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;border-bottom:1px solid #eef1f7}.gi-o span{font-size:12px;color:#5a6482}.gi-o:hover,.gi-o.on{background:#eef1fd}.gi-o.on b{color:var(--blue)}.gi-n{padding:10px 12px;color:#5a6482}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -91,7 +92,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div><b>Compras<span class="n360">360</span>JB</b><small>Suprimentos de obra</small></div>
   </div>
   <nav id="nav"></nav>
-  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.7.3</div>
+  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.7.4</div>
 </aside>
 <main>
   <div class="top">
@@ -99,7 +100,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div class="who"><span id="net" class="pill"></span><span id="melbl">Usando como</span><select id="me" aria-label="Usuário atual" style="width:auto"></select><button id="sair" class="g" style="display:none">Sair</button></div>
   </div>
   <div class="wrap" id="view"></div>
-  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.7.3 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
+  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.7.4 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
 </main>
 </div>
 <dialog id="dlg"><form method="dialog" id="dlgf"><div class="mh"><h2 id="mt"></h2><button value="x" class="g" aria-label="Fechar">✕</button></div><div class="mb" id="mbody"></div><div class="mf" id="mfoot"></div></form></dialog>
@@ -724,12 +725,13 @@ function catalogo(){
 }
 let filtroCat='',filtroSeg='';
 const SEGCOD=()=>{const m={};(S.insumos||[]).forEach(x=>{m[x.seg]=x.id.split('.')[0]});return m};
-function giOpts(loc,sel,q){const L=saldosLocal(loc),t=normH(q||'').split(/\s+/).filter(Boolean);
-  const F=L.filter(x=>!t.length||t.every(w=>normH(x.desc+' '+SEGI(x)+' '+((INS(x.ins)||{}).cat||'')+' '+x.un).includes(w)));
-  return `<option value="">${t.length?(F.length?F.length+' encontrado(s) de '+L.length+'. Escolha…':'Nada encontrado para "'+esc(q)+'"'):'Escolha o material…'}</option>`+F.map(x=>`<option value="${esc(x.desc)}"${sel===x.desc?' selected':''}>${esc(x.desc)} · ${esc(SEGI(x)||'—')} · saldo ${num(x.qtd)} ${esc(x.un)}</option>`).join('')}
+function giLista(loc,q){const L=saldosLocal(loc),t=normH(q||'').split(/\s+/).filter(Boolean);
+  const rk=x=>{const dd=normH(x.desc);return t.length?(dd.startsWith(t[0])?0:t.every(w=>dd.includes(w))?1:2):0};
+  const F=L.filter(x=>!t.length||t.every(w=>normH(x.desc+' '+SEGI(x)+' '+((INS(x.ins)||{}).cat||'')+' '+x.un).includes(w))).sort((a,b)=>rk(a)-rk(b));
+  return F.length?F.map((x,k)=>`<div class="gi-o${k?'':' on'}" data-v="${esc(x.desc)}"><b>${esc(x.desc)}</b><span>${esc(SEGI(x)||'—')} · saldo ${num(x.qtd)} ${esc(x.un)}</span></div>`).join(''):`<div class="gi-n">${L.length?'Nada encontrado para "'+esc(q)+'"':'Sem material em estoque nesta origem'}</div>`}
 function itemGuiaRow(origem,it){
   const loc=localNome(origem),vu=it?vuEm(loc,it.desc):0;
-  return `<div class="f2 it gi"><label style="grid-column:1/-1">Buscar material<input class="gi-b" type="search" placeholder="Digite parte do nome, segmento ou unidade (ex.: cimento, cabo 2,5, EPI)" autocomplete="off"></label><label style="grid-column:span 2">Material disponível na origem<select class="gi-d">${giOpts(loc,it?.desc||'','')}</select></label><label>Etapa da obra<select class="gi-e"><option value="">—</option>${opt(ETAPAS.map(x=>[x,x]),it?.etapa||'')}</select></label><label>Quantidade<input type="number" class="gi-q" step="any" min="0" value="${it?.qtd??''}"></label><label>Saldo na origem<input class="gi-s" disabled value="${it?num(saldoEm(loc,it.desc))+' '+esc(it.un):''}"></label><label>Preço unit. (custo médio)<input class="gi-p" disabled value="${it?brl(vu):''}"></label></div>`;
+  return `<div class="f2 it gi"><label style="grid-column:span 2">Material (digite para buscar no estoque da origem)<span class="gi-w"><input class="gi-b" type="search" value="${esc(it?.desc||'')}" placeholder="Ex.: cimento, cabo 2,5, EPI, telha" autocomplete="off"><input type="hidden" class="gi-d" value="${esc(it?.desc||'')}"><span class="gi-l" hidden></span></span></label><label>Etapa da obra<select class="gi-e"><option value="">—</option>${opt(ETAPAS.map(x=>[x,x]),it?.etapa||'')}</select></label><label>Quantidade<input type="number" class="gi-q" step="any" min="0" value="${it?.qtd??''}"></label><label>Saldo na origem<input class="gi-s" disabled value="${it?num(saldoEm(loc,it.desc))+' '+esc(it.un):''}"></label><label>Preço unit. (custo médio)<input class="gi-p" disabled value="${it?brl(vu):''}"></label></div>`;
 }
 function dlGuia(origem){return `<datalist id="dl-gi">${saldosLocal(localNome(origem)).map(x=>`<option value="${esc(x.desc)}">${esc(SEGI(x)+' · saldo '+num(x.qtd)+' '+x.un)}</option>`).join('')}</datalist>`}
 function modalGuia(pre){
@@ -766,7 +768,15 @@ function modalGuia(pre){
   const upd=b=>{const loc=localNome(oAt()),inp=b.querySelector('.gi-d'),d=inp.value.trim(),s=achar(loc,d);b.querySelector('.gi-s').value=s?num(s.qtd)+' '+s.un:(d?'sem saldo':'');b.querySelector('.gi-p').value=s?brl(vuEm(loc,s.desc)):'';tot()};
   const tot=()=>{const loc=localNome(oAt());let t=0;$$('.gi').forEach(b=>{const s=achar(loc,b.querySelector('.gi-d').value);if(s)t+=(+b.querySelector('.gi-q').value||0)*vuEm(loc,s.desc)});$('#g-tot').textContent=t?'Valor total da guia: '+brl(t):''};
 $('#g-o').onchange=refresh;$('#g-add').onclick=()=>$('#g-its').insertAdjacentHTML('beforeend',itemGuiaRow(oAt()));$$('.gi').forEach(b=>upd(b));disp();
-  $('#g-its').addEventListener('input',e=>{const b=e.target.closest('.gi');if(!b)return;if(e.target.classList.contains('gi-b')){const sl=b.querySelector('.gi-d'),loc=localNome(oAt());sl.innerHTML=giOpts(loc,sl.value,e.target.value);const op=[...sl.options].filter(o=>o.value);if(op.length===1&&e.target.value.trim())sl.value=op[0].value}upd(b)});$('#g-its').addEventListener('change',e=>{const b=e.target.closest('.gi');if(b)upd(b)});
+  const abre=b=>{const l=b.querySelector('.gi-l');l.innerHTML=giLista(localNome(oAt()),b.querySelector('.gi-b').value);l.hidden=false};
+  const pega=(b,v)=>{b.querySelector('.gi-d').value=v;b.querySelector('.gi-b').value=v;b.querySelector('.gi-l').hidden=true;upd(b);b.querySelector('.gi-q').focus()};
+  $('#g-its').addEventListener('input',e=>{const b=e.target.closest('.gi');if(!b)return;if(e.target.classList.contains('gi-b')){b.querySelector('.gi-d').value='';abre(b)}upd(b)});
+  $('#g-its').addEventListener('focusin',e=>{if(e.target.classList.contains('gi-b'))abre(e.target.closest('.gi'))});
+  $('#g-its').addEventListener('focusout',e=>{if(e.target.classList.contains('gi-b')){const b=e.target.closest('.gi');setTimeout(()=>{b.querySelector('.gi-l').hidden=true},150)}});
+  $('#g-its').addEventListener('mousedown',e=>{const o=e.target.closest('.gi-o');if(!o)return;e.preventDefault();pega(o.closest('.gi'),o.dataset.v)});
+  $('#g-its').addEventListener('keydown',e=>{if(!e.target.classList.contains('gi-b'))return;const b=e.target.closest('.gi'),l=b.querySelector('.gi-l'),os=[...l.querySelectorAll('.gi-o')];let k=os.findIndex(o=>o.classList.contains('on'));
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(l.hidden)return abre(b);if(!os.length)return;os[k]?.classList.remove('on');k=(k+(e.key==='ArrowDown'?1:-1)+os.length)%os.length;os[k].classList.add('on');os[k].scrollIntoView?.({block:'nearest'})}
+    else if(e.key==='Enter'){e.preventDefault();if(!l.hidden&&os[k])pega(b,os[k].dataset.v)}else if(e.key==='Escape'&&!l.hidden){e.preventDefault();e.stopPropagation();l.hidden=true}});$('#g-its').addEventListener('change',e=>{const b=e.target.closest('.gi');if(b)upd(b)});
   $('#g-r').onchange=()=>{$('#g-ext').style.display=v('g-r')==='ext'?'':'none'};
 }
 async function pdfGuia(g){
