@@ -81,6 +81,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 .n360{color:#ff5a5a}#gate .n360{color:#e10600}
 .gi-w{position:relative;display:block}.gi-l{position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,19,158,.18);max-height:280px;overflow:auto;font-size:14px}.gi-l[hidden]{display:none}.gi-o{padding:8px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;border-bottom:1px solid #eef1f7}.gi-o span{font-size:12px;color:#5a6482}.gi-o:hover,.gi-o.on{background:#eef1fd}.gi-o.on b{color:var(--blue)}.gi-n{padding:10px 12px;color:#5a6482}
+.phw{max-width:720px;margin:0 auto;display:grid;gap:14px}.ph-l{display:grid;gap:6px;max-height:46vh;overflow:auto;margin-top:8px}.ph-it{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;width:100%;min-height:56px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font:inherit}.ph-it span{display:flex;flex-direction:column;gap:2px}.ph-it small,.ph-c small,.ph-p small{display:block;color:#5a6482;font-size:12.5px;font-weight:400}.ph-it em{font-style:normal;font-weight:700;color:var(--blue);font-size:20px;min-width:44px;text-align:center}.ph-it.sel{border-color:var(--blue);background:#eef1fd}.ph-it.sel em{font-size:14px}.ph-c{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.ph-q{display:flex;align-items:center;gap:6px}.ph-q button{min-width:44px;min-height:44px;font-size:20px;padding:0}.ph-q .ph-n{width:84px;min-height:44px;text-align:center;font-size:17px}.ph-q .ph-x{font-size:15px;color:var(--bad)}.ph-go{position:sticky;bottom:8px;z-index:5}.ph-go button{width:100%;min-height:54px;font-size:17px}.ph-p{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -92,7 +93,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div><b>Compras<span class="n360">360</span>JB</b><small>Suprimentos de obra</small></div>
   </div>
   <nav id="nav"></nav>
-  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.7.5</div>
+  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.8.0</div>
 </aside>
 <main>
   <div class="top">
@@ -100,7 +101,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div class="who"><span id="net" class="pill"></span><span id="melbl">Usando como</span><select id="me" aria-label="Usuário atual" style="width:auto"></select><button id="sair" class="g" style="display:none">Sair</button></div>
   </div>
   <div class="wrap" id="view"></div>
-  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.7.5 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
+  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.8.0 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
 </main>
 </div>
 <dialog id="dlg"><form method="dialog" id="dlgf"><div class="mh"><h2 id="mt"></h2><button value="x" class="g" aria-label="Fechar">✕</button></div><div class="mb" id="mbody"></div><div class="mf" id="mfoot"></div></form></dialog>
@@ -275,6 +276,7 @@ function pendencias(){
     (r.pedido?.receb||[]).forEach(x=>{if(x.status==='Bloqueada'&&OB(r.cc).gerente===S.me)P.push({tipo:'NF bloqueada',ref:'NF '+x.nf,txt:r.pedido.num+' · '+r.titulo,go:'req-'+r.id,v:x.total})})});
   S.contratos.forEach(c=>(c.bms||[]).forEach(b=>{if(b.status==='Aguardando engenheiro'&&OB(c.obra).eng===S.me)P.push({tipo:'Boletim de medição',ref:b.num,txt:c.num+' · '+F(c.forn).nome,go:'contratos',v:b.valor})}));
   (S.guias||[]).forEach(g=>{if(g.status==='rascunho'&&ehAutorizador(g))P.push({tipo:'Liberar guia de transporte',ref:g.num,txt:g.origemNome+' > '+g.destinoNome,go:'gt-'+g.id,v:g.itens.reduce((a,i)=>a+i.qtd*(i.vu||0),0)});if(g.status==='liberada'&&ehRecebedor(g))P.push({tipo:'Receber guia de transporte',ref:g.num,txt:g.origemNome+' > '+g.destinoNome,go:'gt-'+g.id,v:g.itens.reduce((a,i)=>a+i.qtd*(i.vu||0),0)})});
+  if(ehHub(me()))(S.pedhub||[]).forEach(p=>{if(p.status==='pendente')P.push({tipo:'Pedido de material ao Hub',ref:p.num,txt:OB(p.obra).nome+' · '+p.itens.length+' item(ns)',go:'guias',v:p.itens.reduce((a,i)=>a+i.qtd*vuEm(HUB,i.desc),0)})});
   S.desp.forEach(d=>{if(d.status==='pendente'&&OB(d.cc).gerente===S.me)P.push({tipo:'Despesa / reembolso',ref:d.num,txt:d.desc,go:'aprovacoes',v:d.valor,desp:d.id})});
   return P;
 }
@@ -405,20 +407,20 @@ const commit=m=>{save();render();if(m)toast(m)};
 const err=(id,m)=>{$('#'+id).textContent=m;return false};
 
 /* ---------- roteamento ---------- */
-const ROUTES=[['painel','Painel'],['guias','Guia de Transporte'],['requisicoes','Requisições'],['aprovacoes','Aprovações'],['pedidos','Pedidos e recebimento'],['orcamento','Orçamento e rastreio'],['estoque','Estoque'],['financeiro','Financeiro'],['contratos','Contratos'],['catalogo','Catálogo de insumos'],['fornecedores','Fornecedores'],['despesas','Despesas'],['config','Configurações'],['acessos','Pessoas e assinaturas']];
+const ROUTES=[['painel','Painel'],['pedirhub','Pedir material ao Hub'],['guias','Guia de Transporte'],['requisicoes','Requisições'],['aprovacoes','Aprovações'],['pedidos','Pedidos e recebimento'],['orcamento','Orçamento e rastreio'],['estoque','Estoque'],['financeiro','Financeiro'],['contratos','Contratos'],['catalogo','Catálogo de insumos'],['fornecedores','Fornecedores'],['despesas','Despesas'],['config','Configurações'],['acessos','Pessoas e assinaturas']];
 const MODS=ROUTES.filter(r=>r[0]!=='acessos');
 const ASSIN=['Liberação do Hub (guias de transporte)','Solicitação (abre requisições)','Recebimento (confere NF e estoque)','Compras (cota e emite OC)','1ª assinatura (gerente da obra)','2ª assinatura (diretoria)','3ª assinatura (CFO)','Aprovação de medições (engenheiro)','Pagamento (financeiro)','Somente consulta','Administração do sistema'];
 const defMods=t=>MODS.map(m=>m[0]).filter(k=>k!=='config'&&!(t==='aprovador'&&k==='estoque'));
 const simAdmin=()=>!ONLINE?!!me().admin:(isAdmin()&&S.me===REAL_ME);
 const userMods=u=>u.admin?MODS.map(m=>m[0]):(u.modulos&&u.modulos.length?u.modulos:defMods(u.tipo));
-const podeVer=k=>{if(k==='acessos')return simAdmin();if(simAdmin())return true;const u=me();if(k==='config')return !!u.admin;return userMods(u).includes(k)};
+const podeVer=k=>{if(k==='acessos')return simAdmin();if(k==='pedirhub')return simAdmin()||me().tipo!=='consulta';if(simAdmin())return true;const u=me();if(k==='config')return !!u.admin;return userMods(u).includes(k)};
 const obraVis=(u,ob)=>u.admin||!u.escopo||u.escopo==='todas'||(u.obras||[]).includes(ob);
 function escopoS(){
   const u=me();if(simAdmin()||u.admin||!u.escopo||u.escopo==='todas')return S;
   const ok=ob=>(u.obras||[]).includes(ob);
   const reqs=S.reqs.filter(r=>ok(r.cc)),nums=new Set(S.reqs.filter(r=>!ok(r.cc)).map(r=>r.num));
   return{...S,obras:S.obras.filter(o=>ok(o.id)),reqs,orc:S.orc.filter(l=>ok(l.obra)),mov:S.mov.filter(m=>ok(m.obra)),pagar:S.pagar.filter(x=>!x.obra||ok(x.obra)),
-    contratos:S.contratos.filter(c=>c.tipo!=='empreitada'||ok(c.obra)),guias:(S.guias||[]).filter(g=>ok(g.origem)||ok(g.destino)||g.autorizador===u.id||g.recebedor?.user===u.id),desp:S.desp.filter(d=>ok(d.cc)),log:S.log.filter(e=>!nums.has(e.ref))};
+    contratos:S.contratos.filter(c=>c.tipo!=='empreitada'||ok(c.obra)),guias:(S.guias||[]).filter(g=>ok(g.origem)||ok(g.destino)||g.autorizador===u.id||g.recebedor?.user===u.id),pedhub:(S.pedhub||[]).filter(p=>ok(p.obra)||p.por===u.id||ehHub(u)),desp:S.desp.filter(d=>ok(d.cc)),log:S.log.filter(e=>!nums.has(e.ref))};
 }
 const route=()=>(location.hash||'#painel').slice(1);
 function render(){
@@ -429,15 +431,48 @@ function render2(){
   const nfb=S.reqs.reduce((a,r)=>a+(r.pedido?.receb||[]).filter(x=>x.status==='Bloqueada').length,0);
   const irr=S.forn.filter(f=>compl(f).cls==='bad').length,venc=S.contratos.filter(c=>diff(today(),c.fim)<=60).length;
   const gtp=(S.guias||[]).filter(g=>(g.status==='rascunho'&&ehAutorizador(g))||(g.status==='liberada'&&ehRecebedor(g))).length;
-  const bd={aprovacoes:pn,pedidos:nfb,fornecedores:irr,contratos:venc,guias:gtp};
+  const bd={aprovacoes:pn,pedidos:nfb,fornecedores:irr,contratos:venc,guias:gtp+(ehHub(me())?(S.pedhub||[]).filter(p=>p.status==='pendente').length:0)};
   $('#nav').innerHTML=ROUTES.filter(([k])=>podeVer(k)).map(([k,l])=>`<a href="#${k}" class="${k===base?'on':''}${k==='guias'?' hl':''}">${k==='guias'?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>':''}<span>${l}</span>${bd[k]?`<span class="badge">${bd[k]}</span>`:''}</a>`).join('');
   const sim=!ONLINE||isAdmin();$('#me').innerHTML=(sim?S.users:S.users.filter(u=>u.id===S.me)).map(u=>`<option value="${u.id}"${u.id===S.me?' selected':''}>${esc(u.nome)}</option>`).join('');$('#me').disabled=!sim;
   $('#melbl').textContent=ONLINE&&S.me!==REAL_ME?'Simulando':'Usando como';$('#sair').style.display=ONLINE?'':'none';if(!ONLINE)setNet('Modo demonstração','warn');
-  const V={painel,guias,requisicoes,aprovacoes,pedidos,orcamento,estoque,financeiro,contratos,catalogo,fornecedores,despesas,config,acessos}[base]||painel;
+  const V={painel,pedirhub,guias,requisicoes,aprovacoes,pedidos,orcamento,estoque,financeiro,contratos,catalogo,fornecedores,despesas,config,acessos}[base]||painel;
   const libera=rt.startsWith('req-')?(podeVer('requisicoes')||podeVer('aprovacoes')):podeVer(base);
   $('#ttl').textContent=rt.startsWith('gt-')?'Guia de Transporte':rt.startsWith('req-')?'Requisição':(ROUTES.find(r=>r[0]===base)||ROUTES[0])[1];
   $('#view').innerHTML=!libera?`<div class="panel"><h2>Sem acesso a esta tela</h2><p class="muted">O seu perfil não inclui "${esc((ROUTES.find(r=>r[0]===base)||['',''])[1])}". Fale com o administrador em Pessoas e assinaturas.</p></div>`:rt.startsWith('req-')?detalhe(rt.slice(4)):rt.startsWith('gt-')?detalheGT(rt.slice(3)):V();
 }
+
+
+/* ---------- pedido de material ao Hub (feito pelo celular pelo responsável da obra) ---------- */
+const PH=id=>(S.pedhub||[]).find(p=>p.id===id);
+const ehHub=u=>!!(u&&(u.admin||/Liberação do Hub/i.test(u.assinatura||'')||/hub|almox/i.test(u.cargo||'')));
+let carHub=[],buscaHub='',obraPed='';
+try{carHub=JSON.parse(localStorage.getItem('c360-carhub')||'[]')}catch(e){carHub=[]}
+const salvaCar=()=>{try{localStorage.setItem('c360-carhub',JSON.stringify(carHub))}catch(e){}};
+function stPed(p){if(p.status==='recusado')return['Recusado','bad'];if(p.status==='cancelado')return['Cancelado',''];if(p.status==='pendente')return['Aguardando o Hub','warn'];
+  const g=GT(p.guia);if(!g)return['Guia emitida','blue'];if(g.status==='rascunho')return['Guia '+g.num+' · aguardando liberação','blue'];if(g.status==='liberada')return['A caminho · guia '+g.num,'blue'];if(g.status==='cancelada')return['Guia cancelada','bad'];return['Recebido · guia '+g.num,'ok']}
+function listaHub(q){const L=saldosLocal(HUB),t=normH(q||'').split(/\s+/).filter(Boolean);
+  const F=L.filter(x=>!t.length||t.every(w=>normH(x.desc+' '+SEGI(x)+' '+((INS(x.ins)||{}).cat||'')+' '+x.un).includes(w))).sort((a,b)=>(t.length&&normH(a.desc).startsWith(t[0])?0:1)-(t.length&&normH(b.desc).startsWith(t[0])?0:1));
+  return F.length?F.slice(0,60).map(x=>{const c=carHub.find(i=>i.desc===x.desc);return`<button type="button" class="ph-it${c?' sel':''}" data-a="phAdd" data-v="${esc(x.desc)}"><span><b>${esc(x.desc)}</b><small>${esc(SEGI(x)||'—')} · no Hub: ${num(x.qtd)} ${esc(x.un)}</small></span><em>${c?'✓ '+num(c.qtd):'+'}</em></button>`}).join(''):`<p class="muted">${L.length?'Nada encontrado para "'+esc(q)+'".':'O Hub está sem material em estoque.'}</p>`}
+function carrinhoHTML(){if(!carHub.length)return'<p class="muted" style="margin:0">Nenhum material ainda. Busque acima e toque para adicionar.</p>';
+  return carHub.map((i,k)=>{const sd=saldoEm(HUB,i.desc);return`<div class="ph-c"><div><b>${esc(i.desc)}</b><small>${esc(i.un)} · no Hub: ${num(sd)}${i.qtd>sd?' · <span class="bad">acima do saldo</span>':''}</small></div><div class="ph-q"><button type="button" data-a="phMenos" data-k="${k}" aria-label="Diminuir">−</button><input type="number" inputmode="decimal" min="0" step="any" class="ph-n" data-k="${k}" value="${i.qtd}" aria-label="Quantidade"><button type="button" data-a="phMais" data-k="${k}" aria-label="Aumentar">+</button><button type="button" class="ph-x" data-a="phTira" data-k="${k}" aria-label="Tirar">✕</button></div></div>`}).join('')}
+function pedirhub(){
+  const u=me(),obs=OBA().filter(o=>o.id!=='ADM'&&obraVis(u,o.id));
+  if(!obraPed||!obs.some(o=>o.id===obraPed))obraPed=(obs.find(o=>o.eng===u.id||o.gerente===u.id)||obs[0]||{}).id||'';
+  const meus=(S.pedhub||[]).filter(p=>p.por===S.me||(obraVis(u,p.obra)&&!u.admin)).sort((a,b)=>String(b.criado).localeCompare(String(a.criado))).slice(0,15);
+  return `<div class="phw">
+  <div class="panel"><h2 style="margin-top:0">Pedir material ao Hub</h2>
+   <div class="f2"><label>Para qual obra<select id="ph-o">${opt(obs.map(o=>[o.id,o.id+' · '+o.nome]),obraPed)}</select></label><label>Preciso até<input type="date" id="ph-d" value="${addDays(today(),1)}"></label></div>
+   <label>Buscar material no estoque do Hub<input id="ph-b" type="search" placeholder="Ex.: cimento, areia, cabo, capacete" value="${esc(buscaHub)}" autocomplete="off" enterkeyhint="search"></label>
+   <div id="ph-l" class="ph-l">${listaHub(buscaHub)}</div></div>
+  <div class="panel"><h2 style="margin-top:0">Meu pedido <span class="muted" id="ph-n">(${carHub.length} item(ns))</span></h2><div id="ph-car">${carrinhoHTML()}</div>
+   <label>Observação para o Hub<textarea id="ph-obs" rows="2" placeholder="Ex.: entregar pela manhã, falar com o mestre de obras"></textarea></label></div>
+  <div class="ph-go"><button class="b" style="background:var(--acc);border-color:var(--acc)" data-a="phEnviar"${carHub.length?'':' disabled'}>Enviar pedido ao Hub${carHub.length?' ('+carHub.length+')':''}</button></div>
+  <div class="panel"><h2 style="margin-top:0">Meus pedidos</h2>${meus.length?meus.map(p=>{const[t,c]=stPed(p);return`<div class="ph-p"><div><b>${esc(p.num)}</b> · ${esc(OB(p.obra).nome)}<small>${fd(String(p.criado).slice(0,10))} · ${p.itens.length} item(ns) · para ${p.ate?fd(p.ate):'—'}${p.motivo?' · '+esc(p.motivo):''}</small></div>${tag(t,c)}${p.guia?` <a href="#gt-${p.guia}">ver guia</a>`:''}${p.status==='pendente'&&p.por===S.me?` <button data-a="phCancela" data-id="${p.id}">Cancelar</button>`:''}</div>`}).join(''):'<p class="muted">Você ainda não fez pedidos.</p>'}</div></div>`;
+}
+function painelPedidosHub(){const L=(S.pedhub||[]).filter(p=>p.status==='pendente').sort((a,b)=>String(a.ate||'').localeCompare(String(b.ate||'')));
+  if(!L.length)return'';const pode=ehHub(me())||simAdmin();
+  return `<div class="panel"><div class="ph"><h2>Pedidos das obras para o Hub</h2><span class="muted">${L.length} aguardando</span></div><table class="stack"><thead><tr><th>Pedido</th><th>Obra</th><th>Pedido por</th><th>Precisa até</th><th>Itens</th><th></th></tr></thead><tbody>
+  ${L.map(p=>`<tr><td data-l="Pedido"><b>${esc(p.num)}</b><br><span class="muted">${fd(String(p.criado).slice(0,10))}</span></td><td data-l="Obra">${esc(OB(p.obra).nome)}</td><td data-l="Pedido por">${esc(U(p.por).nome||'')}</td><td data-l="Precisa até" class="${p.ate&&p.ate<=today()?'bad':''}">${p.ate?fd(p.ate):'—'}</td><td data-l="Itens">${p.itens.map(i=>`${num(i.qtd)} ${esc(i.un)} ${esc(i.desc)}`).join('<br>')}${p.obs?'<br><span class="muted">Obs.: '+esc(p.obs)+'</span>':''}</td><td>${pode?`<div class="row"><button class="b" data-a="phAtender" data-id="${p.id}">Gerar guia</button><button data-a="phRecusa" data-id="${p.id}">Recusar</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`}
 
 /* ---------- views ---------- */
 function compromissos(){let t=0;S.reqs.forEach(r=>{if(!r.pedido)return;r.itens.forEach((it,k)=>{t+=Math.max(0,it.qtd-recebido(r,k))*precoPed(r,k)})});return t}
@@ -686,8 +721,8 @@ function guias(){
   return `<div class="kpis"><div class="kpi hot"><span>Em trânsito</span><b>${transito}</b></div><div class="kpi"><span>Para eu liberar</span><b>${lib}</b></div><div class="kpi"><span>Para eu receber</span><b>${rec}</b></div><div class="kpi"><span>Recebidas com divergência</span><b>${div}</b></div><div class="kpi"><span>Estoque no Hub</span><b>${brl(vHub)}</b></div></div>
   <div class="panel"><div class="ph"><div class="row"><select id="fgt" style="width:auto" aria-label="Status"><option value="">Todas as guias</option>${opt(Object.entries(GST),f)}</select></div><div class="row"><button data-a="entradaHub"${dis()}>Entrada no Hub</button><button class="p" data-a="novaGuia"${dis()}>Nova guia de transporte</button></div></div>
   <table class="stack"><thead><tr><th>Guia</th><th>Emissão</th><th>Origem &gt; destino</th><th class="n">Itens</th><th>Autorização</th><th>Recebedor</th><th>Status</th></tr></thead><tbody>
-  ${L.map(g=>`<tr class="click" data-go="gt-${g.id}"><td><b>${esc(g.num)}</b>${g.sobraDe?'<br><span class="muted">sobra da '+esc(g.sobraDeNum||'')+'</span>':''}</td><td>${fd(String(g.criada||g.liberacao?.em||'').slice(0,10))}</td><td>${esc(g.origemNome)} &gt; <b>${esc(g.destinoNome)}</b></td><td class="n">${g.itens.length}</td><td>${esc(U(g.autorizador).nome)}</td><td>${esc(g.recebedor?.nome||'')}</td><td>${tag(GST[g.status]||g.status,GCOL[g.status])}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Nenhuma guia ainda. Clique em "Nova guia de transporte".</td></tr>'}</tbody></table></div>
-  <div class="panel"><div class="ph"><h2>Estoque do Hub</h2><div class="row"><span class="muted">${hub.length} insumo(s) com saldo</span><button data-a="xlsHub">Exportar no modelo (XLSX)</button></div></div><div class="scroll" style="max-height:360px"><table><thead><tr><th>Segmento</th><th>Descrição padronizada</th><th>Un</th><th class="n">Saldo</th><th class="n">Valor</th></tr></thead><tbody>
+  ${L.map(g=>`<tr class="click" data-go="gt-${g.id}"><td><b>${esc(g.num)}</b>${g.sobraDe?'<br><span class="muted">sobra da '+esc(g.sobraDeNum||'')+'</span>':''}${g.pedidoNum?'<br><span class="muted">pedido '+esc(g.pedidoNum)+'</span>':''}</td><td>${fd(String(g.criada||g.liberacao?.em||'').slice(0,10))}</td><td>${esc(g.origemNome)} &gt; <b>${esc(g.destinoNome)}</b></td><td class="n">${g.itens.length}</td><td>${esc(U(g.autorizador).nome)}</td><td>${esc(g.recebedor?.nome||'')}</td><td>${tag(GST[g.status]||g.status,GCOL[g.status])}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Nenhuma guia ainda. Clique em "Nova guia de transporte".</td></tr>'}</tbody></table></div>
+  ${painelPedidosHub()}<div class="panel"><div class="ph"><h2>Estoque do Hub</h2><div class="row"><span class="muted">${hub.length} insumo(s) com saldo</span><button data-a="xlsHub">Exportar no modelo (XLSX)</button></div></div><div class="scroll" style="max-height:360px"><table><thead><tr><th>Segmento</th><th>Descrição padronizada</th><th>Un</th><th class="n">Saldo</th><th class="n">Valor</th></tr></thead><tbody>
   ${hub.map(x=>`<tr><td>${esc(SEGI(x)||'—')}</td><td>${esc(x.desc)}</td><td>${esc(x.un)}</td><td class="n">${num(x.qtd)}</td><td class="n">${brl(x.qtd*vuEm(HUB,x.desc))}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Hub sem saldo. Use "Entrada no Hub".</td></tr>'}</tbody></table></div></div>`;
 }
 let filtroGT='',hubImp=[];
@@ -738,12 +773,12 @@ function dlGuia(origem){return `<datalist id="dl-gi">${saldosLocal(localNome(ori
 function modalGuia(pre){
   const obs=OBA().filter(o=>o.id!=='ADM'),orig=pre?.origem||'HUB';
   const pessoas=S.users.filter(u=>u.ativo!==false&&u.tipo!=='consulta'),comMail=ONLINE&&!isAdmin()?pessoas.filter(u=>u.email):pessoas;
-  modal(pre?.sobraDe?'Nova guia — envio de sobra':'Nova guia de transporte',`<div class="f2"><label>Origem (Hub ou obra com sobra)<select id="g-o"${pre?.sobraDe?' disabled':''}>${opt([['HUB',HUB+' · '+saldosLocal(HUB).length+' material(is)'],...obs.filter(o=>o.id===orig||saldosLocal(o.nome).length).map(o=>[o.id,o.id+' · '+o.nome+' · '+saldosLocal(o.nome).length+' material(is)'])],orig)}</select></label><label>Destino (obra ou devolução ao Hub)<select id="g-d">${opt(destGT(orig))}</select></label>
+  modal(pre?.sobraDe?'Nova guia — envio de sobra':pre?.pedido?'Nova guia — atender pedido '+pre.pedidoNum:'Nova guia de transporte',`<div class="f2"><label>Origem (Hub ou obra com sobra)<select id="g-o"${pre?.sobraDe?' disabled':''}>${opt([['HUB',HUB+' · '+saldosLocal(HUB).length+' material(is)'],...obs.filter(o=>o.id===orig||saldosLocal(o.nome).length).map(o=>[o.id,o.id+' · '+o.nome+' · '+saldosLocal(o.nome).length+' material(is)'])],orig)}</select></label><label>Destino (obra ou devolução ao Hub)<select id="g-d">${opt(destGT(orig),pre?.destino||'')}</select></label>
    <label>Previsão de entrega<input type="date" id="g-p" value="${today()}"></label><label>Veículo / placa<input id="g-v" placeholder="Ex.: Caminhão baú ABC-1D23"></label><label>Motorista<input id="g-m"></label></div>
    <p class="muted" style="margin:0" id="g-disp"></p>
    <div id="g-its" style="display:grid;gap:8px">${(pre?.itens||[null]).map(it=>itemGuiaRow(orig,it)).join('')}</div><div class="row"><button type="button" id="g-add">+ Adicionar item</button><span class="muted" id="g-tot"></span></div>
    <h3>Quem libera e quem recebe</h3><div class="f2"><label>Autorizado por (assina a liberação)<select id="g-a">${opt(comMail.map(u=>[u.id,u.nome+(u.email?' · '+u.email:' · sem e-mail (só teste)')]),comMail.some(u=>u.id==='hubaut')&&orig==='HUB'?'hubaut':comMail.some(u=>u.id===REAL_ME)?REAL_ME:'')}</select></label>
-   <label>Recebedor na obra<select id="g-r">${opt([...comMail.map(u=>[u.id,u.nome+(u.email?' · '+u.email:' · sem e-mail (só teste)')]),['ext','Outra pessoa (informar abaixo)']])}</select></label></div>
+   <label>Recebedor na obra<select id="g-r">${opt([...comMail.map(u=>[u.id,u.nome+(u.email?' · '+u.email:' · sem e-mail (só teste)')]),['ext','Outra pessoa (informar abaixo)']],pre?.recebedor||'')}</select></label></div>
    <div class="f2" id="g-ext" style="display:none"><label>Nome do recebedor<input id="g-rn"></label><label>E-mail do recebedor<input type="email" id="g-re"></label></div>
    <label>Observações<textarea id="g-obs" rows="2">${esc(pre?.obs||'')}</textarea></label>
    <p class="muted">Só quem tem e-mail cadastrado pode assinar: o autorizador libera logado no sistema e o recebedor confere pelo link que chega no e-mail dele.</p><p class="muted" id="g-x"></p>`,'Salvar guia',()=>{
@@ -758,7 +793,8 @@ function modalGuia(pre){
    const aut=v('g-a');if(!aut)return err('g-x','Escolha quem autoriza (precisa ter e-mail cadastrado).');
    let rec;if(v('g-r')==='ext'){const n=v('g-rn'),e=v('g-re').toLowerCase();if(!n||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return err('g-x','Informe nome e e-mail válido do recebedor.');rec={tipo:'externo',nome:n,email:e}}
    else{const u=U(v('g-r'));if(!u.id)return err('g-x','Escolha o recebedor.');rec={tipo:'user',user:u.id,nome:u.nome,email:u.email||''}}
-   const g={id:uid(),num:'GT-'+today().slice(0,4)+'-'+String(nextN((S.guias||[]).map(x=>x.num),/^GT-\d{4}-(\d+)/)).padStart(4,'0'),criada:now(),criadoPor:S.me,origem,origemNome:loc,destino:dest,destinoNome:localNome(dest),devolucao:dest==='HUB',previsao:v('g-p'),veiculo:v('g-v'),motorista:v('g-m'),obs:v('g-obs'),itens,autorizador:aut,recebedor:rec,status:'rascunho',sobraDe:pre?.sobraDe||'',sobraDeNum:pre?.sobraDeNum||''};
+   const g={id:uid(),num:'GT-'+today().slice(0,4)+'-'+String(nextN((S.guias||[]).map(x=>x.num),/^GT-\d{4}-(\d+)/)).padStart(4,'0'),criada:now(),criadoPor:S.me,origem,origemNome:loc,destino:dest,destinoNome:localNome(dest),devolucao:dest==='HUB',previsao:v('g-p'),veiculo:v('g-v'),motorista:v('g-m'),obs:v('g-obs'),itens,autorizador:aut,recebedor:rec,status:'rascunho',sobraDe:pre?.sobraDe||'',sobraDeNum:pre?.sobraDeNum||'',pedido:pre?.pedido||'',pedidoNum:pre?.pedidoNum||''};
+   if(pre?.pedido){const pd=PH(pre.pedido);if(pd){pd.status='atendido';pd.guia=g.id;pd.guiaNum=g.num;pd.atendidoPor=S.me;pd.atendidoEm=now();avisar([pd.por],`Seu pedido ${pd.num} virou a guia ${g.num}`,`${HUB} > ${g.destinoNome}\n${itens.map(i=>`${num(i.qtd)} ${i.un} ${i.desc}`).join('\n')}`,'pedirhub')}}
    S.guias=S.guias||[];S.guias.push(g);log(null,`Guia ${g.num} criada: ${loc} > ${g.destinoNome} (${itens.length} item(ns))`);
    if(aut!==S.me)avisar([aut],`Guia ${g.num} aguardando sua liberação`,`${loc} > ${g.destinoNome}\n${itens.map(i=>`${num(i.qtd)} ${i.un} ${i.desc}`).join('\n')}`,'gt-'+g.id);
    location.hash='gt-'+g.id;toast('Guia salva. Falta a liberação.')});
@@ -871,6 +907,22 @@ function lerPlanilha(rows,op={}){
 }
 const A={
  novaGuia(){modalGuia()},
+ phAdd(b){const d=b.dataset.v,s=saldosLocal(HUB).find(x=>x.desc===d);if(!s)return;const c=carHub.find(i=>i.desc===d);if(c)c.qtd+=1;else carHub.push({ins:s.ins||'',desc:s.desc,un:s.un,qtd:1});salvaCar();phRefaz();toast('Adicionado: '+d)},
+ phMais(b){const i=carHub[+b.dataset.k];if(i){i.qtd=Math.round((i.qtd+1)*1000)/1000;salvaCar();phRefaz()}},
+ phMenos(b){const i=carHub[+b.dataset.k];if(!i)return;i.qtd=Math.round((i.qtd-1)*1000)/1000;if(i.qtd<=0)carHub.splice(+b.dataset.k,1);salvaCar();phRefaz()},
+ phTira(b){carHub.splice(+b.dataset.k,1);salvaCar();phRefaz()},
+ phEnviar(){const ob=v('ph-o');if(!ob)return toast('Escolha a obra.');const its=carHub.filter(i=>i.qtd>0);if(!its.length)return toast('Inclua pelo menos um material.');
+   S.pedhub=S.pedhub||[];const p={id:uid(),num:'PH-'+today().slice(0,4)+'-'+String(nextN(S.pedhub.map(x=>x.num),/^PH-\d{4}-(\d+)/)).padStart(4,'0'),criado:now(),por:S.me,obra:ob,ate:v('ph-d'),obs:v('ph-obs'),itens:its.map(i=>({...i})),status:'pendente'};
+   S.pedhub.push(p);log(null,`Pedido ${p.num} ao Hub: ${OB(ob).nome} (${its.length} item(ns))`);
+   avisar(S.users.filter(u=>u.ativo!==false&&ehHub(u)&&u.id!==S.me).map(u=>u.id),`Pedido de material ${p.num} · ${OB(ob).nome}`,`${me().nome} pediu para ${p.ate?fd(p.ate):'—'}:\n${its.map(i=>`${num(i.qtd)} ${i.un} ${i.desc}`).join('\n')}${p.obs?'\nObs.: '+p.obs:''}`,'guias');
+   carHub=[];buscaHub='';salvaCar();commit(`Pedido ${p.num} enviado ao Hub`)},
+ phCancela(b){const p=PH(b.dataset.id);if(!p||p.status!=='pendente')return;p.status='cancelado';commit('Pedido cancelado')},
+ phAtender(b){const p=PH(b.dataset.id);if(!p)return;const its=p.itens.map(i=>({...i,qtd:Math.min(i.qtd,Math.max(0,saldoEm(HUB,i.desc)))})).filter(i=>i.qtd>0);
+   if(!its.length)return toast('O Hub não tem saldo de nenhum item deste pedido.');
+   const falta=p.itens.filter(i=>saldoEm(HUB,i.desc)<i.qtd).map(i=>i.desc);
+   modalGuia({origem:'HUB',destino:p.obra,recebedor:p.por,pedido:p.id,pedidoNum:p.num,itens:its,obs:`Pedido ${p.num} de ${U(p.por).nome||''}`+(p.obs?' · '+p.obs:'')+(falta.length?` · Sem saldo suficiente no Hub: ${falta.join('; ')}`:'')})},
+ phRecusa(b){const p=PH(b.dataset.id);if(!p)return;modal('Recusar pedido '+p.num,`<label>Motivo (vai para quem pediu)<textarea id="ph-m" rows="3" placeholder="Ex.: material em falta, será comprado"></textarea></label><p class="muted" id="ph-mx"></p>`,'Recusar pedido',()=>{const m=v('ph-m');if(!m)return err('ph-mx','Informe o motivo.');p.status='recusado';p.motivo=m;p.recusadoPor=S.me;avisar([p.por],`Pedido ${p.num} recusado pelo Hub`,m,'pedirhub');commit('Pedido recusado')})},
+
  sobraGT(){const g=GT(curGT());if(!g)return;const its=g.itens.map(it=>({...it,qtd:Math.max(0,Math.round(saldoEm(g.destinoNome,it.desc)*1000)/1000)})).filter(it=>it.qtd>0);
    if(!its.length)return toast('Não há saldo destes itens na obra de destino.');modalGuia({origem:g.destino,sobraDe:g.id,sobraDeNum:g.num,itens:its,obs:`Sobra da guia ${g.num} (${g.origemNome} > ${g.destinoNome})`})},
  cancelarGT(){const g=GT(curGT());modal('Cancelar guia','<label>Motivo<textarea id="c-t" rows="2"></textarea></label><p class="muted" id="c-e"></p>','Cancelar guia',()=>{if(!v('c-t'))return err('c-e','Informe o motivo.');g.status='cancelada';g.cancelamento={por:S.me,em:now(),motivo:v('c-t')};log(null,`Guia ${g.num} cancelada: ${v('c-t')}`);toast('Guia cancelada')})},
@@ -1080,7 +1132,7 @@ const A={
 const SB_URL='https://hcyvrzjncsfrraadjmvf.supabase.co',SB_KEY='sb_publishable_DAQltYQi-54Pn3WoNm4Myw_IBMJpUcC';
 const ONLINE=/vercel\.app$|compras360jb/i.test(location.hostname)||new URLSearchParams(location.search).has('online');
 if(ONLINE){const fm=document.getElementById('ft-modo');if(fm)fm.textContent='Dados salvos no servidor e compartilhados entre os usuários.'}
-const COLS=['users','obras','orc','forn','reqs','contratos','desp','mov','pagar','log','guias','insumos'];
+const COLS=['users','obras','orc','forn','reqs','contratos','desp','mov','pagar','log','guias','insumos','pedhub'];
 let sb=null,EMAIL='',PAPEL='',REAL_ME='',snap=new Map(),syncing=false,dirtyAgain=false,pendRender=false,rtTimer=0;
 const isAdmin=()=>PAPEL==='admin';
 const portalLink=t=>location.origin+'/portal.html?t='+t;
@@ -1089,7 +1141,7 @@ function loadScript(src){return new Promise((ok,no)=>{const s=document.createEle
 function setNet(txt,cls){const n=$('#net');if(n){n.textContent=txt;n.className='pill '+(cls||'ok')}}
 function toRows(){const rows=[];COLS.forEach(c=>(S[c]||[]).forEach(x=>{if(x.id==null)x.id=uid();rows.push({tipo:c,id:String(x.id),dados:x})}));rows.push({tipo:'config',id:'main',dados:{seq:S.seq||{},alcadas:S.alcadas,erp:S.erp,lic:S.lic}});return rows}
 function fromRows(rows){
-  S={me:'',seq:{},log:[],users:[],obras:[],orc:[],forn:[],reqs:[],contratos:[],desp:[],mov:[],pagar:[],guias:[],insumos:[],alcadas:[],erp:'SAP Business One',lic:{operador:89,aprovador:39,consulta:0}};
+  S={me:'',seq:{},log:[],users:[],obras:[],orc:[],forn:[],reqs:[],contratos:[],desp:[],mov:[],pagar:[],guias:[],insumos:[],pedhub:[],alcadas:[],erp:'SAP Business One',lic:{operador:89,aprovador:39,consulta:0}};
   rows.forEach(r=>{if(r.tipo==='config')Object.assign(S,r.dados);else if(S[r.tipo])S[r.tipo].push(r.dados)});
   S.log.sort((a,b)=>String(b.t).localeCompare(String(a.t)));S.log=S.log.slice(0,300);
   S.reqs.sort((a,b)=>String(a.num).localeCompare(String(b.num)));
@@ -1216,9 +1268,12 @@ document.addEventListener('change',e=>{
   else if(t.id==='q-cc'||t.id==='q-et')$$('.i-o').forEach(s=>s.innerHTML=orcOpts(v('q-cc'),v('q-et')));
   else if(t.classList.contains('i-o')){const l=ORC(t.value),box=t.closest('.it');if(l){box.querySelector('.i-d').value=l.insumo;box.querySelector('.i-u').value=l.un;box.querySelector('.i-e').value=l.preco}}
 });
+function phRefaz(){const l=$('#ph-l'),c=$('#ph-car');if(!l)return render();l.innerHTML=listaHub(buscaHub);c.innerHTML=carrinhoHTML();$('#ph-n').textContent=`(${carHub.length} item(ns))`;const g=$('[data-a=phEnviar]');g.disabled=!carHub.length;g.textContent='Enviar pedido ao Hub'+(carHub.length?' ('+carHub.length+')':'')}
+document.addEventListener('input',e=>{if(e.target.id==='ph-b'){buscaHub=e.target.value;$('#ph-l').innerHTML=listaHub(buscaHub)}else if(e.target.classList?.contains('ph-n')){const i=carHub[+e.target.dataset.k];if(i){i.qtd=Math.max(0,+e.target.value||0);salvaCar()}}});
+document.addEventListener('change',e=>{if(e.target.id==='ph-o')obraPed=e.target.value;else if(e.target.classList?.contains('ph-n'))phRefaz()});
 let catT=0;document.addEventListener('input',e=>{if(e.target.id!=='fcat')return;clearTimeout(catT);catT=setTimeout(()=>{filtroCat=e.target.value;render();const i=$('#fcat');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},300)});
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
-function postLoad(){S.guias=S.guias||[];if(!(S.insumos&&S.insumos.length)&&CATALOGO.length){S.insumos=CATALOGO.map(x=>({...x}));if(ONLINE&&PAPEL!=='consulta')setTimeout(save,500)}S.orc.forEach(l=>{if(!ETAPAS.includes(l.etapa))ETAPAS.splice(ETAPAS.length-1,0,l.etapa)})}
+function postLoad(){S.guias=S.guias||[];S.pedhub=S.pedhub||[];if(!(S.insumos&&S.insumos.length)&&CATALOGO.length){S.insumos=CATALOGO.map(x=>({...x}));if(ONLINE&&PAPEL!=='consulta')setTimeout(save,500)}S.orc.forEach(l=>{if(!ETAPAS.includes(l.etapa))ETAPAS.splice(ETAPAS.length-1,0,l.etapa)})}
 $('#sair').onclick=()=>sb&&sb.auth.signOut();
 boot();
 }
