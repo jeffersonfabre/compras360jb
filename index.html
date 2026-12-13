@@ -93,7 +93,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div><b>Compras<span class="n360">360</span>JB</b><small>Suprimentos de obra</small></div>
   </div>
   <nav id="nav"></nav>
-  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.8.0</div>
+  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.8.1</div>
 </aside>
 <main>
   <div class="top">
@@ -101,7 +101,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div class="who"><span id="net" class="pill"></span><span id="melbl">Usando como</span><select id="me" aria-label="Usuário atual" style="width:auto"></select><button id="sair" class="g" style="display:none">Sair</button></div>
   </div>
   <div class="wrap" id="view"></div>
-  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.8.0 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
+  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.8.1 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
 </main>
 </div>
 <dialog id="dlg"><form method="dialog" id="dlgf"><div class="mh"><h2 id="mt"></h2><button value="x" class="g" aria-label="Fechar">✕</button></div><div class="mb" id="mbody"></div><div class="mf" id="mfoot"></div></form></dialog>
@@ -275,8 +275,8 @@ function pendencias(){
     if(r.status==='aprovacao'&&curStep(r)?.user===S.me)P.push({tipo:'Aprovação de compra',ref:r.num,txt:r.titulo,go:'req-'+r.id,v:valor(r)});
     (r.pedido?.receb||[]).forEach(x=>{if(x.status==='Bloqueada'&&OB(r.cc).gerente===S.me)P.push({tipo:'NF bloqueada',ref:'NF '+x.nf,txt:r.pedido.num+' · '+r.titulo,go:'req-'+r.id,v:x.total})})});
   S.contratos.forEach(c=>(c.bms||[]).forEach(b=>{if(b.status==='Aguardando engenheiro'&&OB(c.obra).eng===S.me)P.push({tipo:'Boletim de medição',ref:b.num,txt:c.num+' · '+F(c.forn).nome,go:'contratos',v:b.valor})}));
-  (S.guias||[]).forEach(g=>{if(g.status==='rascunho'&&ehAutorizador(g))P.push({tipo:'Liberar guia de transporte',ref:g.num,txt:g.origemNome+' > '+g.destinoNome,go:'gt-'+g.id,v:g.itens.reduce((a,i)=>a+i.qtd*(i.vu||0),0)});if(g.status==='liberada'&&ehRecebedor(g))P.push({tipo:'Receber guia de transporte',ref:g.num,txt:g.origemNome+' > '+g.destinoNome,go:'gt-'+g.id,v:g.itens.reduce((a,i)=>a+i.qtd*(i.vu||0),0)})});
-  if(ehHub(me()))(S.pedhub||[]).forEach(p=>{if(p.status==='pendente')P.push({tipo:'Pedido de material ao Hub',ref:p.num,txt:OB(p.obra).nome+' · '+p.itens.length+' item(ns)',go:'guias',v:p.itens.reduce((a,i)=>a+i.qtd*vuEm(HUB,i.desc),0)})});
+  (S.guias||[]).forEach(g=>{if(g.status==='rascunho'&&ehAutorizador(g))P.push({tipo:'Liberar guia de transporte',ref:g.num,txt:g.origemNome+' > '+g.destinoNome,go:'gt-'+g.id,v:null});if(g.status==='liberada'&&ehRecebedor(g))P.push({tipo:'Receber guia de transporte',ref:g.num,txt:g.origemNome+' > '+g.destinoNome,go:'gt-'+g.id,v:null})});
+  if(ehHub(me()))(S.pedhub||[]).forEach(p=>{if(p.status==='pendente')P.push({tipo:'Pedido de material ao Hub',ref:p.num,txt:OB(p.obra).nome+' · '+p.itens.length+' item(ns)',go:'guias',v:null})});
   S.desp.forEach(d=>{if(d.status==='pendente'&&OB(d.cc).gerente===S.me)P.push({tipo:'Despesa / reembolso',ref:d.num,txt:d.desc,go:'aprovacoes',v:d.valor,desp:d.id})});
   return P;
 }
@@ -564,7 +564,7 @@ function aprovacoes(){
   const P=pendencias();
   return `<div class="panel"><div class="ph"><h2>Minhas pendências</h2><span class="muted">${esc(me().nome)} · ${esc(me().cargo)}</span></div>
   <table class="stack"><thead><tr><th>Tipo</th><th>Referência</th><th>Descrição</th><th class="n">Valor</th><th></th></tr></thead><tbody>
-  ${P.map(p=>`<tr><td>${esc(p.tipo)}</td><td><b>${esc(p.ref)}</b></td><td>${esc(p.txt)}</td><td class="n">${brl(p.v)}</td><td>${p.desp?`<button class="p" data-a="dAprov" data-id="${p.desp}">Aprovar</button> <button data-a="dRepr" data-id="${p.desp}">Reprovar</button>`:`<a class="btn" href="#${p.go}">Abrir</a>`}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Nada com você agora. Troque o usuário no topo para ver a fila de cada aprovador.</td></tr>'}</tbody></table></div>
+  ${P.map(p=>`<tr><td>${esc(p.tipo)}</td><td><b>${esc(p.ref)}</b></td><td>${esc(p.txt)}</td><td class="n">${p.v==null?'—':brl(p.v)}</td><td>${p.desp?`<button class="p" data-a="dAprov" data-id="${p.desp}">Aprovar</button> <button data-a="dRepr" data-id="${p.desp}">Reprovar</button>`:`<a class="btn" href="#${p.go}">Abrir</a>`}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Nada com você agora. Troque o usuário no topo para ver a fila de cada aprovador.</td></tr>'}</tbody></table></div>
   <div class="panel"><h2 style="margin-bottom:10px">Toda a fila da empresa</h2><table class="stack"><thead><tr><th>Nº</th><th>Título</th><th class="n">Valor</th><th>Etapa</th><th>Com</th></tr></thead><tbody>
   ${S.reqs.filter(r=>r.status==='aprovacao'||r.status==='bloqueada').map(r=>{const s=curStep(r);return`<tr class="click" data-go="req-${r.id}"><td><b>${r.num}</b></td><td>${esc(r.titulo)}</td><td class="n">${brl(valor(r))}</td><td>${r.status==='bloqueada'?'Liberação de estouro':esc(s.nivel)}</td><td>${esc(U(r.status==='bloqueada'?S.alcadas[1].user:s.user).nome)}</td></tr>`}).join('')||'<tr><td colspan="5" class="muted">Fila vazia.</td></tr>'}</tbody></table></div>`;
 }
@@ -717,13 +717,13 @@ function guias(){
   const G=(S.guias||[]).slice().reverse(),f=filtroGT;
   const L=G.filter(g=>!f||g.status===f);
   const transito=G.filter(g=>g.status==='liberada').length,lib=G.filter(g=>g.status==='rascunho'&&ehAutorizador(g)).length,rec=G.filter(g=>g.status==='liberada'&&ehRecebedor(g)).length,div=G.filter(g=>g.status==='recebida_divergencia').length;
-  const hub=saldosLocal(HUB),vHub=hub.reduce((a,x)=>a+x.qtd*vuEm(HUB,x.desc),0);
-  return `<div class="kpis"><div class="kpi hot"><span>Em trânsito</span><b>${transito}</b></div><div class="kpi"><span>Para eu liberar</span><b>${lib}</b></div><div class="kpi"><span>Para eu receber</span><b>${rec}</b></div><div class="kpi"><span>Recebidas com divergência</span><b>${div}</b></div><div class="kpi"><span>Estoque no Hub</span><b>${brl(vHub)}</b></div></div>
+  const hub=saldosLocal(HUB);
+  return `<div class="kpis"><div class="kpi hot"><span>Em trânsito</span><b>${transito}</b></div><div class="kpi"><span>Para eu liberar</span><b>${lib}</b></div><div class="kpi"><span>Para eu receber</span><b>${rec}</b></div><div class="kpi"><span>Recebidas com divergência</span><b>${div}</b></div><div class="kpi"><span>Materiais no Hub</span><b>${hub.length}</b></div></div>
   <div class="panel"><div class="ph"><div class="row"><select id="fgt" style="width:auto" aria-label="Status"><option value="">Todas as guias</option>${opt(Object.entries(GST),f)}</select></div><div class="row"><button data-a="entradaHub"${dis()}>Entrada no Hub</button><button class="p" data-a="novaGuia"${dis()}>Nova guia de transporte</button></div></div>
   <table class="stack"><thead><tr><th>Guia</th><th>Emissão</th><th>Origem &gt; destino</th><th class="n">Itens</th><th>Autorização</th><th>Recebedor</th><th>Status</th></tr></thead><tbody>
   ${L.map(g=>`<tr class="click" data-go="gt-${g.id}"><td><b>${esc(g.num)}</b>${g.sobraDe?'<br><span class="muted">sobra da '+esc(g.sobraDeNum||'')+'</span>':''}${g.pedidoNum?'<br><span class="muted">pedido '+esc(g.pedidoNum)+'</span>':''}</td><td>${fd(String(g.criada||g.liberacao?.em||'').slice(0,10))}</td><td>${esc(g.origemNome)} &gt; <b>${esc(g.destinoNome)}</b></td><td class="n">${g.itens.length}</td><td>${esc(U(g.autorizador).nome)}</td><td>${esc(g.recebedor?.nome||'')}</td><td>${tag(GST[g.status]||g.status,GCOL[g.status])}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Nenhuma guia ainda. Clique em "Nova guia de transporte".</td></tr>'}</tbody></table></div>
-  ${painelPedidosHub()}<div class="panel"><div class="ph"><h2>Estoque do Hub</h2><div class="row"><span class="muted">${hub.length} insumo(s) com saldo</span><button data-a="xlsHub">Exportar no modelo (XLSX)</button></div></div><div class="scroll" style="max-height:360px"><table><thead><tr><th>Segmento</th><th>Descrição padronizada</th><th>Un</th><th class="n">Saldo</th><th class="n">Valor</th></tr></thead><tbody>
-  ${hub.map(x=>`<tr><td>${esc(SEGI(x)||'—')}</td><td>${esc(x.desc)}</td><td>${esc(x.un)}</td><td class="n">${num(x.qtd)}</td><td class="n">${brl(x.qtd*vuEm(HUB,x.desc))}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Hub sem saldo. Use "Entrada no Hub".</td></tr>'}</tbody></table></div></div>`;
+  ${painelPedidosHub()}<div class="panel"><div class="ph"><h2>Estoque do Hub</h2><div class="row"><span class="muted">${hub.length} insumo(s) com saldo</span><button data-a="xlsHub">Exportar no modelo (XLSX)</button></div></div><div class="scroll" style="max-height:360px"><table><thead><tr><th>Segmento</th><th>Descrição padronizada</th><th>Un</th><th class="n">Saldo</th></tr></thead><tbody>
+  ${hub.map(x=>`<tr><td>${esc(SEGI(x)||'—')}</td><td>${esc(x.desc)}</td><td>${esc(x.un)}</td><td class="n">${num(x.qtd)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Hub sem saldo. Use "Entrada no Hub".</td></tr>'}</tbody></table></div></div>`;
 }
 let filtroGT='',hubImp=[];
 function detalheGT(id){
@@ -734,9 +734,9 @@ function detalheGT(id){
   return `<div class="panel"><div class="ph"><div><a href="#guias" class="muted">&lt; Guias de transporte</a><h2 style="margin-top:6px">Guia de transporte ${esc(g.num)}</h2><div class="muted">Emitida em ${fd(g.criada||'')} por ${esc(U(g.criadoPor).nome)}${g.previsao?' · previsão de entrega '+fd(g.previsao):''}${g.veiculo?' · veículo '+esc(g.veiculo):''}${g.motorista?' · motorista '+esc(g.motorista):''}</div></div>${tag(GST[g.status]||g.status,GCOL[g.status])}</div>
    <div class="chain" style="margin:6px 0 10px">${ch.map((x,i)=>`${i?'<span style="background:none">&gt;</span>':''}<span style="${x.id===g.id?'background:var(--blue);color:#fff':''}">${i===0?esc(x.origemNome)+' &gt; ':''}${esc(x.destinoNome)} <small>(${esc(x.num)})</small></span>`).join('')}</div>
    ${g.obs?`<p class="muted" style="margin:0 0 8px">${esc(g.obs)}</p>`:''}
-   <div class="scroll"><table><thead><tr><th>Segmento</th><th>Descrição padronizada</th><th>Un</th><th>Etapa da obra</th><th class="n">Quantidade</th><th class="n">Preço unitário</th><th class="n">Valor total</th><th class="n">Recebido</th><th>Conferido</th></tr></thead><tbody>
-   ${g.itens.map((it,k)=>{const i=insOf(it),r=rc?.itens?.[k];return`<tr><td>${esc(i.seg||it.seg||'—')}</td><td>${esc(it.desc)}<br><span class="muted">${esc(i.cat||it.cat||'')}${i.sub?' · '+esc(i.sub):''}</span>${r?.obs?'<br><span class="bad">'+esc(r.obs)+'</span>':''}</td><td>${esc(it.un)}</td><td>${esc(it.etapa||'—')}</td><td class="n">${num(it.qtd)}</td><td class="n">${brl(it.vu||0)}</td><td class="n">${brl(it.qtd*(it.vu||0))}</td><td class="n ${r&&r.qtd!==it.qtd?'bad':''}">${r?num(r.qtd):'—'}</td><td>${r?(r.ok?tag('Conferido','ok'):tag('Pendência','bad')):'—'}</td></tr>`}).join('')}
-   <tr class="grp"><td colspan="6">Valor total da guia</td><td class="n">${brl(g.itens.reduce((a,it)=>a+it.qtd*(it.vu||0),0))}</td><td colspan="2"></td></tr></tbody></table></div></div>
+   <div class="scroll"><table><thead><tr><th>Segmento</th><th>Descrição padronizada</th><th>Un</th><th>Etapa da obra</th><th class="n">Quantidade</th><th class="n">Recebido</th><th>Conferido</th></tr></thead><tbody>
+   ${g.itens.map((it,k)=>{const i=insOf(it),r=rc?.itens?.[k];return`<tr><td>${esc(i.seg||it.seg||'—')}</td><td>${esc(it.desc)}<br><span class="muted">${esc(i.cat||it.cat||'')}${i.sub?' · '+esc(i.sub):''}</span>${r?.obs?'<br><span class="bad">'+esc(r.obs)+'</span>':''}</td><td>${esc(it.un)}</td><td>${esc(it.etapa||'—')}</td><td class="n">${num(it.qtd)}</td><td class="n ${r&&r.qtd!==it.qtd?'bad':''}">${r?num(r.qtd):'—'}</td><td>${r?(r.ok?tag('Conferido','ok'):tag('Pendência','bad')):'—'}</td></tr>`}).join('')}
+   </tbody></table></div></div>
   <div class="grid2">
    <div class="panel"><h2 style="margin-bottom:8px">1. Liberação</h2><p style="margin:0 0 6px">Responsável: <b>${esc(U(g.autorizador).nome)}</b></p>
     ${lb?`<div class="alert info">Liberado por <b>${esc(lb.nome)}</b> em ${fd(isoLocal(lb.em))}<br>Código de autenticação: <b style="font-size:17px;letter-spacing:1px">${esc(lb.codigo)}</b>${lb.demo?'<br><span class="muted">Modo demonstração: código não registrado no servidor.</span>':''}</div>`:
@@ -767,7 +767,7 @@ function giLista(loc,q){const L=saldosLocal(loc),t=normH(q||'').split(/\s+/).fil
 function destGT(o){const obs=OBA().filter(x=>x.id!=="ADM");return o==='HUB'?obs.map(x=>[x.id,x.id+' · '+x.nome]):[['HUB','↩ Devolver ao '+HUB],...obs.filter(x=>x.id!==o).map(x=>[x.id,x.id+' · '+x.nome])]}
 function itemGuiaRow(origem,it){
   const loc=localNome(origem),vu=it?vuEm(loc,it.desc):0;
-  return `<div class="f2 it gi"><label style="grid-column:span 2">Material (digite para buscar no estoque da origem)<span class="gi-w"><input class="gi-b" type="search" value="${esc(it?.desc||'')}" placeholder="Ex.: cimento, cabo 2,5, EPI, telha" autocomplete="off"><input type="hidden" class="gi-d" value="${esc(it?.desc||'')}"><span class="gi-l" hidden></span></span></label><label>Etapa da obra<select class="gi-e"><option value="">—</option>${opt(ETAPAS.map(x=>[x,x]),it?.etapa||'')}</select></label><label>Quantidade<input type="number" class="gi-q" step="any" min="0" value="${it?.qtd??''}"></label><label>Saldo na origem<input class="gi-s" disabled value="${it?num(saldoEm(loc,it.desc))+' '+esc(it.un):''}"></label><label>Preço unit. (custo médio)<input class="gi-p" disabled value="${it?brl(vu):''}"></label></div>`;
+  return `<div class="f2 it gi"><label style="grid-column:span 2">Material (digite para buscar no estoque da origem)<span class="gi-w"><input class="gi-b" type="search" value="${esc(it?.desc||'')}" placeholder="Ex.: cimento, cabo 2,5, EPI, telha" autocomplete="off"><input type="hidden" class="gi-d" value="${esc(it?.desc||'')}"><span class="gi-l" hidden></span></span></label><label>Etapa da obra<select class="gi-e"><option value="">—</option>${opt(ETAPAS.map(x=>[x,x]),it?.etapa||'')}</select></label><label>Quantidade<input type="number" class="gi-q" step="any" min="0" value="${it?.qtd??''}"></label><label>Saldo na origem<input class="gi-s" disabled value="${it?num(saldoEm(loc,it.desc))+' '+esc(it.un):''}"></label></div>`;
 }
 function dlGuia(origem){return `<datalist id="dl-gi">${saldosLocal(localNome(origem)).map(x=>`<option value="${esc(x.desc)}">${esc(SEGI(x)+' · saldo '+num(x.qtd)+' '+x.un)}</option>`).join('')}</datalist>`}
 function modalGuia(pre){
@@ -776,7 +776,7 @@ function modalGuia(pre){
   modal(pre?.sobraDe?'Nova guia — envio de sobra':pre?.pedido?'Nova guia — atender pedido '+pre.pedidoNum:'Nova guia de transporte',`<div class="f2"><label>Origem (Hub ou obra com sobra)<select id="g-o"${pre?.sobraDe?' disabled':''}>${opt([['HUB',HUB+' · '+saldosLocal(HUB).length+' material(is)'],...obs.filter(o=>o.id===orig||saldosLocal(o.nome).length).map(o=>[o.id,o.id+' · '+o.nome+' · '+saldosLocal(o.nome).length+' material(is)'])],orig)}</select></label><label>Destino (obra ou devolução ao Hub)<select id="g-d">${opt(destGT(orig),pre?.destino||'')}</select></label>
    <label>Previsão de entrega<input type="date" id="g-p" value="${today()}"></label><label>Veículo / placa<input id="g-v" placeholder="Ex.: Caminhão baú ABC-1D23"></label><label>Motorista<input id="g-m"></label></div>
    <p class="muted" style="margin:0" id="g-disp"></p>
-   <div id="g-its" style="display:grid;gap:8px">${(pre?.itens||[null]).map(it=>itemGuiaRow(orig,it)).join('')}</div><div class="row"><button type="button" id="g-add">+ Adicionar item</button><span class="muted" id="g-tot"></span></div>
+   <div id="g-its" style="display:grid;gap:8px">${(pre?.itens||[null]).map(it=>itemGuiaRow(orig,it)).join('')}</div><div class="row"><button type="button" id="g-add">+ Adicionar item</button></div>
    <h3>Quem libera e quem recebe</h3><div class="f2"><label>Autorizado por (assina a liberação)<select id="g-a">${opt(comMail.map(u=>[u.id,u.nome+(u.email?' · '+u.email:' · sem e-mail (só teste)')]),comMail.some(u=>u.id==='hubaut')&&orig==='HUB'?'hubaut':comMail.some(u=>u.id===REAL_ME)?REAL_ME:'')}</select></label>
    <label>Recebedor na obra<select id="g-r">${opt([...comMail.map(u=>[u.id,u.nome+(u.email?' · '+u.email:' · sem e-mail (só teste)')]),['ext','Outra pessoa (informar abaixo)']],pre?.recebedor||'')}</select></label></div>
    <div class="f2" id="g-ext" style="display:none"><label>Nome do recebedor<input id="g-rn"></label><label>E-mail do recebedor<input type="email" id="g-re"></label></div>
@@ -802,8 +802,8 @@ function modalGuia(pre){
   const refresh=()=>{const o=oAt();$('#g-d').innerHTML=opt(destGT(o));$('#g-its').innerHTML=itemGuiaRow(o);disp();tot()};
   const oAt=()=>pre?.sobraDe?orig:v('g-o');
   const achar=(loc,d)=>{d=d.trim().toLowerCase();return saldosLocal(loc).find(x=>x.desc.toLowerCase()===d||(x.ins||'').toLowerCase()===d)};
-  const upd=b=>{const loc=localNome(oAt()),inp=b.querySelector('.gi-d'),d=inp.value.trim(),s=achar(loc,d);b.querySelector('.gi-s').value=s?num(s.qtd)+' '+s.un:(d?'sem saldo':'');b.querySelector('.gi-p').value=s?brl(vuEm(loc,s.desc)):'';tot()};
-  const tot=()=>{const loc=localNome(oAt());let t=0;$$('.gi').forEach(b=>{const s=achar(loc,b.querySelector('.gi-d').value);if(s)t+=(+b.querySelector('.gi-q').value||0)*vuEm(loc,s.desc)});$('#g-tot').textContent=t?'Valor total da guia: '+brl(t):''};
+  const upd=b=>{const loc=localNome(oAt()),inp=b.querySelector('.gi-d'),d=inp.value.trim(),s=achar(loc,d);b.querySelector('.gi-s').value=s?num(s.qtd)+' '+s.un:(d?'sem saldo':'');};
+  const tot=()=>{};
 $('#g-o').onchange=refresh;$('#g-add').onclick=()=>$('#g-its').insertAdjacentHTML('beforeend',itemGuiaRow(oAt()));$$('.gi').forEach(b=>upd(b));disp();
   const abre=b=>{const l=b.querySelector('.gi-l');l.innerHTML=giLista(localNome(oAt()),b.querySelector('.gi-b').value);l.hidden=false};
   const pega=(b,v)=>{b.querySelector('.gi-d').value=v;b.querySelector('.gi-b').value=v;b.querySelector('.gi-l').hidden=true;upd(b);b.querySelector('.gi-q').focus()};
@@ -837,12 +837,11 @@ async function pdfGuia(g){
   if(g.sobraDe)info.push(['Sobra da guia',g.sobraDeNum||'']);
   d.autoTable({startY:32,body:info,theme:'plain',styles:{fontSize:9,cellPadding:1.2},columnStyles:{0:{fontStyle:'bold',cellWidth:38,textColor:AZ}},margin:{left:12,right:12}});
   const nb=x=>Number(x||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const rows=g.itens.map((it,k)=>{const r=rc?.itens?.[k],ci=INS(it.ins)||{};return[k+1,ci.seg||it.seg||'',it.desc+'\n'+[ci.cat||it.cat||'',ci.sub||''].filter(Boolean).join(' / ')+(r?.obs?'\nObs.: '+r.obs:''),it.un,it.etapa||'—',num(it.qtd),nb(it.vu),nb(it.qtd*(it.vu||0)),r?num(r.qtd):'',r?(r.ok?'Sim':'NÃO'):'[   ]']});
-  const vt=g.itens.reduce((a,it)=>a+it.qtd*(it.vu||0),0);
-  d.autoTable({startY:d.lastAutoTable.finalY+4,head:[['Nº','Segmento','Descrição padronizada','Un','Etapa','Qtd','Preço unit. (R$)','Valor total (R$)','Recebido','Conferido']],body:rows,foot:[['','','VALOR TOTAL DA GUIA','','','','',nb(vt),'','']],theme:'grid',
+  const rows=g.itens.map((it,k)=>{const r=rc?.itens?.[k],ci=INS(it.ins)||{};return[k+1,ci.seg||it.seg||'',it.desc+'\n'+[ci.cat||it.cat||'',ci.sub||''].filter(Boolean).join(' / ')+(r?.obs?'\nObs.: '+r.obs:''),it.un,it.etapa||'—',num(it.qtd),r?num(r.qtd):'',r?(r.ok?'Sim':'NÃO'):'[   ]']});
+  d.autoTable({startY:d.lastAutoTable.finalY+4,head:[['Nº','Segmento','Descrição padronizada','Un','Etapa','Qtd','Recebido','Conferido']],body:rows,theme:'grid',
     styles:{fontSize:7.5,cellPadding:1.4,valign:'middle'},headStyles:{fillColor:AZ,textColor:255,fontStyle:'bold'},footStyles:{fillColor:[232,236,248],textColor:[15,23,48],fontStyle:'bold'},alternateRowStyles:{fillColor:[244,246,251]},
-    columnStyles:{0:{cellWidth:7,halign:'center'},1:{cellWidth:25},2:{cellWidth:46},3:{cellWidth:9,halign:'center'},4:{cellWidth:18},5:{cellWidth:13,halign:'right'},6:{cellWidth:17,halign:'right'},7:{cellWidth:18,halign:'right'},8:{cellWidth:15,halign:'right'},9:{cellWidth:18,halign:'center'}},
-    didParseCell:h=>{if(h.section==='body'&&h.column.index===9&&h.cell.raw==='NÃO'){h.cell.styles.textColor=VM;h.cell.styles.fontStyle='bold'}if(h.section==='foot'&&h.column.index===7)h.cell.styles.halign='right'},margin:{left:12,right:12}});
+    columnStyles:{0:{cellWidth:7,halign:'center'},1:{cellWidth:30},2:{cellWidth:66},3:{cellWidth:10,halign:'center'},4:{cellWidth:22},5:{cellWidth:16,halign:'right'},6:{cellWidth:17,halign:'right'},7:{cellWidth:18,halign:'center'}},
+    didParseCell:h=>{if(h.section==='body'&&h.column.index===7&&h.cell.raw==='NÃO'){h.cell.styles.textColor=VM;h.cell.styles.fontStyle='bold'}if(h.section==='foot'&&h.column.index===7)h.cell.styles.halign='right'},margin:{left:12,right:12}});
   let y=d.lastAutoTable.finalY+6;if(y>222){d.addPage();y=20}
   const box=(x,t,linhas,cod)=>{d.setDrawColor(...AZ);d.setLineWidth(.4);d.roundedRect(x,y,90,44,2,2);d.setFillColor(...AZ);d.roundedRect(x,y,90,7,2,2,'F');d.rect(x,y+4,90,3,'F');
     d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(9);d.text(t,x+3,y+5);d.setTextColor(15,23,48);d.setFont('helvetica','normal');d.setFontSize(8.5);
@@ -873,13 +872,14 @@ const nBR=x=>{if(typeof x==='number')return x;let t=String(x).replace(/[R$\s]/g,
 const normH=x=>String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
 const MCOLS=['SEGMENTO','CATEGORIA','SUBCATEGORIA','NOME DO INSUMO','ESPECIFICAÇÃO / VARIANTE','DESCRIÇÃO PADRONIZADA','UNIDADE','TIPO','STATUS','OBSERVAÇÃO DE CADASTRO','ETAPA DA OBRA'];
 /* exporta no padrão da planilha modelo (Relação de Insumos + colunas de quantidade/preço) */
-async function baixarModelo(arq,aba,linhas,qtdNome,extra=[],topo=[]){
+async function baixarModelo(arq,aba,linhas,qtdNome,extra=[],topo=[],semPreco=false){
   try{await loadXLSX()}catch(e){return toast('Não consegui carregar o gerador de planilha. Verifique a internet.')}
   const head=[...MCOLS,qtdNome||'QUANTIDADE','PREÇO UNITÁRIO (R$)','VALOR TOTAL (R$)',...extra.map(e=>e[0])];
   let tot=0;const body=linhas.map(l=>{const c=INS(l.ins)||insPorDesc(l.desc)||{},q=l.qtd===''||l.qtd==null?'':+l.qtd,pr=Math.round((+l.preco||0)*100)/100,vt=q===''?'':Math.round(q*pr*100)/100;if(vt!=='')tot+=vt;
     return[c.seg||l.seg||'',c.cat||l.cat||'',c.sub||'',c.nome||'',c.espec||'',l.desc||c.desc||'',l.un||c.un||'',c.tipo||'',c.status||'',c.obs||'',l.etapa||'',q,pr,vt,...extra.map(e=>e[1](l))]});
-  const tr=Array(head.length).fill('');tr[12]='TOTAL';tr[13]=Math.round(tot*100)/100;
-  const ws=XLSX.utils.aoa_to_sheet([...topo,head,...body,[],tr]);ws['!cols']=head.map((h,i)=>({wch:i===5?46:i<5?22:i>=11?16:13}));
+  if(semPreco){head.splice(12,2);body.forEach(r=>r.splice(12,2))}
+  const tr=Array(head.length).fill('');if(!semPreco){tr[12]='TOTAL';tr[13]=Math.round(tot*100)/100}
+  const ws=XLSX.utils.aoa_to_sheet(semPreco?[...topo,head,...body]:[...topo,head,...body,[],tr]);ws['!cols']=head.map((h,i)=>({wch:i===5?46:i<5?22:i>=11?16:13}));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,aba.slice(0,31));XLSX.writeFile(wb,arq);toast('Planilha gerada: '+arq);
 }
 async function lerArqModelo(fl,op){await loadXLSX();const wb=XLSX.read(await fl.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames.find(n=>/or[cç]ament|insumo|guia|estoque/i.test(n))||wb.SheetNames[0]];
@@ -952,9 +952,9 @@ const A={
  pdfGT(){const g=GT(curGT());if(g)pdfGuia(g)},
  xlsGT(){const g=GT(curGT());if(!g)return;const rc=g.recebimento;
    baixarModelo(`Guia-${g.num}.xlsx`,'Guia de transporte',g.itens.map((it,k)=>({...it,preco:it.vu||0,rec:rc?.itens?.[k]})),'QUANTIDADE',[['QUANTIDADE RECEBIDA',l=>l.rec?l.rec.qtd:''],['CONFERIDO',l=>l.rec?(l.rec.ok?'SIM':'NÃO'):''],['OBSERVAÇÃO DO RECEBIMENTO',l=>l.rec?.obs||'']],
-     [['GUIA DE TRANSPORTE '+g.num],['Origem: '+g.origemNome,'','','','','Destino: '+g.destinoNome],['Autorizado por: '+U(g.autorizador).nome+(g.liberacao?' · código '+g.liberacao.codigo:''),'','','','','Recebedor: '+(g.recebedor?.nome||'')+(rc?' · código '+rc.codigo:'')],[]])},
+     [['GUIA DE TRANSPORTE '+g.num],['Origem: '+g.origemNome,'','','','','Destino: '+g.destinoNome],['Autorizado por: '+U(g.autorizador).nome+(g.liberacao?' · código '+g.liberacao.codigo:''),'','','','','Recebedor: '+(g.recebedor?.nome||'')+(rc?' · código '+rc.codigo:'')],[]],true)},
  xlsEst(){const L=estoqueLinhas();if(!L.length)return toast('Sem saldo.');baixarModelo(`Estoque ${today()}.xlsx`,'Estoque',L.map(x=>({ins:x.ins,desc:x.insumo,un:x.un,qtd:Math.round(x.qtd*1000)/1000,preco:x.qtd?x.valor/x.qtd:0,local:x.local})),'QUANTIDADE EM ESTOQUE',[['LOCAL',l=>l.local]])},
- xlsHub(){const L=saldosLocal(HUB);if(!L.length)return toast('Hub sem saldo.');baixarModelo(`Estoque Hub ${today()}.xlsx`,'Estoque Hub',L.map(x=>({ins:x.ins,desc:x.desc,un:x.un,qtd:Math.round(x.qtd*1000)/1000,preco:vuEm(HUB,x.desc)})),'QUANTIDADE EM ESTOQUE')},
+ xlsHub(){const L=saldosLocal(HUB);if(!L.length)return toast('Hub sem saldo.');baixarModelo(`Estoque Hub ${today()}.xlsx`,'Estoque Hub',L.map(x=>({ins:x.ins,desc:x.desc,un:x.un,qtd:Math.round(x.qtd*1000)/1000,preco:0})),'QUANTIDADE EM ESTOQUE',[],[],true)},
  xlsOrc(){const L=S.orc.filter(l=>l.obra===obraSel);if(!L.length)return toast('Obra sem planilha orçamentária.');baixarModelo(`Planilha orcamentaria ${obraSel}.xlsx`,'Planilha orçamentária',L.map(l=>({ins:l.ins||insPorDesc(l.insumo)?.id||'',desc:l.insumo,un:l.un,etapa:l.etapa,qtd:l.qtd,preco:l.preco})),'QUANTIDADE ORÇADA')},
 
  entradaHub(){hubImp=[];modal('Entrada de material no Hub',`<p class="muted" style="margin:0">Use para o inventário inicial ou para entradas que não vieram por ordem de compra. Compras com entrega no Hub entram sozinhas quando a NF é lançada.</p>
