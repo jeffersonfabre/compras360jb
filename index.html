@@ -93,7 +93,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
 #fab-ped{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;background:var(--acc);color:#fff;font-weight:700;font-size:16px;padding:14px 18px;border-radius:999px;box-shadow:0 8px 22px rgba(225,6,0,.35);text-decoration:none;display:none}#fab-ped[hidden]{display:none!important}
 @media(max-width:860px){#fab-ped{display:block}.phw{gap:10px}.phw .panel{padding:14px}.ph-go{bottom:calc(8px + env(safe-area-inset-bottom))}}
 .ph-segs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.ph-segs::-webkit-scrollbar{display:none}.ph-segs button{flex:none;min-height:38px;border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap}.ph-segs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
-.ph-go[hidden]{display:none}.ph-rep{width:100%;min-height:46px;margin-top:8px;font-weight:600}.ph-q .ph-10{font-size:15px;min-width:52px}
+.ph-go[hidden]{display:none}.warn-t{color:#9a5b00;font-weight:600}.ph-it.fora{border-style:dashed}.ph-rep{width:100%;min-height:46px;margin-top:8px;font-weight:600}.ph-q .ph-10{font-size:15px;min-width:52px}
 .ph-inst{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#eef1fd;border:1px solid #c9d1f5;border-radius:12px;padding:12px 14px}.ph-inst[hidden]{display:none}.ph-inst small{display:block;color:#3b4670;font-size:13.5px;margin-top:3px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -106,7 +106,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div><b>Compras<span class="n360">360</span>JB</b><small>Suprimentos de obra</small></div>
   </div>
   <nav id="nav"></nav>
-  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.8.2</div>
+  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.8.3</div>
 </aside>
 <main>
   <div class="top">
@@ -114,7 +114,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div class="who"><span id="net" class="pill"></span><span id="melbl">Usando como</span><select id="me" aria-label="Usuário atual" style="width:auto"></select><button id="sair" class="g" style="display:none">Sair</button></div>
   </div>
   <div class="wrap" id="view"></div>
-  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.8.2 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
+  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.8.3 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
 </main>
 </div>
 <dialog id="dlg"><form method="dialog" id="dlgf"><div class="mh"><h2 id="mt"></h2><button value="x" class="g" aria-label="Fechar">✕</button></div><div class="mb" id="mbody"></div><div class="mf" id="mfoot"></div></form></dialog>
@@ -457,6 +457,13 @@ function render2(){
 }
 
 
+/* diferença do pedido que o Hub não tem: vira requisição de compra (o financeiro compra) */
+function reqFalta(pd,faltas){if(!faltas.length)return null;
+  const its=faltas.map(f=>{const l=S.orc.find(x=>x.obra===pd.obra&&normH(x.insumo)===normH(f.desc));return{orc:l?l.id:'',ins:f.ins||'',desc:f.desc,qtd:Math.round(f.qtd*1000)/1000,un:f.un,est:l?l.preco:0}});
+  const r=novaReq({titulo:`Falta no Hub · pedido ${pd.num}`,cc:pd.obra,etapa:'Geral',cat:'Materiais',solic:pd.por,destino:'obra',just:`O Hub não tinha saldo suficiente para o pedido ${pd.num} de ${U(pd.por).nome||''}. Comprar a diferença e entregar na obra.`,itens:its});
+  pd.req=r.id;pd.reqNum=r.num;log(r,`Gerada a partir do pedido ${pd.num} (falta no Hub)`);
+  avisar(S.users.filter(u=>u.ativo!==false&&(u.admin||/financ|compra|suprim/i.test((u.cargo||'')+' '+(u.assinatura||'')))).map(u=>u.id),`Compra da falta do pedido ${pd.num} · ${OB(pd.obra).nome}`,`${r.num} aberta automaticamente:\n${its.map(i=>`${num(i.qtd)} ${i.un} ${i.desc}`).join('\n')}`,'req-'+r.id);
+  return r}
 /* ---------- pedido de material ao Hub (feito pelo celular pelo responsável da obra) ---------- */
 const PH=id=>(S.pedhub||[]).find(p=>p.id===id);
 const ehHub=u=>!!(u&&(u.admin||/Liberação do Hub/i.test(u.assinatura||'')||/hub|almox/i.test(u.cargo||'')));
@@ -468,13 +475,18 @@ function bannerInstalar(){if(ehApp())return'';try{if(localStorage.getItem('c360-
   const ios=ehIOS();return`<div class="ph-inst" id="ph-inst"${ios||instEvt||/android/i.test(navigator.userAgent)?'':' hidden'}><div><b>📲 Coloque o app na tela do celular</b><small>${ios?'No iPhone: toque em <b>Compartilhar</b> (o quadrado com a seta ↑) e depois em <b>Adicionar à Tela de Início</b>.':instEvt?'Abre direto no pedido, como um aplicativo.':'No Android: toque no menu <b>⋮</b> do Chrome e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.'}</small></div><div class="row">${!ios&&instEvt?'<button class="b" data-a="phInstalar">Instalar</button>':''}<button data-a="phInstNao">Agora não</button></div></div>`}
 try{carHub=JSON.parse(localStorage.getItem('c360-carhub')||'[]')}catch(e){carHub=[]}
 const salvaCar=()=>{try{localStorage.setItem('c360-carhub',JSON.stringify(carHub))}catch(e){}};
-function stPed(p){if(p.status==='recusado')return['Recusado','bad'];if(p.status==='cancelado')return['Cancelado',''];if(p.status==='pendente')return['Aguardando o Hub','warn'];
+function stPed(p){if(p.status==='recusado')return['Recusado','bad'];if(p.status==='cancelado')return['Cancelado',''];if(p.status==='pendente')return['Aguardando o Hub','warn'];if(p.status==='compra')return['Em compra · '+(p.reqNum||''),'blue'];
   const g=GT(p.guia);if(!g)return['Guia emitida','blue'];if(g.status==='rascunho')return['Guia '+g.num+' · aguardando liberação','blue'];if(g.status==='liberada')return['A caminho · guia '+g.num,'blue'];if(g.status==='cancelada')return['Guia cancelada','bad'];return['Recebido · guia '+g.num,'ok']}
 function listaHub(q){const L=saldosLocal(HUB).filter(x=>!segHub||SEGI(x)===segHub),t=normH(q||'').split(/\s+/).filter(Boolean);
-  const F=L.filter(x=>!t.length||t.every(w=>normH(x.desc+' '+SEGI(x)+' '+((INS(x.ins)||{}).cat||'')+' '+x.un).includes(w))).sort((a,b)=>(t.length&&normH(a.desc).startsWith(t[0])?0:1)-(t.length&&normH(b.desc).startsWith(t[0])?0:1));
-  return F.length?F.slice(0,60).map(x=>{const c=carHub.find(i=>i.desc===x.desc);return`<button type="button" class="ph-it${c?' sel':''}" data-a="phAdd" data-v="${esc(x.desc)}"><span><b>${esc(x.desc)}</b><small>${esc(SEGI(x)||'—')} · no Hub: ${num(x.qtd)} ${esc(x.un)}</small></span><em>${c?'✓ '+num(c.qtd):'+'}</em></button>`}).join(''):`<p class="muted">${L.length?'Nada encontrado para "'+esc(q)+'".':'O Hub está sem material em estoque.'}</p>`}
+  const bate=x=>!t.length||t.every(w=>normH(x.desc+' '+SEGI(x)+' '+((INS(x.ins)||{}).cat||'')+' '+x.un).includes(w));
+  const F=L.filter(bate).sort((a,b)=>(t.length&&normH(a.desc).startsWith(t[0])?0:1)-(t.length&&normH(b.desc).startsWith(t[0])?0:1));
+  const noHub=new Set(saldosLocal(HUB).map(x=>x.desc));
+  const C=t.length?(S.insumos||[]).filter(c=>!noHub.has(c.desc)&&(!segHub||c.seg===segHub)&&bate({desc:c.desc,ins:c.id,un:c.un,seg:c.seg})).slice(0,15):[];
+  const card=(x,emHub)=>{const c=carHub.find(i=>i.desc===x.desc);return`<button type="button" class="ph-it${c?' sel':''}${emHub?'':' fora'}" data-a="phAdd" data-v="${esc(x.desc)}"><span><b>${esc(x.desc)}</b><small>${esc(SEGI(x)||x.seg||'—')} · ${emHub?'no Hub: '+num(x.qtd)+' '+esc(x.un):'<span class="warn-t">sem estoque no Hub · será comprado</span>'}</small></span><em>${c?'✓ '+num(c.qtd):'+'}</em></button>`};
+  const html=F.slice(0,60).map(x=>card(x,true)).join('')+(C.length?`<p class="muted" style="margin:6px 0 0">Do catálogo, sem estoque no Hub:</p>`+C.map(c=>card({desc:c.desc,un:c.un,ins:c.id,seg:c.seg},false)).join(''):'');
+  return html||`<p class="muted">${L.length||t.length?'Nada encontrado para "'+esc(q)+'".':'O Hub está sem material em estoque. Busque pelo nome para pedir do catálogo (vai para compra).'}</p>`}
 function carrinhoHTML(){if(!carHub.length)return'<p class="muted" style="margin:0">Nenhum material ainda. Busque acima e toque para adicionar.</p>';
-  return carHub.map((i,k)=>{const sd=saldoEm(HUB,i.desc);return`<div class="ph-c"><div><b>${esc(i.desc)}</b><small>${esc(i.un)} · no Hub: ${num(sd)}${i.qtd>sd?' · <span class="bad">acima do saldo</span>':''}</small></div><div class="ph-q"><button type="button" data-a="phMenos" data-k="${k}" aria-label="Diminuir">−</button><input type="number" inputmode="decimal" min="0" step="any" class="ph-n" data-k="${k}" value="${i.qtd}" aria-label="Quantidade"><button type="button" data-a="phMais" data-k="${k}" aria-label="Aumentar">+</button><button type="button" class="ph-10" data-a="phMais" data-k="${k}" data-n="10" aria-label="Mais 10">+10</button><button type="button" class="ph-x" data-a="phTira" data-k="${k}" aria-label="Tirar">✕</button></div></div>`}).join('')}
+  return carHub.map((i,k)=>{const sd=saldoEm(HUB,i.desc);return`<div class="ph-c"><div><b>${esc(i.desc)}</b><small>${esc(i.un)} · no Hub: ${num(sd)}${i.qtd>sd?` · <span class="warn-t">${num(Math.max(0,sd))} saem do Hub, ${num(i.qtd-Math.max(0,sd))} serão comprados</span>`:''}</small></div><div class="ph-q"><button type="button" data-a="phMenos" data-k="${k}" aria-label="Diminuir">−</button><input type="number" inputmode="decimal" min="0" step="any" class="ph-n" data-k="${k}" value="${i.qtd}" aria-label="Quantidade"><button type="button" data-a="phMais" data-k="${k}" aria-label="Aumentar">+</button><button type="button" class="ph-10" data-a="phMais" data-k="${k}" data-n="10" aria-label="Mais 10">+10</button><button type="button" class="ph-x" data-a="phTira" data-k="${k}" aria-label="Tirar">✕</button></div></div>`}).join('')}
 function pedirhub(){
   const u=me(),obs=OBA().filter(o=>o.id!=='ADM'&&obraVis(u,o.id));
   if(!obraPed||!obs.some(o=>o.id===obraPed))obraPed=(obs.find(o=>o.eng===u.id||o.gerente===u.id)||obs[0]||{}).id||'';
@@ -484,6 +496,7 @@ function pedirhub(){
   return `<div class="phw">${bannerInstalar()}
   <div class="panel"><h2 style="margin-top:0"><span aria-hidden="true">🙋</span> Pedir material ao Hub</h2>
    <div class="f2"><label>Para qual obra<select id="ph-o">${opt(obs.map(o=>[o.id,o.id+' · '+o.nome]),obraPed)}</select></label><label>Preciso até<input type="date" id="ph-d" value="${addDays(today(),1)}"></label></div>
+   <p class="muted" style="margin:6px 0 0">Pode pedir mais do que o Hub tem: o Hub envia o que tiver e a diferença vira compra automaticamente.</p>
    <label>Buscar material no estoque do Hub<input id="ph-b" type="search" placeholder="Ex.: cimento, areia, cabo, capacete" value="${esc(buscaHub)}" autocomplete="off" enterkeyhint="search"></label>
    <div class="ph-segs" role="group" aria-label="Filtrar por segmento"><button type="button" class="${segHub?'':'on'}" data-a="phSeg" data-v="">Todos</button>${segs.map(x=>`<button type="button" class="${segHub===x?'on':''}" data-a="phSeg" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
    ${ult&&!carHub.length?`<button type="button" class="ph-rep" data-a="phRepetir" data-id="${ult.id}">↻ Repetir meu último pedido (${esc(ult.num)} · ${ult.itens.length} item(ns))</button>`:''}
@@ -491,12 +504,12 @@ function pedirhub(){
   <div class="panel"><h2 style="margin-top:0">Meu pedido <span class="muted" id="ph-n">(${carHub.length} item(ns))</span></h2><div id="ph-car">${carrinhoHTML()}</div>
    <label>Observação para o Hub<textarea id="ph-obs" rows="2" placeholder="Ex.: entregar pela manhã, falar com o mestre de obras"></textarea></label></div>
   <div class="ph-go"${carHub.length?'':' hidden'}><button class="b" style="background:var(--acc);border-color:var(--acc)" data-a="phEnviar"${carHub.length?'':' disabled'}>Enviar pedido ao Hub${carHub.length?' ('+carHub.length+')':''}</button></div>
-  <div class="panel"><h2 style="margin-top:0">Meus pedidos</h2>${meus.length?meus.map(p=>{const[t,c]=stPed(p);return`<div class="ph-p"><div><b>${esc(p.num)}</b> · ${esc(OB(p.obra).nome)}<small>${fd(String(p.criado).slice(0,10))} · ${p.itens.length} item(ns) · para ${p.ate?fd(p.ate):'—'}${p.motivo?' · '+esc(p.motivo):''}</small></div>${tag(t,c)}${p.guia?` <a href="#gt-${p.guia}">ver guia</a>`:''}${p.status==='pendente'&&p.por===S.me?` <button data-a="phCancela" data-id="${p.id}">Cancelar</button>`:''}</div>`}).join(''):'<p class="muted">Você ainda não fez pedidos.</p>'}</div></div>`;
+  <div class="panel"><h2 style="margin-top:0">Meus pedidos</h2>${meus.length?meus.map(p=>{const[t,c]=stPed(p);return`<div class="ph-p"><div><b>${esc(p.num)}</b> · ${esc(OB(p.obra).nome)}<small>${fd(String(p.criado).slice(0,10))} · ${p.itens.length} item(ns) · para ${p.ate?fd(p.ate):'—'}${p.motivo?' · '+esc(p.motivo):''}</small></div>${tag(t,c)}${p.guia?` <a href="#gt-${p.guia}">ver guia</a>`:''}${p.req?` <a href="#req-${p.req}">${p.status==='compra'?'ver compra':'falta em compra: '+esc(p.reqNum||'')}</a>`:''}${p.status==='pendente'&&p.por===S.me?` <button data-a="phCancela" data-id="${p.id}">Cancelar</button>`:''}</div>`}).join(''):'<p class="muted">Você ainda não fez pedidos.</p>'}</div></div>`;
 }
 function painelPedidosHub(){const L=(S.pedhub||[]).filter(p=>p.status==='pendente').sort((a,b)=>String(a.ate||'').localeCompare(String(b.ate||'')));
   if(!L.length)return'';const pode=ehHub(me())||simAdmin();
   return `<div class="panel"><div class="ph"><h2>Pedidos das obras para o Hub</h2><span class="muted">${L.length} aguardando</span></div><table class="stack"><thead><tr><th>Pedido</th><th>Obra</th><th>Pedido por</th><th>Precisa até</th><th>Itens</th><th></th></tr></thead><tbody>
-  ${L.map(p=>`<tr><td data-l="Pedido"><b>${esc(p.num)}</b><br><span class="muted">${fd(String(p.criado).slice(0,10))}</span></td><td data-l="Obra">${esc(OB(p.obra).nome)}</td><td data-l="Pedido por">${esc(U(p.por).nome||'')}</td><td data-l="Precisa até" class="${p.ate&&p.ate<=today()?'bad':''}">${p.ate?fd(p.ate):'—'}</td><td data-l="Itens">${p.itens.map(i=>`${num(i.qtd)} ${esc(i.un)} ${esc(i.desc)}`).join('<br>')}${p.obs?'<br><span class="muted">Obs.: '+esc(p.obs)+'</span>':''}</td><td>${pode?`<div class="row"><button class="b" data-a="phAtender" data-id="${p.id}">Gerar guia</button><button data-a="phRecusa" data-id="${p.id}">Recusar</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`}
+  ${L.map(p=>`<tr><td data-l="Pedido"><b>${esc(p.num)}</b><br><span class="muted">${fd(String(p.criado).slice(0,10))}</span></td><td data-l="Obra">${esc(OB(p.obra).nome)}</td><td data-l="Pedido por">${esc(U(p.por).nome||'')}</td><td data-l="Precisa até" class="${p.ate&&p.ate<=today()?'bad':''}">${p.ate?fd(p.ate):'—'}</td><td data-l="Itens">${p.itens.map(i=>{const sd=saldoEm(HUB,i.desc);return`${num(i.qtd)} ${esc(i.un)} ${esc(i.desc)}${i.qtd>sd?` <span class="warn-t">(Hub tem ${num(Math.max(0,sd))}; falta ${num(i.qtd-Math.max(0,sd))} vai para compra)</span>`:''}`}).join('<br>')}${p.obs?'<br><span class="muted">Obs.: '+esc(p.obs)+'</span>':''}</td><td>${pode?`<div class="row"><button class="b" data-a="phAtender" data-id="${p.id}">Gerar guia</button><button data-a="phRecusa" data-id="${p.id}">Recusar</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`}
 
 /* ---------- views ---------- */
 function compromissos(){let t=0;S.reqs.forEach(r=>{if(!r.pedido)return;r.itens.forEach((it,k)=>{t+=Math.max(0,it.qtd-recebido(r,k))*precoPed(r,k)})});return t}
@@ -818,7 +831,8 @@ function modalGuia(pre){
    let rec;if(v('g-r')==='ext'){const n=v('g-rn'),e=v('g-re').toLowerCase();if(!n||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return err('g-x','Informe nome e e-mail válido do recebedor.');rec={tipo:'externo',nome:n,email:e}}
    else{const u=U(v('g-r'));if(!u.id)return err('g-x','Escolha o recebedor.');rec={tipo:'user',user:u.id,nome:u.nome,email:u.email||''}}
    const g={id:uid(),num:'GT-'+today().slice(0,4)+'-'+String(nextN((S.guias||[]).map(x=>x.num),/^GT-\d{4}-(\d+)/)).padStart(4,'0'),criada:now(),criadoPor:S.me,origem,origemNome:loc,destino:dest,destinoNome:localNome(dest),devolucao:dest==='HUB',previsao:v('g-p'),veiculo:v('g-v'),motorista:v('g-m'),obs:v('g-obs'),itens,autorizador:aut,recebedor:rec,status:'rascunho',sobraDe:pre?.sobraDe||'',sobraDeNum:pre?.sobraDeNum||'',pedido:pre?.pedido||'',pedidoNum:pre?.pedidoNum||''};
-   if(pre?.pedido){const pd=PH(pre.pedido);if(pd){pd.status='atendido';pd.guia=g.id;pd.guiaNum=g.num;pd.atendidoPor=S.me;pd.atendidoEm=now();avisar([pd.por],`Seu pedido ${pd.num} virou a guia ${g.num}`,`${HUB} > ${g.destinoNome}\n${itens.map(i=>`${num(i.qtd)} ${i.un} ${i.desc}`).join('\n')}`,'pedirhub')}}
+   if(pre?.pedido){const pd=PH(pre.pedido);if(pd){pd.status='atendido';pd.guia=g.id;pd.guiaNum=g.num;pd.atendidoPor=S.me;pd.atendidoEm=now();
+     if(!pd.req){const fal=pd.itens.map(i=>({...i,qtd:i.qtd-itens.filter(x=>x.desc===i.desc).reduce((a,x)=>a+x.qtd,0)})).filter(i=>i.qtd>1e-9);const rq=reqFalta(pd,fal);if(rq)setTimeout(()=>toast(`A falta do pedido virou a requisição ${rq.num} para compra.`),3000)}avisar([pd.por],`Seu pedido ${pd.num} virou a guia ${g.num}`,`${HUB} > ${g.destinoNome}\n${itens.map(i=>`${num(i.qtd)} ${i.un} ${i.desc}`).join('\n')}`,'pedirhub')}}
    S.guias=S.guias||[];S.guias.push(g);log(null,`Guia ${g.num} criada: ${loc} > ${g.destinoNome} (${itens.length} item(ns))`);
    if(aut!==S.me)avisar([aut],`Guia ${g.num} aguardando sua liberação`,`${loc} > ${g.destinoNome}\n${itens.map(i=>`${num(i.qtd)} ${i.un} ${i.desc}`).join('\n')}`,'gt-'+g.id);
    location.hash='gt-'+g.id;toast('Guia salva. Falta a liberação.')});
@@ -935,7 +949,7 @@ const A={
  phRepetir(b){const p=PH(b.dataset.id);if(!p)return;const hub=saldosLocal(HUB);carHub=p.itens.filter(i=>hub.some(x=>x.desc===i.desc)).map(i=>({ins:i.ins||'',desc:i.desc,un:i.un,qtd:i.qtd}));salvaCar();render();toast(carHub.length?'Itens do último pedido no carrinho. Ajuste as quantidades.':'Nenhum item do último pedido tem saldo no Hub.')},
  async phInstalar(){if(!instEvt)return;instEvt.prompt();try{await instEvt.userChoice}catch(e){}instEvt=null;const b=$('#ph-inst');if(b)b.hidden=true},
  phInstNao(){try{localStorage.setItem('c360-inst-no','1')}catch(e){}const b=$('#ph-inst');if(b)b.remove()},
- phAdd(b){const d=b.dataset.v,s=saldosLocal(HUB).find(x=>x.desc===d);if(!s)return;const c=carHub.find(i=>i.desc===d);if(c)c.qtd+=1;else carHub.push({ins:s.ins||'',desc:s.desc,un:s.un,qtd:1});salvaCar();phRefaz();toast('Adicionado: '+d)},
+ phAdd(b){const d=b.dataset.v,s=saldosLocal(HUB).find(x=>x.desc===d)||(()=>{const c=insPorDesc(d);return c?{ins:c.id,desc:c.desc,un:c.un}:null})();if(!s)return;const c=carHub.find(i=>i.desc===d);if(c)c.qtd+=1;else carHub.push({ins:s.ins||'',desc:s.desc,un:s.un,qtd:1});salvaCar();phRefaz();toast('Adicionado: '+d)},
  phMais(b){const i=carHub[+b.dataset.k];if(i){i.qtd=Math.round((i.qtd+(+b.dataset.n||1))*1000)/1000;salvaCar();phRefaz()}},
  phMenos(b){const i=carHub[+b.dataset.k];if(!i)return;i.qtd=Math.round((i.qtd-1)*1000)/1000;if(i.qtd<=0)carHub.splice(+b.dataset.k,1);salvaCar();phRefaz()},
  phTira(b){carHub.splice(+b.dataset.k,1);salvaCar();phRefaz()},
@@ -946,9 +960,9 @@ const A={
    carHub=[];buscaHub='';salvaCar();commit(`Pedido ${p.num} enviado ao Hub`)},
  phCancela(b){const p=PH(b.dataset.id);if(!p||p.status!=='pendente')return;p.status='cancelado';commit('Pedido cancelado')},
  phAtender(b){const p=PH(b.dataset.id);if(!p)return;const its=p.itens.map(i=>({...i,qtd:Math.min(i.qtd,Math.max(0,saldoEm(HUB,i.desc)))})).filter(i=>i.qtd>0);
-   if(!its.length)return toast('O Hub não tem saldo de nenhum item deste pedido.');
+   if(!its.length)return modal('Pedido '+p.num+' · Hub sem saldo',`<p>O Hub não tem saldo de nenhum item deste pedido. Tudo vai para compra: será aberta uma requisição para a obra ${esc(OB(p.obra).nome)}, com entrega direto na obra.</p><ul>${p.itens.map(i=>`<li>${num(i.qtd)} ${esc(i.un)} ${esc(i.desc)}</li>`).join('')}</ul>`,'Mandar tudo para compra',()=>{const r=reqFalta(p,p.itens);p.status='compra';p.atendidoPor=S.me;p.atendidoEm=now();avisar([p.por],`Seu pedido ${p.num} foi para compra`,`O Hub não tinha saldo. Requisição ${r.num} aberta; o material será comprado e entregue na obra.`,'pedirhub');commit(`Pedido ${p.num} enviado para compra (${r.num})`)});
    const falta=p.itens.filter(i=>saldoEm(HUB,i.desc)<i.qtd).map(i=>i.desc);
-   modalGuia({origem:'HUB',destino:p.obra,recebedor:p.por,pedido:p.id,pedidoNum:p.num,itens:its,obs:`Pedido ${p.num} de ${U(p.por).nome||''}`+(p.obs?' · '+p.obs:'')+(falta.length?` · Sem saldo suficiente no Hub: ${falta.join('; ')}`:'')})},
+   modalGuia({origem:'HUB',destino:p.obra,recebedor:p.por,pedido:p.id,pedidoNum:p.num,itens:its,obs:`Pedido ${p.num} de ${U(p.por).nome||''}`+(p.obs?' · '+p.obs:'')+(falta.length?` · Falta no Hub (vai para compra ao salvar): ${falta.join('; ')}`:'')})},
  phRecusa(b){const p=PH(b.dataset.id);if(!p)return;modal('Recusar pedido '+p.num,`<label>Motivo (vai para quem pediu)<textarea id="ph-m" rows="3" placeholder="Ex.: material em falta, será comprado"></textarea></label><p class="muted" id="ph-mx"></p>`,'Recusar pedido',()=>{const m=v('ph-m');if(!m)return err('ph-mx','Informe o motivo.');p.status='recusado';p.motivo=m;p.recusadoPor=S.me;avisar([p.por],`Pedido ${p.num} recusado pelo Hub`,m,'pedirhub');commit('Pedido recusado')})},
 
  sobraGT(){const g=GT(curGT());if(!g)return;const its=g.itens.map(it=>({...it,qtd:Math.max(0,Math.round(saldoEm(g.destinoNome,it.desc)*1000)/1000)})).filter(it=>it.qtd>0);
