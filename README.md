@@ -2,7 +2,7 @@
 
 Sistema web de compras para construtoras de obras públicas: requisição no canteiro, trava pela planilha orçamentária da licitação (importada em .xlsx), cotação com portal do fornecedor e mapa comparativo (frete + DIFAL), aprovação por alçada, ordem de compra, recebimento pelo XML da NF-e, estoque, contas a pagar, contratos guarda-chuva, medições de empreiteiros e compliance de fornecedores.
 
-- Versão: 1.9.0
+- Versão: 1.10.0
 - `index.html`: o sistema (login Google ou link por e-mail; dados no Supabase, tabelas `c360_*`).
 - `portal.html`: portal do fornecedor (abre pelo link enviado na cotação, sem login).
 - `receber.html`: conferência e recebimento da guia de transporte (link enviado ao recebedor).
@@ -21,7 +21,7 @@ Sistema web de compras para construtoras de obras públicas: requisição no can
 
 Desenvolvido por DomDevLabs — domdevlabs@gmail.com
 
-## Segurança (v1.9.0)
+## Segurança (v1.10.0)
 - Regras críticas no servidor (gatilho `c360_reg_guard` no Supabase): aprovação só pelo aprovador da alçada logado com o próprio e-mail; liberação de estouro só pela diretoria; guia liberada/recebida só pelas funções de assinatura e travada depois de liberada; dados bancários, PIX e CNPJ de fornecedor, pessoas, obras e alçadas só por administradores; movimentos de estoque e histórico sem edição.
 - Leitura filtrada por obra no servidor (política `c360_reg_sel` + `c360_ve`), conforme o escopo de cada pessoa.
 - "Usando como" no modo online é só leitura.

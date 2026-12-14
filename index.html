@@ -95,6 +95,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
 .ph-segs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.ph-segs::-webkit-scrollbar{display:none}.ph-segs button{flex:none;min-height:38px;border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap}.ph-segs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .ph-go[hidden]{display:none}.warn-t{color:#9a5b00;font-weight:600}.ph-it.fora{border-style:dashed}.ph-rep{width:100%;min-height:46px;margin-top:8px;font-weight:600}.ph-q .ph-10{font-size:15px;min-width:52px}
 .ph-inst{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#eef1fd;border:1px solid #c9d1f5;border-radius:12px;padding:12px 14px}.ph-inst[hidden]{display:none}.ph-inst small{display:block;color:#3b4670;font-size:13.5px;margin-top:3px}
+.fx{display:flex;border:1.5px solid #2f3440;border-radius:6px;overflow-x:auto;background:#fff;-webkit-overflow-scrolling:touch}.fx-f{flex:1 0 auto;display:flex;flex-direction:column}.fx-f+.fx-f{border-left:1.5px solid #2f3440}.fx-h{text-align:center;font-size:13px;color:#1f2a8a;padding:3px 10px;border-bottom:1.5px solid #2f3440;white-space:nowrap}.fx-e{display:flex;justify-content:space-around;flex:1}.fx-s{width:150px;flex:none;padding:8px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}.fx-p{font-size:12.5px;color:#1f2a8a;min-height:16px}.fx-n{font-size:12.5px;color:#1f2a8a;font-weight:600;line-height:1.25}.fx-t{font-size:12px;color:#1f2a8a}.fx-l{font-size:11.5px;color:var(--mute)}.fx-d{font-size:12px;font-weight:700;color:#1f2a8a;background:#eef1fd;border-radius:999px;padding:2px 8px}.fx-d.warn{background:#fff1d6;color:#8a5200}.fx-d.bad{background:#fde3e2;color:#b00400}.fx-fila{opacity:.55}.fx-mini .fx-s{width:118px;padding:6px 4px 8px;gap:3px}.fx-mini svg{transform:scale(.85)}.fx-mini .fx-p,.fx-mini .fx-n{font-size:11.5px}.ph-fx{width:100%}.ph-fx summary{cursor:pointer;color:var(--blue);font-weight:600;padding:4px 0}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -106,7 +107,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div><b>Compras<span class="n360">360</span>JB</b><small>Suprimentos de obra</small></div>
   </div>
   <nav id="nav"></nav>
-  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.9.0</div>
+  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.10.0</div>
 </aside>
 <main>
   <div class="top">
@@ -114,7 +115,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div class="who"><span id="net" class="pill"></span><span id="melbl">Usando como</span><select id="me" aria-label="Usuário atual" style="width:auto"></select><button id="sair" class="g" style="display:none">Sair</button></div>
   </div>
   <div class="wrap" id="view"></div>
-  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.9.0 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
+  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.10.0 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
 </main>
 </div>
 <dialog id="dlg"><form method="dialog" id="dlgf"><div class="mh"><h2 id="mt"></h2><button value="x" class="g" aria-label="Fechar">✕</button></div><div class="mb" id="mbody"></div><div class="mf" id="mfoot"></div></form></dialog>
@@ -244,7 +245,7 @@ function conferir(r,rec){
   return div;
 }
 function receber(r,rec,extra){
-  rec.div=[...conferir(r,rec),...(extra||[])];rec.status=rec.div.length?'Bloqueada':'Lançada';r.pedido.receb.push(rec);
+  rec.div=[...conferir(r,rec),...(extra||[])];rec.em=rec.em||now();rec.status=rec.div.length?'Bloqueada':'Lançada';r.pedido.receb.push(rec);
   if(rec.div.length)log(r,`NF ${rec.nf} conferida com ${rec.div.length} divergência(s): lançamento travado`);
   else{log(r,`NF ${rec.nf} conferida contra a OC sem divergências`);lancar(r,rec)}
 }
@@ -420,13 +421,13 @@ const commit=m=>{save();render();if(m)toast(m)};
 const err=(id,m)=>{$('#'+id).textContent=m;return false};
 
 /* ---------- roteamento ---------- */
-const ROUTES=[['painel','Painel'],['pedirhub','Pedir material ao Hub'],['guias','Guia de Transporte'],['requisicoes','Requisições'],['aprovacoes','Aprovações'],['pedidos','Pedidos e recebimento'],['orcamento','Orçamento e rastreio'],['estoque','Estoque'],['financeiro','Financeiro'],['contratos','Contratos'],['catalogo','Catálogo de insumos'],['fornecedores','Fornecedores'],['despesas','Despesas'],['config','Configurações'],['acessos','Pessoas e assinaturas']];
+const ROUTES=[['painel','Painel'],['pedirhub','Pedir material ao Hub'],['fluxos','Acompanhar processos'],['guias','Guia de Transporte'],['requisicoes','Requisições'],['aprovacoes','Aprovações'],['pedidos','Pedidos e recebimento'],['orcamento','Orçamento e rastreio'],['estoque','Estoque'],['financeiro','Financeiro'],['contratos','Contratos'],['catalogo','Catálogo de insumos'],['fornecedores','Fornecedores'],['despesas','Despesas'],['config','Configurações'],['acessos','Pessoas e assinaturas']];
 const MODS=ROUTES.filter(r=>r[0]!=='acessos');
 const ASSIN=['Liberação do Hub (guias de transporte)','Solicitação (abre requisições)','Recebimento (confere NF e estoque)','Compras (cota e emite OC)','1ª assinatura (gerente da obra)','2ª assinatura (diretoria)','3ª assinatura (CFO)','Aprovação de medições (engenheiro)','Pagamento (financeiro)','Somente consulta','Administração do sistema'];
 const defMods=t=>MODS.map(m=>m[0]).filter(k=>k!=='config'&&!(t==='aprovador'&&k==='estoque'));
 const simAdmin=()=>!ONLINE?!!me().admin:(isAdmin()&&S.me===REAL_ME);
 const userMods=u=>u.admin?MODS.map(m=>m[0]):(u.modulos&&u.modulos.length?u.modulos:defMods(u.tipo));
-const podeVer=k=>{if(k==='acessos')return simAdmin();if(k==='pedirhub')return simAdmin()||me().tipo!=='consulta';if(simAdmin())return true;const u=me();if(k==='config')return !!u.admin;return userMods(u).includes(k)};
+const podeVer=k=>{if(k==='acessos')return simAdmin();if(k==='pedirhub')return simAdmin()||me().tipo!=='consulta';if(k==='fluxos')return true;if(simAdmin())return true;const u=me();if(k==='config')return !!u.admin;return userMods(u).includes(k)};
 const obraVis=(u,ob)=>u.admin||!u.escopo||u.escopo==='todas'||(u.obras||[]).includes(ob);
 function escopoS(){
   const u=me();if(simAdmin()||u.admin||!u.escopo||u.escopo==='todas')return S;
@@ -446,11 +447,11 @@ function render2(){
   const irr=S.forn.filter(f=>compl(f).cls==='bad').length,venc=S.contratos.filter(c=>diff(today(),c.fim)<=60).length;
   const gtp=(S.guias||[]).filter(g=>(g.status==='rascunho'&&ehAutorizador(g))||(g.status==='liberada'&&ehRecebedor(g))).length;
   const bd={aprovacoes:pn,pedidos:nfb,fornecedores:irr,contratos:venc,guias:gtp+(ehHub(me())?(S.pedhub||[]).filter(p=>p.status==='pendente').length:0)};
-  $('#nav').innerHTML=ROUTES.filter(([k])=>podeVer(k)).map(([k,l])=>`<a href="#${k}" class="${k===base?'on':''}${k==='guias'?' hl':k==='pedirhub'?' hl2':''}">${k==='pedirhub'?'<span class="emo" aria-hidden="true">🙋</span>':''}${k==='guias'?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>':''}<span>${l}</span>${bd[k]?`<span class="badge">${bd[k]}</span>`:''}</a>`).join('');
+  $('#nav').innerHTML=ROUTES.filter(([k])=>podeVer(k)).map(([k,l])=>`<a href="#${k}" class="${k===base?'on':''}${k==='guias'?' hl':k==='pedirhub'?' hl2':''}">${k==='pedirhub'?'<span class="emo" aria-hidden="true">🙋</span>':k==='fluxos'?'<span aria-hidden="true">📍</span> ':''}${k==='guias'?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>':''}<span>${l}</span>${bd[k]?`<span class="badge">${bd[k]}</span>`:''}</a>`).join('');
   {let f=$('#fab-ped');if(!f){f=document.createElement('a');f.id='fab-ped';f.href='#pedirhub';f.innerHTML='<span aria-hidden="true">🙋</span> Pedir material';document.body.appendChild(f)}f.hidden=!(podeVer('pedirhub')&&base!=='pedirhub')}
   const sim=!ONLINE||isAdmin();$('#me').innerHTML=(sim?S.users:S.users.filter(u=>u.id===S.me)).map(u=>`<option value="${u.id}"${u.id===S.me?' selected':''}>${esc(u.nome)}</option>`).join('');$('#me').disabled=!sim;
   $('#melbl').textContent=ONLINE&&S.me!==REAL_ME?'Simulando':'Usando como';$('#sair').style.display=ONLINE?'':'none';if(!ONLINE)setNet('Modo demonstração','warn');
-  const V={painel,pedirhub,guias,requisicoes,aprovacoes,pedidos,orcamento,estoque,financeiro,contratos,catalogo,fornecedores,despesas,config,acessos}[base]||painel;
+  const V={painel,pedirhub,fluxos,guias,requisicoes,aprovacoes,pedidos,orcamento,estoque,financeiro,contratos,catalogo,fornecedores,despesas,config,acessos}[base]||painel;
   const libera=rt.startsWith('req-')?(podeVer('requisicoes')||podeVer('aprovacoes')):podeVer(base);
   $('#ttl').textContent=rt.startsWith('gt-')?'Guia de Transporte':rt.startsWith('req-')?'Requisição':(ROUTES.find(r=>r[0]===base)||ROUTES[0])[1];
   $('#view').innerHTML=!libera?`<div class="panel"><h2>Sem acesso a esta tela</h2><p class="muted">O seu perfil não inclui "${esc((ROUTES.find(r=>r[0]===base)||['',''])[1])}". Fale com o administrador em Pessoas e assinaturas.</p></div>`:rt.startsWith('req-')?detalhe(rt.slice(4)):rt.startsWith('gt-')?detalheGT(rt.slice(3)):V();
@@ -504,12 +505,106 @@ function pedirhub(){
   <div class="panel"><h2 style="margin-top:0">Meu pedido <span class="muted" id="ph-n">(${carHub.length} item(ns))</span></h2><div id="ph-car">${carrinhoHTML()}</div>
    <label>Observação para o Hub<textarea id="ph-obs" rows="2" placeholder="Ex.: entregar pela manhã, falar com o mestre de obras"></textarea></label></div>
   <div class="ph-go"${carHub.length?'':' hidden'}><button class="b" style="background:var(--acc);border-color:var(--acc)" data-a="phEnviar"${carHub.length?'':' disabled'}>Enviar pedido ao Hub${carHub.length?' ('+carHub.length+')':''}</button></div>
-  <div class="panel"><h2 style="margin-top:0">Meus pedidos</h2>${meus.length?meus.map(p=>{const[t,c]=stPed(p);return`<div class="ph-p"><div><b>${esc(p.num)}</b> · ${esc(OB(p.obra).nome)}<small>${fd(String(p.criado).slice(0,10))} · ${p.itens.length} item(ns) · para ${p.ate?fd(p.ate):'—'}${p.motivo?' · '+esc(p.motivo):''}</small></div>${tag(t,c)}${p.guia?` <a href="#gt-${p.guia}">ver guia</a>`:''}${p.req?` <a href="#req-${p.req}">${p.status==='compra'?'ver compra':'falta em compra: '+esc(p.reqNum||'')}</a>`:''}${p.status==='pendente'&&p.por===S.me?` <button data-a="phCancela" data-id="${p.id}">Cancelar</button>`:''}</div>`}).join(''):'<p class="muted">Você ainda não fez pedidos.</p>'}</div></div>`;
+  <div class="panel"><h2 style="margin-top:0">Meus pedidos</h2>${meus.length?meus.map(p=>{const[t,c]=stPed(p);return`<div class="ph-p"><div><b>${esc(p.num)}</b> · ${esc(OB(p.obra).nome)}<small>${fd(String(p.criado).slice(0,10))} · ${p.itens.length} item(ns) · para ${p.ate?fd(p.ate):'—'}${p.motivo?' · '+esc(p.motivo):''}</small></div>${tag(t,c)}${p.guia?` <a href="#gt-${p.guia}">ver guia</a>`:''}${p.req?` <a href="#req-${p.req}">${p.status==='compra'?'ver compra':'falta em compra: '+esc(p.reqNum||'')}</a>`:''}${p.status==='pendente'&&p.por===S.me?` <button data-a="phCancela" data-id="${p.id}">Cancelar</button>`:''}${veFluxo('ph',p)?`<details class="ph-fx"><summary>Ver fluxo</summary>${fluxoHTML(fluxoPH(p),true)}</details>`:''}</div>`}).join(''):'<p class="muted">Você ainda não fez pedidos.</p>'}</div></div>`;
 }
 function painelPedidosHub(){const L=(S.pedhub||[]).filter(p=>p.status==='pendente').sort((a,b)=>String(a.ate||'').localeCompare(String(b.ate||'')));
   if(!L.length)return'';const pode=ehHub(me())||simAdmin();
   return `<div class="panel"><div class="ph"><h2>Pedidos das obras para o Hub</h2><span class="muted">${L.length} aguardando</span></div><table class="stack"><thead><tr><th>Pedido</th><th>Obra</th><th>Pedido por</th><th>Precisa até</th><th>Itens</th><th></th></tr></thead><tbody>
   ${L.map(p=>`<tr><td data-l="Pedido"><b>${esc(p.num)}</b><br><span class="muted">${fd(String(p.criado).slice(0,10))}</span></td><td data-l="Obra">${esc(OB(p.obra).nome)}</td><td data-l="Pedido por">${esc(U(p.por).nome||'')}</td><td data-l="Precisa até" class="${p.ate&&p.ate<=today()?'bad':''}">${p.ate?fd(p.ate):'—'}</td><td data-l="Itens">${p.itens.map(i=>{const sd=saldoEm(HUB,i.desc);return`${num(i.qtd)} ${esc(i.un)} ${esc(i.desc)}${i.qtd>sd?` <span class="warn-t">(Hub tem ${num(Math.max(0,sd))}; falta ${num(i.qtd-Math.max(0,sd))} vai para compra)</span>`:''}`}).join('<br>')}${p.obs?'<br><span class="muted">Obs.: '+esc(p.obs)+'</span>':''}</td><td>${pode?`<div class="row"><button class="b" data-a="phAtender" data-id="${p.id}">Gerar guia</button><button data-a="phRecusa" data-id="${p.id}">Recusar</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`}
+
+
+/* ---------- fluxo de assinaturas (acompanhamento com dias parados) ---------- */
+const tsx=x=>{if(!x)return NaN;const t=String(x);return Date.parse(t.includes('T')?t:t.replace(' ','T'))};
+const fdh=x=>{const t=tsx(x);if(isNaN(t))return'';const d=new Date(t);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const diasDesde=x=>{const t=tsx(x);return isNaN(t)?0:Math.max(0,Math.floor((Date.now()-t)/864e5))};
+const FXI={
+ pessoa:'<svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><circle cx="24" cy="24" r="21.5" fill="#fff" stroke="#3b3f4a" stroke-width="3"/><circle cx="24" cy="19" r="7.5" fill="#3b3f4a"/><path d="M11 37.5c2.6-6.4 7.8-9.5 13-9.5s10.4 3.1 13 9.5" fill="#3b3f4a"/></svg>',
+ grupo:'<svg viewBox="0 0 56 44" width="50" height="40" aria-hidden="true" fill="#3b3f4a"><circle cx="28" cy="12" r="7"/><circle cx="12" cy="16" r="5.5"/><circle cx="44" cy="16" r="5.5"/><path d="M15 40c1-9 6-14 13-14s12 5 13 14z"/><path d="M1 40c.6-7 4-11 10-11 2.5 0 4.6.7 6.2 2-2.4 2.6-3.9 5.7-4.4 9z"/><path d="M55 40c-.6-7-4-11-10-11-2.5 0-4.6.7-6.2 2 2.4 2.6 3.9 5.7 4.4 9z"/></svg>',
+ hub:'<svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true" fill="#3b3f4a"><path d="M4 20 24 8l20 12v22H4z"/><rect x="14" y="26" width="20" height="16" fill="#fff"/><path d="M14 31h20M14 36h20" stroke="#3b3f4a" stroke-width="2"/></svg>',
+ ok:'<svg viewBox="0 0 28 28" width="26" height="26" aria-label="concluído"><rect x="1" y="1" width="26" height="26" rx="5" fill="#2f3440"/><path d="M7.5 14.5l4.2 4.2L20.8 9.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ div:'<svg viewBox="0 0 28 28" width="26" height="26" aria-label="concluído com divergência"><rect x="1" y="1" width="26" height="26" rx="5" fill="#b26a00"/><path d="M7.5 14.5l4.2 4.2L20.8 9.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ pend:'<svg viewBox="0 0 28 28" width="26" height="26" aria-label="aguardando"><path d="M6 2h16M6 26h16" stroke="#2f3440" stroke-width="3" stroke-linecap="round"/><path d="M8 3c0 7 12 7 12 11S8 18 8 25h12c0-7-12-7-12-11s12-4 12-11z" fill="#2f3440"/></svg>',
+ neg:'<svg viewBox="0 0 28 28" width="26" height="26" aria-label="recusado"><circle cx="14" cy="14" r="13" fill="#2f3440"/><path d="M9.5 9.5l9 9M18.5 9.5l-9 9" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+ fila:'<svg viewBox="0 0 28 28" width="26" height="26" aria-label="na fila"><circle cx="14" cy="14" r="11.5" fill="none" stroke="#b7bccb" stroke-width="2.5" stroke-dasharray="4 3"/></svg>'
+};
+/* normaliza: só a 1ª etapa não concluída fica "aguardando"; calcula dias parados e quanto cada etapa levou */
+function fxCalc(fases,inicio){
+  let prev=inicio,parou=null,fim=false;const E=fases.flatMap(f=>f.etapas);
+  E.forEach(e=>{
+    if(fim){if(e.status!=='ok'&&e.status!=='div')e.status='fila';return}
+    if(e.status==='ok'||e.status==='div'){e.dur=e.em&&prev?Math.max(0,Math.floor((tsx(e.em)-tsx(prev))/864e5)):null;if(e.em)prev=e.em;return}
+    if(e.status==='neg'){fim=true;parou={e,neg:true};return}
+    if(e.status==='pend'||e.status==='fila'){e.status='pend';e.desde=prev;e.dias=diasDesde(prev);parou={e};fim=true}
+  });
+  return{fases,parou,concluido:!parou,fimEm:prev};
+}
+function fluxoHTML(fx,mini){
+  return `<div class="fx${mini?' fx-mini':''}" role="group" aria-label="Fluxo de assinaturas">${fx.fases.map(f=>`<div class="fx-f"><div class="fx-h">${esc(f.titulo)}</div><div class="fx-e">${f.etapas.map(e=>`<div class="fx-s fx-${e.status}">
+   <div class="fx-p">${esc(e.papel)}</div>${FXI[e.ico||'pessoa']}${FXI[e.status]}
+   <div class="fx-n">${esc(e.nome||'—')}</div>
+   ${e.status==='pend'?`<div class="fx-d ${e.dias>=7?'bad':e.dias>=3?'warn':''}">${e.dias?'parado há '+e.dias+' dia'+(e.dias>1?'s':''):'aguardando desde hoje'}</div>`:''}
+   ${(e.status==='ok'||e.status==='div'||e.status==='neg')&&e.em?`<div class="fx-t">${fdh(e.em)}</div>`:''}
+   ${(e.status==='ok'||e.status==='div')&&e.dur!=null&&!mini?`<div class="fx-l">${e.dur?'levou '+e.dur+' dia'+(e.dur>1?'s':''):'no mesmo dia'}</div>`:''}
+   ${e.nota&&!mini?`<div class="fx-l">${esc(e.nota)}</div>`:''}</div>`).join('')}</div></div>`).join('')}</div>`;
+}
+const histT=(r,re)=>{const h=[...(r.hist||[])].reverse().find(x=>re.test(x.acao||''));return h||null};
+function fluxoReq(r){
+  const st=r.status,diretor=S.alcadas?.[1]?.user,fases=[];
+  const f1={titulo:'Solicitação (obra)',etapas:[{papel:'Solicitante',ico:'grupo',nome:U(r.solic).nome,status:'ok',em:r.criada}]};
+  if(r.trava?.length||r.lib)f1.etapas.push({papel:'Diretoria · estouro',nome:U(r.lib?.quem||diretor).nome,status:r.lib?.status==='liberado'?'ok':r.lib?.status==='negado'?'neg':'pend',em:r.lib?.quando,nota:r.lib?.coment||''});
+  fases.push(f1);
+  const hc=histT(r,/^Cotação disparada|^Atendida pelo contrato/),hv=histT(r,/^Mapa enviado|^Atendida pelo contrato|^Vencedor/);
+  const cotOk=!!(r.viaContrato||['aprovacao','aprovada','pedido'].includes(st)||(st==='reprovada'&&r.aprov.length));
+  fases.push({titulo:'Cotação (suprimentos)',etapas:[{papel:r.viaContrato?'Contrato vigente':'Comprador',nome:hc?.quem||'Suprimentos',status:cotOk?'ok':'pend',em:cotOk?(hv?.t||hc?.t):''}]});
+  const ap=r.aprov.length?r.aprov.map(s=>({papel:s.nivel,nome:U(s.user).nome,status:s.status==='aprovado'?'ok':s.status==='reprovado'?'neg':'pend',em:s.quando,nota:s.coment||''})):[{papel:'Alçadas',nome:'definidas após a cotação',status:'fila'}];
+  fases.push({titulo:'Aprovação (alçadas)',etapas:ap});
+  const ps=pedStatus(r),rb=(r.pedido?.receb||[]),ult=rb.length?rb[rb.length-1]:null,ho=histT(r,/^Ordem de compra/);
+  fases.push({titulo:'Compra e entrega',etapas:[
+    {papel:'Ordem de compra',nome:ho?.quem||'Suprimentos',status:r.pedido?'ok':'pend',em:r.pedido?.data,nota:r.pedido?.num||''},
+    {papel:'Recebimento (NF)',ico:'hub',nome:r.destino==='central'?'Hub Central':OB(r.cc).nome,status:ps==='Recebido'?'ok':ps==='NF bloqueada'?'neg':'pend',em:ult?(ult.em||ult.data):'',nota:ps==='Parcial'?'entrega parcial':ps==='NF bloqueada'?'NF com divergência':''}]});
+  return fxCalc(fases,r.criada);
+}
+function fluxoGT(g){
+  const pd=g.pedido?PH(g.pedido):null,fases=[],lb=g.liberacao,rc=g.recebimento;
+  if(pd)fases.push({titulo:'Pedido (obra)',etapas:[{papel:'Solicitante',ico:'grupo',nome:U(pd.por).nome,status:'ok',em:pd.criado,nota:pd.num}]});
+  fases.push({titulo:g.origem==='HUB'?'Hub Central':'Origem: '+g.origemNome,etapas:[
+    {papel:'Emissão da guia',ico:'hub',nome:U(g.criadoPor).nome,status:'ok',em:g.criada,nota:g.num},
+    {papel:'Autorizador',nome:lb?.nome||U(g.autorizador).nome,status:lb?'ok':g.status==='cancelada'?'neg':'pend',em:lb?.em||(g.status==='cancelada'?g.cancelamento?.em:''),nota:g.status==='cancelada'?'guia cancelada':''}]});
+  fases.push({titulo:'Destino: '+g.destinoNome,etapas:[{papel:'Recebedor',nome:rc?.nome||g.recebedor?.nome,status:g.status==='recebida'?'ok':g.status==='recebida_divergencia'?'div':'pend',em:rc?.em,nota:g.status==='recebida_divergencia'?'recebida com divergência':''}]});
+  return fxCalc(fases,pd?pd.criado:g.criada);
+}
+function fluxoPH(p){
+  if(p.guia&&GT(p.guia)){const fx=fluxoGT(GT(p.guia));if(p.req){const r=S.reqs.find(x=>x.id===p.req);if(r){const fr=fluxoReq(r);fx.fases.push({titulo:'Compra da falta',etapas:[{papel:'Requisição '+(r.num||''),ico:'hub',nome:fr.parou?(fr.parou.neg?'recusada':'em '+fr.parou.e.papel.toLowerCase()):'recebida',status:fr.concluido?'ok':fr.parou?.neg?'neg':'pend',em:fr.concluido?fr.fimEm:''}]});return fxCalc(fx.fases,p.criado)}}return fx}
+  const fases=[{titulo:'Pedido (obra)',etapas:[{papel:'Solicitante',ico:'grupo',nome:U(p.por).nome,status:'ok',em:p.criado,nota:p.num}]},
+    {titulo:'Hub Central',etapas:[{papel:'Atendimento',ico:'hub',nome:p.atendidoPor?U(p.atendidoPor).nome:'Equipe do Hub',status:p.status==='recusado'?'neg':p.status==='cancelado'?'neg':(p.status==='compra'?'ok':'pend'),em:p.atendidoEm||'',nota:p.status==='recusado'?(p.motivo||'recusado'):p.status==='cancelado'?'cancelado por quem pediu':p.status==='compra'?'tudo foi para compra':''}]}];
+  if(p.req){const r=S.reqs.find(x=>x.id===p.req);if(r){const fr=fluxoReq(r);fases.push({titulo:'Compra',etapas:[{papel:'Requisição '+r.num,ico:'hub',nome:fr.parou?(fr.parou.neg?'recusada':'em '+fr.parou.e.papel.toLowerCase()):'recebida',status:fr.concluido?'ok':fr.parou?.neg?'neg':'pend',em:fr.concluido?fr.fimEm:''}]})}}
+  return fxCalc(fases,p.criado);
+}
+/* quem vê: só quem está envolvido no fluxo e os administradores */
+const adminReal=()=>ONLINE?isAdmin():!!me().admin;
+function envolvido(tipo,o,uid){
+  uid=uid||S.me;const nm=U(uid).nome;
+  if(tipo==='req')return o.solic===uid||o.aprov.some(s=>s.user===uid)||OB(o.cc).gerente===uid||((o.trava?.length||o.lib)&&S.alcadas?.[1]?.user===uid)||o.lib?.quem===uid||(o.hist||[]).some(h=>h.quem===nm);
+  if(tipo==='gt'){const pd=o.pedido?PH(o.pedido):null;return o.criadoPor===uid||o.autorizador===uid||o.recebedor?.user===uid||pd?.por===uid}
+  if(tipo==='ph')return o.por===uid||o.atendidoPor===uid||(o.status==='pendente'&&ehHub(U(uid)));
+  return false;
+}
+const veFluxo=(tipo,o)=>adminReal()||envolvido(tipo,o);
+function painelFluxo(tipo,o){if(!veFluxo(tipo,o))return'';const fx=tipo==='req'?fluxoReq(o):tipo==='gt'?fluxoGT(o):fluxoPH(o);
+  const pa=fx.parou;return `<div class="panel fxp"><div class="ph"><h2 style="margin:0">Fluxo de assinaturas</h2>${pa?(pa.neg?tag('Interrompido em '+pa.e.papel,'bad'):tag(`Parado há ${pa.e.dias} dia${pa.e.dias===1?'':'s'} · ${pa.e.papel} (${pa.e.nome||'—'})`,pa.e.dias>=7?'bad':pa.e.dias>=3?'warn':'blue')):tag('Concluído','ok')}</div>${fluxoHTML(fx)}<p class="muted" style="margin:8px 0 0;font-size:12.5px">Visível só para quem participa deste fluxo e para os administradores.</p></div>`}
+let filtroFx='andamento';
+function fluxos(){
+  const L=[];
+  S.reqs.forEach(r=>{if(veFluxo('req',r))L.push({tipo:'Compra',num:r.num,tit:r.titulo,obra:OB(r.cc).nome,go:'req-'+r.id,fx:fluxoReq(r)})});
+  (S.guias||[]).forEach(g=>{if(veFluxo('gt',g))L.push({tipo:'Guia',num:g.num,tit:g.origemNome+' → '+g.destinoNome,obra:g.destinoNome,go:'gt-'+g.id,fx:fluxoGT(g)})});
+  (S.pedhub||[]).forEach(p=>{if(!p.guia&&veFluxo('ph',p))L.push({tipo:'Pedido ao Hub',num:p.num,tit:p.itens.length+' item(ns)',obra:OB(p.obra).nome,go:'pedirhub',fx:fluxoPH(p)})});
+  L.forEach(x=>{const pa=x.fx.parou;x.dias=pa&&!pa.neg?pa.e.dias:-1;x.st=!pa?'ok':pa.neg?'neg':'and'});
+  const F=L.filter(x=>filtroFx==='todos'||(filtroFx==='andamento'&&x.st==='and')||(filtroFx==='parados'&&x.st==='and'&&x.dias>=3)||(filtroFx==='concluidos'&&x.st!=='and')).sort((a,b)=>b.dias-a.dias||String(b.num).localeCompare(String(a.num)));
+  const n=k=>L.filter(x=>k==='todos'||(k==='andamento'&&x.st==='and')||(k==='parados'&&x.st==='and'&&x.dias>=3)||(k==='concluidos'&&x.st!=='and')).length;
+  return `<div class="panel"><div class="ph"><h2 style="margin:0">📍 Acompanhar processos</h2><span class="muted">${adminReal()?'Administrador: você vê todos os fluxos':'Você vê os fluxos em que participa'}</span></div>
+   <div class="ph-segs" role="group" aria-label="Filtro">${[['andamento','Em andamento'],['parados','Parados há 3+ dias'],['concluidos','Concluídos ou interrompidos'],['todos','Todos']].map(([k,l])=>`<button type="button" class="${filtroFx===k?'on':''}" data-a="fxFiltro" data-v="${k}">${l} (${n(k)})</button>`).join('')}</div></div>
+   ${F.map(x=>{const pa=x.fx.parou;return`<div class="panel fxp"><div class="ph"><div><span class="muted">${esc(x.tipo)}</span> <a href="#${x.go}"><b>${esc(x.num)}</b></a> · ${esc(x.tit)}<br><span class="muted">${esc(x.obra)}</span></div>${!pa?tag('Concluído','ok'):pa.neg?tag('Interrompido em '+pa.e.papel,'bad'):tag(`Parado há ${pa.e.dias} dia${pa.e.dias===1?'':'s'} · com ${pa.e.nome||'—'}`,pa.e.dias>=7?'bad':pa.e.dias>=3?'warn':'blue')}</div>${fluxoHTML(x.fx,true)}</div>`}).join('')||'<div class="panel"><p class="muted">Nenhum processo neste filtro.</p></div>'}`;
+}
 
 /* ---------- views ---------- */
 function compromissos(){let t=0;S.reqs.forEach(r=>{if(!r.pedido)return;r.itens.forEach((it,k)=>{t+=Math.max(0,it.qtd-recebido(r,k))*precoPed(r,k)})});return t}
@@ -557,6 +652,7 @@ function detalhe(id){
   const st=curStep(r),cts=r.itens.length===1&&['aberta','cotacao'].includes(r.status)?ctPara(r.itens[0].desc):[];
   return `<div class="panel"><div class="ph"><div><a href="#requisicoes" class="muted">← Requisições</a><h2 style="margin-top:6px">${r.num} · ${esc(r.titulo)} ${r.emerg?tag('Emergencial','bad'):''}</h2><div class="muted">${esc(o.nome)} (${esc(r.cc)}) · etapa ${esc(r.etapa)} · ${esc(U(r.solic).nome)} · urgência ${esc(r.urg)} · aberta ${fd(r.criada)} · destino: ${r.destino==='central'?'Hub Central':'aplicação direta na obra'}</div></div>${pill(r.status)}</div>
    <div class="track">${steps.map((s,i)=>`<div class="${i<idx?'done':i===idx?'cur':''}">${s}</div>`).join('')}</div>
+   ${painelFluxo('req',r)}
    <p class="muted" style="margin:10px 0 6px">${esc(r.just)}</p>
    <div class="scroll"><table><thead><tr><th>Insumo</th><th>Planilha</th><th class="n">Qtd</th><th class="n">Estimado unit.</th><th class="n">Total</th>${r.pedido?'<th class="n">Recebido</th>':''}</tr></thead><tbody>${r.itens.map((i,k)=>{const l=i.orc&&ORC(i.orc);return`<tr><td>${esc(i.desc)}</td><td>${l?`<span class="muted">orçado ${brl(l.preco)}/${esc(l.un)}</span>`:o.controla?tag('Fora da planilha','bad'):'<span class="muted">—</span>'}</td><td class="n">${num(i.qtd)} ${esc(i.un)}</td><td class="n">${brl(i.est)}</td><td class="n">${brl(i.qtd*i.est)}</td>${r.pedido?`<td class="n">${num(recebido(r,k))} / ${num(i.qtd)}</td>`:''}</tr>`}).join('')}<tr><td colspan="4"><b>Total estimado</b></td><td class="n"><b>${brl(est(r))}</b></td>${r.pedido?'<td></td>':''}</tr></tbody></table></div></div>
 
@@ -769,7 +865,7 @@ function detalheGT(id){
   const insOf=it=>INS(it.ins)||{};
   const sobra=['recebida','recebida_divergencia'].includes(g.status)&&g.destino!=='HUB'&&g.itens.some(it=>saldoEm(g.destinoNome,it.desc)>0);
   return `<div class="panel"><div class="ph"><div><a href="#guias" class="muted">&lt; Guias de transporte</a><h2 style="margin-top:6px">Guia de transporte ${esc(g.num)}</h2><div class="muted">Emitida em ${fd(g.criada||'')} por ${esc(U(g.criadoPor).nome)}${g.previsao?' · previsão de entrega '+fd(g.previsao):''}${g.veiculo?' · veículo '+esc(g.veiculo):''}${g.motorista?' · motorista '+esc(g.motorista):''}</div></div>${tag(GST[g.status]||g.status,GCOL[g.status])}</div>
-   <div class="chain" style="margin:6px 0 10px">${ch.map((x,i)=>`${i?'<span style="background:none">&gt;</span>':''}<span style="${x.id===g.id?'background:var(--blue);color:#fff':''}">${i===0?esc(x.origemNome)+' &gt; ':''}${esc(x.destinoNome)} <small>(${esc(x.num)})</small></span>`).join('')}</div>
+   ${painelFluxo('gt',g)}<div class="chain" style="margin:6px 0 10px">${ch.map((x,i)=>`${i?'<span style="background:none">&gt;</span>':''}<span style="${x.id===g.id?'background:var(--blue);color:#fff':''}">${i===0?esc(x.origemNome)+' &gt; ':''}${esc(x.destinoNome)} <small>(${esc(x.num)})</small></span>`).join('')}</div>
    ${g.obs?`<p class="muted" style="margin:0 0 8px">${esc(g.obs)}</p>`:''}
    <div class="scroll"><table><thead><tr><th>Segmento</th><th>Descrição padronizada</th><th>Un</th><th>Etapa da obra</th><th class="n">Quantidade</th><th class="n">Recebido</th><th>Conferido</th></tr></thead><tbody>
    ${g.itens.map((it,k)=>{const i=insOf(it),r=rc?.itens?.[k];return`<tr><td>${esc(i.seg||it.seg||'—')}</td><td>${esc(it.desc)}<br><span class="muted">${esc(i.cat||it.cat||'')}${i.sub?' · '+esc(i.sub):''}</span>${r?.obs?'<br><span class="bad">'+esc(r.obs)+'</span>':''}</td><td>${esc(it.un)}</td><td>${esc(it.etapa||'—')}</td><td class="n">${num(it.qtd)}</td><td class="n ${r&&r.qtd!==it.qtd?'bad':''}">${r?num(r.qtd):'—'}</td><td>${r?(r.ok?tag('Conferido','ok'):tag('Pendência','bad')):'—'}</td></tr>`}).join('')}
@@ -945,6 +1041,7 @@ function lerPlanilha(rows,op={}){
 }
 const A={
  novaGuia(){modalGuia()},
+ fxFiltro(b){filtroFx=b.dataset.v;render()},
  phSeg(b){segHub=b.dataset.v;$$('.ph-segs button').forEach(x=>x.classList.toggle('on',x.dataset.v===segHub));$('#ph-l').innerHTML=listaHub(buscaHub)},
  phRepetir(b){const p=PH(b.dataset.id);if(!p)return;const hub=saldosLocal(HUB);carHub=p.itens.filter(i=>hub.some(x=>x.desc===i.desc)).map(i=>({ins:i.ins||'',desc:i.desc,un:i.un,qtd:i.qtd}));salvaCar();render();toast(carHub.length?'Itens do último pedido no carrinho. Ajuste as quantidades.':'Nenhum item do último pedido tem saldo no Hub.')},
  async phInstalar(){if(!instEvt)return;instEvt.prompt();try{await instEvt.userChoice}catch(e){}instEvt=null;const b=$('#ph-inst');if(b)b.hidden=true},
