@@ -106,7 +106,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div><b>Compras<span class="n360">360</span>JB</b><small>Suprimentos de obra</small></div>
   </div>
   <nav id="nav"></nav>
-  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.8.3</div>
+  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.9.0</div>
 </aside>
 <main>
   <div class="top">
@@ -114,7 +114,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div class="who"><span id="net" class="pill"></span><span id="melbl">Usando como</span><select id="me" aria-label="Usuário atual" style="width:auto"></select><button id="sair" class="g" style="display:none">Sair</button></div>
   </div>
   <div class="wrap" id="view"></div>
-  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.8.3 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
+  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.9.0 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
 </main>
 </div>
 <dialog id="dlg"><form method="dialog" id="dlgf"><div class="mh"><h2 id="mt"></h2><button value="x" class="g" aria-label="Fechar">✕</button></div><div class="mb" id="mbody"></div><div class="mf" id="mfoot"></div></form></dialog>
@@ -905,7 +905,7 @@ const curReq=()=>{const rt=route();return rt.startsWith('req-')?S.reqs.find(r=>r
 const orcOpts=(obra,etapa)=>`<option value="">Outro (fora da planilha)</option>`+S.orc.filter(l=>l.obra===obra&&l.etapa===etapa).map(l=>`<option value="${l.id}">${esc(l.insumo)} · saldo ${num(l.qtd-usadoOrc(l.id))} ${esc(l.un)}</option>`).join('');
 const itemRow=()=>`<div class="f2 it"><label>Insumo da planilha<select class="i-o">${orcOpts(v('q-cc')||S.obras[0].id,v('q-et')||ETAPAS[0])}</select></label><label>Descrição padronizada<input class="i-d" list="dl-creq" placeholder="Descrição do catálogo"></label><label>Qtd<input type="number" class="i-q" value="1" min="0" step="any"></label><label>Unidade<input class="i-u" value="un"></label><label>Preço unit. estimado<input type="number" class="i-e" step="0.01"></label></div>`;
 let xlsxP=null;
-function loadXLSX(){if(window.XLSX)return Promise.resolve();return xlsxP=xlsxP||new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=ok;sc.onerror=()=>{xlsxP=null;no()};document.head.appendChild(sc)})}
+function loadXLSX(){if(window.XLSX)return Promise.resolve();return xlsxP=xlsxP||new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';sc.onload=ok;sc.onerror=()=>{xlsxP=null;no()};document.head.appendChild(sc)})}
 const nBR=x=>{if(typeof x==='number')return x;let t=String(x).replace(/[R$\s]/g,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');return parseFloat(t)};
 const normH=x=>String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
 const MCOLS=['SEGMENTO','CATEGORIA','SUBCATEGORIA','NOME DO INSUMO','ESPECIFICAÇÃO / VARIANTE','DESCRIÇÃO PADRONIZADA','UNIDADE','TIPO','STATUS','OBSERVAÇÃO DE CADASTRO','ETAPA DA OBRA'];
@@ -1117,13 +1117,13 @@ const A={
  bmNo(b){const c=S.contratos.find(x=>x.id===b.dataset.id);modal('Reprovar boletim','<label>Motivo<textarea id="c-t" rows="2"></textarea></label><p class="muted" id="c-e"></p>','Reprovar',()=>{if(!v('c-t'))return err('c-e','Informe o motivo.');aprovarBM(c,c.bms[+b.dataset.i],false,v('c-t'));toast('Boletim reprovado')})},
  rev(b){const c=S.contratos.find(x=>x.id===b.dataset.id);c.rev=b.checked;log(null,`${c.num} ${c.rev?'revisado':'revisão desmarcada'}`);commit()},
  renovar(b){const c=S.contratos.find(x=>x.id===b.dataset.id);c.fim=addDays(c.fim,365);c.rev=false;log(null,`${c.num} renovado até ${fd(c.fim)}`);commit('Contrato renovado por 12 meses')},
- docs(b){const f=S.forn.find(x=>x.id===b.dataset.id),bk=f.banco||{};modal('Documentos · '+f.nome,`<div class="f2">${CERTS.map((c,i)=>`<label>${c} — validade<input type="date" class="cd" data-c="${c}" value="${esc(f.cert?.[c]||'')}"></label>`).join('')}</div><h3>Dados bancários</h3><div class="f2"><label>Banco<input id="k-b" value="${esc(bk.banco||'')}"></label><label>Agência<input id="k-a" value="${esc(bk.ag||'')}"></label><label>Conta<input id="k-c" value="${esc(bk.conta||'')}"></label><label>Chave PIX<input id="k-p" value="${esc(bk.pix||'')}"></label></div>`,'Salvar',()=>{f.cert=f.cert||{};$$('.cd').forEach(i=>f.cert[i.dataset.c]=i.value);f.banco={banco:v('k-b'),ag:v('k-a'),conta:v('k-c'),pix:v('k-p')};log(null,`Documentos de ${f.nome} atualizados (${compl(f).st})`);toast('Documentos salvos')})},
+ docs(b){const f=S.forn.find(x=>x.id===b.dataset.id),bk=f.banco||{};modal('Documentos · '+f.nome,`<div class="f2">${CERTS.map((c,i)=>`<label>${c} — validade<input type="date" class="cd" data-c="${c}" value="${esc(f.cert?.[c]||'')}"></label>`).join('')}</div><h3>Dados bancários</h3>${simAdmin()?'':'<p class="muted" style="margin:0">Só administradores alteram banco, conta e PIX.</p>'}<div class="f2"><label>Banco<input id="k-b" value="${esc(bk.banco||'')}"${simAdmin()?'':' disabled'}></label><label>Agência<input id="k-a" value="${esc(bk.ag||'')}"${simAdmin()?'':' disabled'}></label><label>Conta<input id="k-c" value="${esc(bk.conta||'')}"${simAdmin()?'':' disabled'}></label><label>Chave PIX<input id="k-p" value="${esc(bk.pix||'')}"${simAdmin()?'':' disabled'}></label></div>`,'Salvar',()=>{f.cert=f.cert||{};$$('.cd').forEach(i=>f.cert[i.dataset.c]=i.value);if(simAdmin())f.banco={banco:v('k-b'),ag:v('k-a'),conta:v('k-c'),pix:v('k-p')};log(null,`Documentos de ${f.nome} atualizados (${compl(f).st})`);toast('Documentos salvos')})},
  novoForn(){modal('Novo fornecedor',`<label>Razão social<input id="o-n"></label><div class="f2"><label>CNPJ<input id="o-c"></label><label>UF<select id="o-u">${opt(Object.keys(ALIQ).map(x=>[x,x]),'RJ')}</select></label><label>Categoria<select id="o-k">${opt(['Materiais','Aço','Concreto','Elétrica','Asfalto','Pré-moldados','Escritório','Serviços'].map(x=>[x,x]))}</select></label><label>E-mail<input type="email" id="o-e"></label><label>WhatsApp<input id="o-w"></label></div><p class="muted">Depois, cadastre certidões e dados bancários em "Documentos". Sem eles o fornecedor fica irregular.</p><p class="muted" id="o-x"></p>`,'Salvar',()=>{if(!v('o-n'))return err('o-x','Informe o nome.');S.forn.push({id:uid(),nome:v('o-n'),cnpj:v('o-c'),uf:v('o-u'),cat:v('o-k'),email:v('o-e'),whats:v('o-w'),nota:4,cert:null,banco:null});toast('Fornecedor salvo')})},
  novaDesp(){modal('Nova despesa / reembolso',`<label>Descrição<input id="e-d"></label><div class="f2"><label>Obra<select id="e-cc">${opt(OBA().map(o=>[o.id,o.id+' · '+o.nome]))}</select></label><label>Categoria<select id="e-c">${opt(['Deslocamento','Alimentação','Hospedagem','Material','Outros'].map(x=>[x,x]))}</select></label><label>Data<input type="date" id="e-dt" value="${today()}"></label><label>Valor<input type="number" step="0.01" id="e-v"></label></div><label>Comprovante<input type="file" id="e-f" accept="image/*,.pdf"></label><p class="muted" id="e-e"></p>`,'Enviar para aprovação',()=>{if(!v('e-d')||!(+v('e-v')))return err('e-e','Informe descrição e valor.');const fl=$('#e-f').files[0];S.desp.push({id:uid(),num:'DSP-'+String(nextN(S.desp.map(d=>d.num),/^DSP-(\d+)/)).padStart(3,'0'),solic:S.me,cc:v('e-cc'),cat:v('e-c'),desc:v('e-d'),data:v('e-dt'),valor:+v('e-v'),comp:fl?fl.name:'',status:'pendente'});log(null,'Despesa enviada: '+v('e-d'));toast('Despesa enviada')})},
  dAprov(b){const d=S.desp.find(x=>x.id===b.dataset.id);d.status='aprovada';S.pagar.push({id:uid(),origem:d.num+' (reembolso '+U(d.solic).nome+')',forn:'',obra:d.cc,venc:addDays(today(),5),valor:d.valor,status:'Previsto'});log(null,`${d.num} aprovada por ${me().nome}`);commit('Despesa aprovada')},
  dRepr(b){const d=S.desp.find(x=>x.id===b.dataset.id);d.status='reprovada';log(null,`${d.num} reprovada por ${me().nome}`);commit('Despesa reprovada')},
  togObra(b){const o=S.obras.find(x=>x.id===b.dataset.id);if(!o||!simAdmin())return;o.ativo=o.ativo===false;log(null,`Obra ${o.id} ${o.ativo?'ativada':'desativada'}`);commit(o.ativo?'Obra ativada':'Obra desativada: some das listas, histórico mantido')},
- salvarCfg(){S.alcadas[0].ate=+v('a0');S.alcadas[1].ate=+v('a1');S.alcadas[1].user=v('u1');S.alcadas[2].user=v('u2');S.erp=v('erp');$$('.lic').forEach(i=>S.lic[i.dataset.k]=+i.value);log(null,'Configurações atualizadas');commit('Configurações salvas')},
+ salvarCfg(){if(!simAdmin())return toast('Só administradores alteram alçadas e configurações.');S.alcadas[0].ate=+v('a0');S.alcadas[1].ate=+v('a1');S.alcadas[1].user=v('u1');S.alcadas[2].user=v('u2');S.erp=v('erp');$$('.lic').forEach(i=>S.lic[i.dataset.k]=+i.value);log(null,'Configurações atualizadas');commit('Configurações salvas')},
  novaObra(){const ap=S.users.filter(u=>u.tipo==='aprovador'),op=S.users.filter(u=>u.tipo==='operador');modal('Nova obra',`<div class="f2"><label>Código<input id="x-i" placeholder="OB-03"></label><label>Nome<input id="x-n"></label><label>Órgão contratante<input id="x-g"></label><label>Contrato<input id="x-c"></label><label>Município<input id="x-mu"></label><label>UF<select id="x-u">${opt(Object.keys(ALIQ).map(x=>[x,x]),'RJ')}</select></label><label>Gerente (aprovador)<select id="x-d">${opt(ap.map(u=>[u.id,u.nome]))}</select></label><label>Engenheiro<select id="x-e">${opt(op.map(u=>[u.id,u.nome]))}</select></label></div><label class="ck"><input type="checkbox" id="x-t" checked> Aplicar trava pela planilha orçamentária</label><p class="muted" id="x-x"></p>`,'Salvar',()=>{if(!v('x-i')||!v('x-n'))return err('x-x','Informe código e nome.');S.obras.push({id:v('x-i'),nome:v('x-n'),municipio:v('x-mu').toUpperCase(),regiao:v('x-mu').toUpperCase()||'—',ativo:true,orgao:v('x-g')||'—',contrato:v('x-c')||'—',uf:v('x-u'),gerente:v('x-d'),eng:v('x-e'),controla:$('#x-t').checked});toast('Obra cadastrada. Importe a planilha em Orçamento.')})},
  pessoa(b){if(!simAdmin())return toast('Só administradores editam pessoas');const u=b&&b.dataset.id?S.users.find(x=>x.id===b.dataset.id):null;
    const mods=u?userMods(u):defMods('operador'),esc_=u&&u.escopo==='obras',obs=new Set(u?.obras||[]);
@@ -1148,7 +1148,7 @@ const A={
    Object.assign(x,{nome:v('pe-n'),cargo:v('pe-c'),assinatura:v('pe-a'),tipo:v('pe-t'),email:em,admin:adm,ativo:at,escopo,obras,modulos});if(!u)S.users.push(x);
    log(null,`${u?'Pessoa atualizada':'Pessoa incluída'}: ${x.nome} (${papelTxt(x)})`);
    if(ONLINE&&sb){const ops=[];if(antigo&&antigo!==em)ops.push(sb.from('c360_membros').delete().eq('email',antigo));
-     if(em)ops.push(sb.from('c360_membros').upsert({email:em,nome:x.nome,papel:adm?'admin':x.tipo,user_key:x.id,ativo:at}));
+     if(em)ops.push(sb.from('c360_membros').upsert({email:em,nome:x.nome,papel:adm?'admin':x.tipo,user_key:x.id,ativo:at}));if(em&&at)ops.push(emailFn({tipo:'acesso',emails:[em]}).then(()=>null));
      Promise.all(ops).then(rs=>{const e=rs.find(r=>r&&r.error);toast(e?'Salvo, mas o acesso não foi atualizado: '+e.error.message:em?(at?'Salvo. Acesso liberado para '+em:'Salvo. Acesso bloqueado para '+em):'Pessoa salva')})}
    else toast('Pessoa salva')})},
  salvarAlc(){if(!simAdmin())return;S.alcadas[0].ate=+v('al0');S.alcadas[1].ate=+v('al1');S.alcadas[1].user=v('al1u');S.alcadas[2].user=v('al2u');log(null,'Assinaturas por valor atualizadas');commit('Assinaturas salvas')},
@@ -1161,7 +1161,7 @@ const A={
    const antigo=(u?.email||'').toLowerCase(),x=u||{id:uid()};Object.assign(x,{nome:v('y-n'),cargo:v('y-c'),tipo:v('y-t'),email:em});if(!u)S.users.push(x);
    log(null,`Usuário ${x.nome} ${u?'atualizado':'cadastrado'}`);
    if(ONLINE&&sb){const ops=[];if(antigo&&antigo!==em&&antigo!==EMAIL)ops.push(sb.from('c360_membros').delete().eq('email',antigo));
-     if(em&&em!==EMAIL)ops.push(sb.from('c360_membros').upsert({email:em,nome:x.nome,papel:x.tipo,user_key:x.id,ativo:true}));
+     if(em&&em!==EMAIL)ops.push(sb.from('c360_membros').upsert({email:em,nome:x.nome,papel:x.tipo,user_key:x.id,ativo:true}));if(em&&em!==EMAIL)ops.push(emailFn({tipo:'acesso',emails:[em]}).then(()=>null));
      Promise.all(ops).then(rs=>{const e=rs.find(r=>r&&r.error);toast(e?'Usuário salvo, mas o acesso não foi liberado: '+e.error.message:em?'Usuário salvo e acesso liberado para '+em:'Usuário salvo')})}
    else toast('Usuário salvo')})},
  exportar(){const j=JSON.stringify(S);navigator.clipboard.writeText(j).then(()=>toast('Backup copiado'),()=>modal('Backup',`<pre>${esc(j)}</pre>`))},
@@ -1180,7 +1180,8 @@ let sb=null,EMAIL='',PAPEL='',REAL_ME='',snap=new Map(),syncing=false,dirtyAgain
 const isAdmin=()=>PAPEL==='admin';
 const portalLink=t=>location.origin+'/portal.html?t='+t;
 const isoLocal=s=>{const d=new Date(s);return ymd(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
-function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+const SRI={"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js": "sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o", "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js": "sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk", "https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js": "sha384-fCAW/rDWORTbQXSiB7mOg0QtQ5c+r0f544y6XoKjuVva0nMBlCpNUjiFeG5iMdS3", "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js": "sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k", "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js": "sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw"};
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');if(SRI[src]){s.integrity=SRI[src];s.crossOrigin='anonymous'}s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 function setNet(txt,cls){const n=$('#net');if(n){n.textContent=txt;n.className='pill '+(cls||'ok')}}
 function toRows(){const rows=[];COLS.forEach(c=>(S[c]||[]).forEach(x=>{if(x.id==null)x.id=uid();rows.push({tipo:c,id:String(x.id),dados:x})}));rows.push({tipo:'config',id:'main',dados:{seq:S.seq||{},alcadas:S.alcadas,erp:S.erp,lic:S.lic}});return rows}
 function fromRows(rows){
@@ -1190,8 +1191,11 @@ function fromRows(rows){
   S.reqs.sort((a,b)=>String(a.num).localeCompare(String(b.num)));
 }
 function markSynced(){snap=new Map(toRows().map(r=>[r.tipo+'|'+r.id,JSON.stringify(r.dados)]))}
+async function recarregarTudo(){try{let rows=[];for(let from=0;;from+=1000){const{data,error}=await sb.from('c360_registros').select('tipo,id,dados').order('ord').range(from,from+999);if(error)throw error;rows=rows.concat(data);if(data.length<1000)break}const me_=S.me;fromRows(rows);postLoad();S.me=me_;markSynced();render()}catch(e){console.error(e)}}
+const simulando=()=>ONLINE&&REAL_ME&&S.me!==REAL_ME;
 async function sync(){
   if(!sb||PAPEL==='consulta')return;
+  if(simulando()){toast('Modo simulação: nada é salvo. Volte para o seu usuário em "Usando como" para fazer alterações.');await recarregarTudo();return}
   if(syncing){dirtyAgain=true;return}
   syncing=true;setNet('Salvando…','warn');
   try{
@@ -1201,7 +1205,7 @@ async function sync(){
       ch.forEach(r=>snap.set(r.tipo+'|'+r.id,JSON.stringify(r.dados)));
     }while(dirtyAgain);
     setNet('Online · salvo');
-  }catch(e){console.error(e);setNet('Erro ao salvar','bad');toast('Não consegui salvar no servidor. Verifique a conexão.')}
+  }catch(e){console.error(e);const regra=e&&(e.code==='42501'||/permitid|Só |não pode|precisa/i.test(e.message||''));setNet(regra?'Bloqueado pelo servidor':'Erro ao salvar','bad');toast(regra?'Não salvo: '+e.message:'Não consegui salvar no servidor. Verifique a conexão.');if(regra){syncing=false;await recarregarTudo();return}}
   syncing=false;
 }
 function agendaRender(){clearTimeout(rtTimer);rtTimer=setTimeout(()=>{if($('#dlg').open){pendRender=true;return}render()},200)}
@@ -1258,7 +1262,7 @@ const ungate=()=>{const g=$('#gate');if(g)g.style.display='none'};
 function telaLogin(msg){
   gate(`<h2 style="margin-bottom:8px">Entrar</h2>${msg?`<p class="alert">${esc(msg)}</p>`:''}<button class="b" id="g-google" style="width:100%">Entrar com Google</button><p class="muted" style="text-align:center;margin:12px 0">ou receba um link de acesso por e-mail</p><label>E-mail<input type="email" id="g-mail" autocomplete="email"></label><button id="g-link" style="width:100%;margin-top:8px">Enviar link de acesso</button><p class="muted" id="g-msg"></p>`);
   $('#g-google').onclick=()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
-  $('#g-link').onclick=async()=>{const m=$('#g-mail').value.trim();if(!m)return;$('#g-msg').textContent='Enviando…';const{error}=await sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname}});$('#g-msg').textContent=error?'Não foi possível enviar: '+error.message:'Pronto! Abra o link que chegou no seu e-mail.'};
+  $('#g-link').onclick=async()=>{const m=$('#g-mail').value.trim();if(!m)return;$('#g-msg').textContent='Enviando…';const{error}=await sb.auth.signInWithOtp({email:m,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});$('#g-msg').textContent=error?(/signups? not allowed|not found|Signups/i.test(error.message)?'Este e-mail não tem acesso. Peça ao administrador para cadastrar você.':'Não foi possível enviar: '+error.message):'Pronto! Abra o link que chegou no seu e-mail.'};
 }
 async function entrar(session){
   EMAIL=(session.user.email||'').toLowerCase();
@@ -1283,7 +1287,7 @@ async function entrar(session){
 async function boot(){
   await carregarCatalogo();if(!ONLINE){load();postLoad();render();return}
   gate('<p>Conectando…</p>');
-  try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js')}catch(e){gate('<p class="alert bad">Não consegui carregar a conexão com o servidor. Verifique a internet e recarregue.</p>');return}
+  try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js')}catch(e){gate('<p class="alert bad">Não consegui carregar a conexão com o servidor. Verifique a internet e recarregue.</p>');return}
   sb=supabase.createClient(SB_URL,SB_KEY);
   let started=false;
   sb.auth.onAuthStateChange((ev,s)=>{
