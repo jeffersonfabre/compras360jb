@@ -2,7 +2,14 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00139e">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Compras360">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%2300139e%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%23e10600%22%20stroke-width%3D%223.5%22/%3E%3Crect%20x%3D%2221%22%20y%3D%2216%22%20width%3D%2220%22%20height%3D%2227%22%20rx%3D%222.5%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M25%2023H37M25%2028H34%22%20stroke%3D%22%239aa5c4%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2241%22%20r%3D%228%22%20fill%3D%22%23e10600%22/%3E%3Cpath%20d%3D%22M36.3%2041l2.7%202.8%204.8-5.3%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
 <title>Compras360JB</title>
@@ -82,6 +89,12 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
 .n360{color:#ff5a5a}#gate .n360{color:#e10600}
 .gi-w{position:relative;display:block}.gi-l{position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,19,158,.18);max-height:280px;overflow:auto;font-size:14px}.gi-l[hidden]{display:none}.gi-o{padding:8px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;border-bottom:1px solid #eef1f7}.gi-o span{font-size:12px;color:#5a6482}.gi-o:hover,.gi-o.on{background:#eef1fd}.gi-o.on b{color:var(--blue)}.gi-n{padding:10px 12px;color:#5a6482}
 .phw{max-width:720px;margin:0 auto;display:grid;gap:14px}.ph-l{display:grid;gap:6px;max-height:46vh;overflow:auto;margin-top:8px}.ph-it{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;width:100%;min-height:56px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font:inherit}.ph-it span{display:flex;flex-direction:column;gap:2px}.ph-it small,.ph-c small,.ph-p small{display:block;color:#5a6482;font-size:12.5px;font-weight:400}.ph-it em{font-style:normal;font-weight:700;color:var(--blue);font-size:20px;min-width:44px;text-align:center}.ph-it.sel{border-color:var(--blue);background:#eef1fd}.ph-it.sel em{font-size:14px}.ph-c{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.ph-q{display:flex;align-items:center;gap:6px}.ph-q button{min-width:44px;min-height:44px;font-size:20px;padding:0}.ph-q .ph-n{width:84px;min-height:44px;text-align:center;font-size:17px}.ph-q .ph-x{font-size:15px;color:var(--bad)}.ph-go{position:sticky;bottom:8px;z-index:5}.ph-go button{width:100%;min-height:54px;font-size:17px}.ph-p{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.nav-emo{}nav a.hl2{background:#fff;color:var(--blue);font-weight:800;margin:2px 0 6px;justify-content:flex-start;gap:8px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.12)}nav a.hl2:hover{background:#eef1fd}nav a.hl2.on{background:#ffe9a8;color:var(--blue)}nav a.hl2 .emo{font-size:18px;line-height:1}
+#fab-ped{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;background:var(--acc);color:#fff;font-weight:700;font-size:16px;padding:14px 18px;border-radius:999px;box-shadow:0 8px 22px rgba(225,6,0,.35);text-decoration:none;display:none}#fab-ped[hidden]{display:none!important}
+@media(max-width:860px){#fab-ped{display:block}.phw{gap:10px}.phw .panel{padding:14px}.ph-go{bottom:calc(8px + env(safe-area-inset-bottom))}}
+.ph-segs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.ph-segs::-webkit-scrollbar{display:none}.ph-segs button{flex:none;min-height:38px;border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap}.ph-segs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ph-go[hidden]{display:none}.ph-rep{width:100%;min-height:46px;margin-top:8px;font-weight:600}.ph-q .ph-10{font-size:15px;min-width:52px}
+.ph-inst{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#eef1fd;border:1px solid #c9d1f5;border-radius:12px;padding:12px 14px}.ph-inst[hidden]{display:none}.ph-inst small{display:block;color:#3b4670;font-size:13.5px;margin-top:3px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -93,7 +106,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div><b>Compras<span class="n360">360</span>JB</b><small>Suprimentos de obra</small></div>
   </div>
   <nav id="nav"></nav>
-  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.8.1</div>
+  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.8.2</div>
 </aside>
 <main>
   <div class="top">
@@ -101,7 +114,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div class="who"><span id="net" class="pill"></span><span id="melbl">Usando como</span><select id="me" aria-label="Usuário atual" style="width:auto"></select><button id="sair" class="g" style="display:none">Sair</button></div>
   </div>
   <div class="wrap" id="view"></div>
-  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.8.1 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
+  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.8.2 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
 </main>
 </div>
 <dialog id="dlg"><form method="dialog" id="dlgf"><div class="mh"><h2 id="mt"></h2><button value="x" class="g" aria-label="Fechar">✕</button></div><div class="mb" id="mbody"></div><div class="mf" id="mfoot"></div></form></dialog>
@@ -422,7 +435,8 @@ function escopoS(){
   return{...S,obras:S.obras.filter(o=>ok(o.id)),reqs,orc:S.orc.filter(l=>ok(l.obra)),mov:S.mov.filter(m=>ok(m.obra)),pagar:S.pagar.filter(x=>!x.obra||ok(x.obra)),
     contratos:S.contratos.filter(c=>c.tipo!=='empreitada'||ok(c.obra)),guias:(S.guias||[]).filter(g=>ok(g.origem)||ok(g.destino)||g.autorizador===u.id||g.recebedor?.user===u.id),pedhub:(S.pedhub||[]).filter(p=>ok(p.obra)||p.por===u.id||ehHub(u)),desp:S.desp.filter(d=>ok(d.cc)),log:S.log.filter(e=>!nums.has(e.ref))};
 }
-const route=()=>(location.hash||'#painel').slice(1);
+const rotaInicial=()=>{try{return matchMedia('(max-width:860px)').matches&&podeVer('pedirhub')&&!ehHub(me())?'#pedirhub':'#painel'}catch(e){return'#painel'}};
+const route=()=>(location.hash||rotaInicial()).slice(1);
 function render(){
   const FULL=S;S=escopoS();try{render2()}catch(e){console.error(e);$('#view').innerHTML=`<div class="panel"><h2>Não consegui abrir esta tela</h2><p class="muted">Algum registro está incompleto. Detalhe técnico: ${esc(e.message)}</p><p><a href="#painel">Voltar ao painel</a></p></div>`}finally{S=FULL}
 }
@@ -432,7 +446,8 @@ function render2(){
   const irr=S.forn.filter(f=>compl(f).cls==='bad').length,venc=S.contratos.filter(c=>diff(today(),c.fim)<=60).length;
   const gtp=(S.guias||[]).filter(g=>(g.status==='rascunho'&&ehAutorizador(g))||(g.status==='liberada'&&ehRecebedor(g))).length;
   const bd={aprovacoes:pn,pedidos:nfb,fornecedores:irr,contratos:venc,guias:gtp+(ehHub(me())?(S.pedhub||[]).filter(p=>p.status==='pendente').length:0)};
-  $('#nav').innerHTML=ROUTES.filter(([k])=>podeVer(k)).map(([k,l])=>`<a href="#${k}" class="${k===base?'on':''}${k==='guias'?' hl':''}">${k==='guias'?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>':''}<span>${l}</span>${bd[k]?`<span class="badge">${bd[k]}</span>`:''}</a>`).join('');
+  $('#nav').innerHTML=ROUTES.filter(([k])=>podeVer(k)).map(([k,l])=>`<a href="#${k}" class="${k===base?'on':''}${k==='guias'?' hl':k==='pedirhub'?' hl2':''}">${k==='pedirhub'?'<span class="emo" aria-hidden="true">🙋</span>':''}${k==='guias'?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>':''}<span>${l}</span>${bd[k]?`<span class="badge">${bd[k]}</span>`:''}</a>`).join('');
+  {let f=$('#fab-ped');if(!f){f=document.createElement('a');f.id='fab-ped';f.href='#pedirhub';f.innerHTML='<span aria-hidden="true">🙋</span> Pedir material';document.body.appendChild(f)}f.hidden=!(podeVer('pedirhub')&&base!=='pedirhub')}
   const sim=!ONLINE||isAdmin();$('#me').innerHTML=(sim?S.users:S.users.filter(u=>u.id===S.me)).map(u=>`<option value="${u.id}"${u.id===S.me?' selected':''}>${esc(u.nome)}</option>`).join('');$('#me').disabled=!sim;
   $('#melbl').textContent=ONLINE&&S.me!==REAL_ME?'Simulando':'Usando como';$('#sair').style.display=ONLINE?'':'none';if(!ONLINE)setNet('Modo demonstração','warn');
   const V={painel,pedirhub,guias,requisicoes,aprovacoes,pedidos,orcamento,estoque,financeiro,contratos,catalogo,fornecedores,despesas,config,acessos}[base]||painel;
@@ -445,28 +460,37 @@ function render2(){
 /* ---------- pedido de material ao Hub (feito pelo celular pelo responsável da obra) ---------- */
 const PH=id=>(S.pedhub||[]).find(p=>p.id===id);
 const ehHub=u=>!!(u&&(u.admin||/Liberação do Hub/i.test(u.assinatura||'')||/hub|almox/i.test(u.cargo||'')));
-let carHub=[],buscaHub='',obraPed='';
+let carHub=[],buscaHub='',obraPed='',segHub='',instEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;const b=$('#ph-inst');if(b)b.hidden=false});
+const ehApp=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const ehIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function bannerInstalar(){if(ehApp())return'';try{if(localStorage.getItem('c360-inst-no'))return''}catch(e){}
+  const ios=ehIOS();return`<div class="ph-inst" id="ph-inst"${ios||instEvt||/android/i.test(navigator.userAgent)?'':' hidden'}><div><b>📲 Coloque o app na tela do celular</b><small>${ios?'No iPhone: toque em <b>Compartilhar</b> (o quadrado com a seta ↑) e depois em <b>Adicionar à Tela de Início</b>.':instEvt?'Abre direto no pedido, como um aplicativo.':'No Android: toque no menu <b>⋮</b> do Chrome e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.'}</small></div><div class="row">${!ios&&instEvt?'<button class="b" data-a="phInstalar">Instalar</button>':''}<button data-a="phInstNao">Agora não</button></div></div>`}
 try{carHub=JSON.parse(localStorage.getItem('c360-carhub')||'[]')}catch(e){carHub=[]}
 const salvaCar=()=>{try{localStorage.setItem('c360-carhub',JSON.stringify(carHub))}catch(e){}};
 function stPed(p){if(p.status==='recusado')return['Recusado','bad'];if(p.status==='cancelado')return['Cancelado',''];if(p.status==='pendente')return['Aguardando o Hub','warn'];
   const g=GT(p.guia);if(!g)return['Guia emitida','blue'];if(g.status==='rascunho')return['Guia '+g.num+' · aguardando liberação','blue'];if(g.status==='liberada')return['A caminho · guia '+g.num,'blue'];if(g.status==='cancelada')return['Guia cancelada','bad'];return['Recebido · guia '+g.num,'ok']}
-function listaHub(q){const L=saldosLocal(HUB),t=normH(q||'').split(/\s+/).filter(Boolean);
+function listaHub(q){const L=saldosLocal(HUB).filter(x=>!segHub||SEGI(x)===segHub),t=normH(q||'').split(/\s+/).filter(Boolean);
   const F=L.filter(x=>!t.length||t.every(w=>normH(x.desc+' '+SEGI(x)+' '+((INS(x.ins)||{}).cat||'')+' '+x.un).includes(w))).sort((a,b)=>(t.length&&normH(a.desc).startsWith(t[0])?0:1)-(t.length&&normH(b.desc).startsWith(t[0])?0:1));
   return F.length?F.slice(0,60).map(x=>{const c=carHub.find(i=>i.desc===x.desc);return`<button type="button" class="ph-it${c?' sel':''}" data-a="phAdd" data-v="${esc(x.desc)}"><span><b>${esc(x.desc)}</b><small>${esc(SEGI(x)||'—')} · no Hub: ${num(x.qtd)} ${esc(x.un)}</small></span><em>${c?'✓ '+num(c.qtd):'+'}</em></button>`}).join(''):`<p class="muted">${L.length?'Nada encontrado para "'+esc(q)+'".':'O Hub está sem material em estoque.'}</p>`}
 function carrinhoHTML(){if(!carHub.length)return'<p class="muted" style="margin:0">Nenhum material ainda. Busque acima e toque para adicionar.</p>';
-  return carHub.map((i,k)=>{const sd=saldoEm(HUB,i.desc);return`<div class="ph-c"><div><b>${esc(i.desc)}</b><small>${esc(i.un)} · no Hub: ${num(sd)}${i.qtd>sd?' · <span class="bad">acima do saldo</span>':''}</small></div><div class="ph-q"><button type="button" data-a="phMenos" data-k="${k}" aria-label="Diminuir">−</button><input type="number" inputmode="decimal" min="0" step="any" class="ph-n" data-k="${k}" value="${i.qtd}" aria-label="Quantidade"><button type="button" data-a="phMais" data-k="${k}" aria-label="Aumentar">+</button><button type="button" class="ph-x" data-a="phTira" data-k="${k}" aria-label="Tirar">✕</button></div></div>`}).join('')}
+  return carHub.map((i,k)=>{const sd=saldoEm(HUB,i.desc);return`<div class="ph-c"><div><b>${esc(i.desc)}</b><small>${esc(i.un)} · no Hub: ${num(sd)}${i.qtd>sd?' · <span class="bad">acima do saldo</span>':''}</small></div><div class="ph-q"><button type="button" data-a="phMenos" data-k="${k}" aria-label="Diminuir">−</button><input type="number" inputmode="decimal" min="0" step="any" class="ph-n" data-k="${k}" value="${i.qtd}" aria-label="Quantidade"><button type="button" data-a="phMais" data-k="${k}" aria-label="Aumentar">+</button><button type="button" class="ph-10" data-a="phMais" data-k="${k}" data-n="10" aria-label="Mais 10">+10</button><button type="button" class="ph-x" data-a="phTira" data-k="${k}" aria-label="Tirar">✕</button></div></div>`}).join('')}
 function pedirhub(){
   const u=me(),obs=OBA().filter(o=>o.id!=='ADM'&&obraVis(u,o.id));
   if(!obraPed||!obs.some(o=>o.id===obraPed))obraPed=(obs.find(o=>o.eng===u.id||o.gerente===u.id)||obs[0]||{}).id||'';
   const meus=(S.pedhub||[]).filter(p=>p.por===S.me||(obraVis(u,p.obra)&&!u.admin)).sort((a,b)=>String(b.criado).localeCompare(String(a.criado))).slice(0,15);
-  return `<div class="phw">
-  <div class="panel"><h2 style="margin-top:0">Pedir material ao Hub</h2>
+  const segs=[...new Set(saldosLocal(HUB).map(x=>SEGI(x)).filter(Boolean))].sort();
+  const ult=(S.pedhub||[]).filter(p=>p.por===S.me).sort((a,b)=>String(b.criado).localeCompare(String(a.criado)))[0];
+  return `<div class="phw">${bannerInstalar()}
+  <div class="panel"><h2 style="margin-top:0"><span aria-hidden="true">🙋</span> Pedir material ao Hub</h2>
    <div class="f2"><label>Para qual obra<select id="ph-o">${opt(obs.map(o=>[o.id,o.id+' · '+o.nome]),obraPed)}</select></label><label>Preciso até<input type="date" id="ph-d" value="${addDays(today(),1)}"></label></div>
    <label>Buscar material no estoque do Hub<input id="ph-b" type="search" placeholder="Ex.: cimento, areia, cabo, capacete" value="${esc(buscaHub)}" autocomplete="off" enterkeyhint="search"></label>
+   <div class="ph-segs" role="group" aria-label="Filtrar por segmento"><button type="button" class="${segHub?'':'on'}" data-a="phSeg" data-v="">Todos</button>${segs.map(x=>`<button type="button" class="${segHub===x?'on':''}" data-a="phSeg" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+   ${ult&&!carHub.length?`<button type="button" class="ph-rep" data-a="phRepetir" data-id="${ult.id}">↻ Repetir meu último pedido (${esc(ult.num)} · ${ult.itens.length} item(ns))</button>`:''}
    <div id="ph-l" class="ph-l">${listaHub(buscaHub)}</div></div>
   <div class="panel"><h2 style="margin-top:0">Meu pedido <span class="muted" id="ph-n">(${carHub.length} item(ns))</span></h2><div id="ph-car">${carrinhoHTML()}</div>
    <label>Observação para o Hub<textarea id="ph-obs" rows="2" placeholder="Ex.: entregar pela manhã, falar com o mestre de obras"></textarea></label></div>
-  <div class="ph-go"><button class="b" style="background:var(--acc);border-color:var(--acc)" data-a="phEnviar"${carHub.length?'':' disabled'}>Enviar pedido ao Hub${carHub.length?' ('+carHub.length+')':''}</button></div>
+  <div class="ph-go"${carHub.length?'':' hidden'}><button class="b" style="background:var(--acc);border-color:var(--acc)" data-a="phEnviar"${carHub.length?'':' disabled'}>Enviar pedido ao Hub${carHub.length?' ('+carHub.length+')':''}</button></div>
   <div class="panel"><h2 style="margin-top:0">Meus pedidos</h2>${meus.length?meus.map(p=>{const[t,c]=stPed(p);return`<div class="ph-p"><div><b>${esc(p.num)}</b> · ${esc(OB(p.obra).nome)}<small>${fd(String(p.criado).slice(0,10))} · ${p.itens.length} item(ns) · para ${p.ate?fd(p.ate):'—'}${p.motivo?' · '+esc(p.motivo):''}</small></div>${tag(t,c)}${p.guia?` <a href="#gt-${p.guia}">ver guia</a>`:''}${p.status==='pendente'&&p.por===S.me?` <button data-a="phCancela" data-id="${p.id}">Cancelar</button>`:''}</div>`}).join(''):'<p class="muted">Você ainda não fez pedidos.</p>'}</div></div>`;
 }
 function painelPedidosHub(){const L=(S.pedhub||[]).filter(p=>p.status==='pendente').sort((a,b)=>String(a.ate||'').localeCompare(String(b.ate||'')));
@@ -907,8 +931,12 @@ function lerPlanilha(rows,op={}){
 }
 const A={
  novaGuia(){modalGuia()},
+ phSeg(b){segHub=b.dataset.v;$$('.ph-segs button').forEach(x=>x.classList.toggle('on',x.dataset.v===segHub));$('#ph-l').innerHTML=listaHub(buscaHub)},
+ phRepetir(b){const p=PH(b.dataset.id);if(!p)return;const hub=saldosLocal(HUB);carHub=p.itens.filter(i=>hub.some(x=>x.desc===i.desc)).map(i=>({ins:i.ins||'',desc:i.desc,un:i.un,qtd:i.qtd}));salvaCar();render();toast(carHub.length?'Itens do último pedido no carrinho. Ajuste as quantidades.':'Nenhum item do último pedido tem saldo no Hub.')},
+ async phInstalar(){if(!instEvt)return;instEvt.prompt();try{await instEvt.userChoice}catch(e){}instEvt=null;const b=$('#ph-inst');if(b)b.hidden=true},
+ phInstNao(){try{localStorage.setItem('c360-inst-no','1')}catch(e){}const b=$('#ph-inst');if(b)b.remove()},
  phAdd(b){const d=b.dataset.v,s=saldosLocal(HUB).find(x=>x.desc===d);if(!s)return;const c=carHub.find(i=>i.desc===d);if(c)c.qtd+=1;else carHub.push({ins:s.ins||'',desc:s.desc,un:s.un,qtd:1});salvaCar();phRefaz();toast('Adicionado: '+d)},
- phMais(b){const i=carHub[+b.dataset.k];if(i){i.qtd=Math.round((i.qtd+1)*1000)/1000;salvaCar();phRefaz()}},
+ phMais(b){const i=carHub[+b.dataset.k];if(i){i.qtd=Math.round((i.qtd+(+b.dataset.n||1))*1000)/1000;salvaCar();phRefaz()}},
  phMenos(b){const i=carHub[+b.dataset.k];if(!i)return;i.qtd=Math.round((i.qtd-1)*1000)/1000;if(i.qtd<=0)carHub.splice(+b.dataset.k,1);salvaCar();phRefaz()},
  phTira(b){carHub.splice(+b.dataset.k,1);salvaCar();phRefaz()},
  phEnviar(){const ob=v('ph-o');if(!ob)return toast('Escolha a obra.');const its=carHub.filter(i=>i.qtd>0);if(!its.length)return toast('Inclua pelo menos um material.');
@@ -1131,6 +1159,7 @@ const A={
 /* ---------- modo online (Supabase) ---------- */
 const SB_URL='https://hcyvrzjncsfrraadjmvf.supabase.co',SB_KEY='sb_publishable_DAQltYQi-54Pn3WoNm4Myw_IBMJpUcC';
 const ONLINE=/vercel\.app$|compras360jb/i.test(location.hostname)||new URLSearchParams(location.search).has('online');
+if(ONLINE&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').catch(()=>{})}catch(e){}}
 if(ONLINE){const fm=document.getElementById('ft-modo');if(fm)fm.textContent='Dados salvos no servidor e compartilhados entre os usuários.'}
 const COLS=['users','obras','orc','forn','reqs','contratos','desp','mov','pagar','log','guias','insumos','pedhub'];
 let sb=null,EMAIL='',PAPEL='',REAL_ME='',snap=new Map(),syncing=false,dirtyAgain=false,pendRender=false,rtTimer=0;
@@ -1268,7 +1297,7 @@ document.addEventListener('change',e=>{
   else if(t.id==='q-cc'||t.id==='q-et')$$('.i-o').forEach(s=>s.innerHTML=orcOpts(v('q-cc'),v('q-et')));
   else if(t.classList.contains('i-o')){const l=ORC(t.value),box=t.closest('.it');if(l){box.querySelector('.i-d').value=l.insumo;box.querySelector('.i-u').value=l.un;box.querySelector('.i-e').value=l.preco}}
 });
-function phRefaz(){const l=$('#ph-l'),c=$('#ph-car');if(!l)return render();l.innerHTML=listaHub(buscaHub);c.innerHTML=carrinhoHTML();$('#ph-n').textContent=`(${carHub.length} item(ns))`;const g=$('[data-a=phEnviar]');g.disabled=!carHub.length;g.textContent='Enviar pedido ao Hub'+(carHub.length?' ('+carHub.length+')':'')}
+function phRefaz(){const l=$('#ph-l'),c=$('#ph-car');if(!l)return render();l.innerHTML=listaHub(buscaHub);c.innerHTML=carrinhoHTML();$('#ph-n').textContent=`(${carHub.length} item(ns))`;const g=$('[data-a=phEnviar]');g.disabled=!carHub.length;g.parentElement.hidden=!carHub.length;g.textContent='Enviar pedido ao Hub'+(carHub.length?' ('+carHub.length+')':'')}
 document.addEventListener('input',e=>{if(e.target.id==='ph-b'){buscaHub=e.target.value;$('#ph-l').innerHTML=listaHub(buscaHub)}else if(e.target.classList?.contains('ph-n')){const i=carHub[+e.target.dataset.k];if(i){i.qtd=Math.max(0,+e.target.value||0);salvaCar()}}});
 document.addEventListener('change',e=>{if(e.target.id==='ph-o')obraPed=e.target.value;else if(e.target.classList?.contains('ph-n'))phRefaz()});
 let catT=0;document.addEventListener('input',e=>{if(e.target.id!=='fcat')return;clearTimeout(catT);catT=setTimeout(()=>{filtroCat=e.target.value;render();const i=$('#fcat');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},300)});
