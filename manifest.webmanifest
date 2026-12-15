@@ -1,7 +1,7 @@
 {
   "name": "Compras360JB · Ágabo",
   "short_name": "Compras360",
-  "description": "Pedir material ao Hub, guias de transporte e suprimentos de obra.",
+  "description": "Pedir material, guias de transporte e suprimentos de obra.",
   "start_url": "/#pedirhub",
   "scope": "/",
   "display": "standalone",
@@ -15,7 +15,7 @@
     { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Pedir material ao Hub", "short_name": "Pedir", "url": "/#pedirhub", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Pedir Material", "short_name": "Pedir", "url": "/#pedirhub", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Guia de Transporte", "short_name": "Guias", "url": "/#guias", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

@@ -2,7 +2,7 @@
 
 Sistema web de compras para construtoras de obras públicas: requisição no canteiro, trava pela planilha orçamentária da licitação (importada em .xlsx), cotação com portal do fornecedor e mapa comparativo (frete + DIFAL), aprovação por alçada, ordem de compra, recebimento pelo XML da NF-e, estoque, contas a pagar, contratos guarda-chuva, medições de empreiteiros e compliance de fornecedores.
 
-- Versão: 1.10.0
+- Versão: 1.11.0
 - `index.html`: o sistema (login Google ou link por e-mail; dados no Supabase, tabelas `c360_*`).
 - `portal.html`: portal do fornecedor (abre pelo link enviado na cotação, sem login).
 - `receber.html`: conferência e recebimento da guia de transporte (link enviado ao recebedor).
@@ -20,6 +20,14 @@ Sistema web de compras para construtoras de obras públicas: requisição no can
 - Segredos da edge function: `RESEND_API_KEY` (obrigatório para enviar e-mail), `C360_FROM` (opcional, remetente), `C360_APP_URL` (opcional).
 
 Desenvolvido por DomDevLabs — domdevlabs@gmail.com
+
+## Novidades v1.11.0
+- "Pedir Material": pede do Hub Central (Galpão / Almoxarifado) **ou de outra obra** que tenha sobra; a obra de origem recebe o aviso e gera a guia.
+- Material que não existe em nenhum lugar: botão "Cadastrar material novo" no padrão da Relação de Insumos (entra no catálogo como pendente de validação e vai para compra).
+- Aviso "coloque o app na tela" só aparece em celular.
+- Tela "Cadastro de pessoas" (só administradores): quem está cadastrado, função, obras, telas, filtros e exportação XLSX.
+- Menu lateral por função: cada pessoa vê só as telas da sua função (ex.: engenheiro vê Painel, Pedir Material, Acompanhar processos, Guias, Requisições e Estoque). O admin pode ajustar pessoa por pessoa.
+- Quem é gerente ou engenheiro de uma obra passa a vê-la automaticamente (também no servidor).
 
 ## Segurança (v1.10.0)
 - Regras críticas no servidor (gatilho `c360_reg_guard` no Supabase): aprovação só pelo aprovador da alçada logado com o próprio e-mail; liberação de estouro só pela diretoria; guia liberada/recebida só pelas funções de assinatura e travada depois de liberada; dados bancários, PIX e CNPJ de fornecedor, pessoas, obras e alçadas só por administradores; movimentos de estoque e histórico sem edição.
