@@ -2,13 +2,13 @@
 
 Sistema web de compras para construtoras de obras públicas: requisição no canteiro, trava pela planilha orçamentária da licitação (importada em .xlsx), cotação com portal do fornecedor e mapa comparativo (frete + DIFAL), aprovação por alçada, ordem de compra, recebimento pelo XML da NF-e, estoque, contas a pagar, contratos guarda-chuva, medições de empreiteiros e compliance de fornecedores.
 
-- Versão: 1.11.0
+- Versão: 1.12.0
 - `index.html`: o sistema (login Google ou link por e-mail; dados no Supabase, tabelas `c360_*`).
 - `portal.html`: portal do fornecedor (abre pelo link enviado na cotação, sem login).
 - `receber.html`: conferência e recebimento da guia de transporte (link enviado ao recebedor).
 - `verificar.html`: verificação pública da autenticidade de uma guia pelo código.
 - `insumos.json`: catálogo padrão (planilha Relação de Insumos 2026, 573 itens).
-- `modelo-planilha-orcamentaria.xlsx`: planilha modelo (Relação de Insumos + ETAPA DA OBRA, QUANTIDADE, PREÇO UNITÁRIO, VALOR TOTAL). É o padrão de todo o sistema: orçamento por obra, guia de transporte (tela, PDF e XLSX), entrada no Hub, estoque e exportações.
+- `modelo-planilha-orcamentaria.xlsx`: planilha modelo (Relação de Insumos + ETAPA DA OBRA, QUANTIDADE, PREÇO UNITÁRIO, VALOR TOTAL). É o padrão de todo o sistema: orçamento por obra, guia de transporte (tela, PDF e XLSX), entrada no Galpão, estoque e exportações.
 - Fora do domínio publicado (ex.: aberto como arquivo), roda em modo demonstração com dados no navegador.
 
 ## Backend (Supabase — projeto Araleo, tabelas separadas)
@@ -21,8 +21,15 @@ Sistema web de compras para construtoras de obras públicas: requisição no can
 
 Desenvolvido por DomDevLabs — domdevlabs@gmail.com
 
+## Novidades v1.12.0
+- "Hub" passou a se chamar **Galpão** (Almoxarifado Central) em todo o sistema, nos PDFs e nos dados já gravados.
+- Duas empresas: **AG · ÁGABO** e **JB · JESBAN**. Cada obra é de uma empresa, e os números saem com o código dela: pedido `AG-PED-2026-0001`, guia `AG-GT-2026-0001`, requisição `AG-RQ-0001`. A etiqueta da empresa aparece nas listas, no detalhe e no PDF da guia (obras JB saem sem o logo da Ágabo).
+- Fluxo: quem já assinou aparece pelo nome; quem falta aparece só pelo setor (Galpão, Obra AG-02, Diretoria…).
+- Quem faz o pedido já autoriza: se o solicitante também é aprovador da requisição, a etapa dele nasce assinada ("Autorizado ao fazer o pedido"). O servidor confere.
+- Sem responsáveis por região: só responsáveis por obra (as pessoas de exemplo foram renomeadas).
+
 ## Novidades v1.11.0
-- "Pedir Material": pede do Hub Central (Galpão / Almoxarifado) **ou de outra obra** que tenha sobra; a obra de origem recebe o aviso e gera a guia.
+- "Pedir Material": pede do Galpão (Galpão / Almoxarifado) **ou de outra obra** que tenha sobra; a obra de origem recebe o aviso e gera a guia.
 - Material que não existe em nenhum lugar: botão "Cadastrar material novo" no padrão da Relação de Insumos (entra no catálogo como pendente de validação e vai para compra).
 - Aviso "coloque o app na tela" só aparece em celular.
 - Tela "Cadastro de pessoas" (só administradores): quem está cadastrado, função, obras, telas, filtros e exportação XLSX.

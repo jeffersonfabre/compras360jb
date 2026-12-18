@@ -36,7 +36,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:10px}footer im
 <body>
 <header><img src="logo-agabo.png" alt="Ágabo Construtora"><div><b>Conferência de recebimento</b><small>Guia de transporte · Compras360JB</small></div></header>
 <main id="app"><div class="panel">Carregando a guia…</div></main>
-<footer><img src="logo-domdevlabs.png" alt="DomDevLabs" width="26" height="25"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com · Compras360JB v1.11.0</footer>
+<footer><img src="logo-domdevlabs.png" alt="DomDevLabs" width="26" height="25"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com · Compras360JB v1.12.0</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script>
 {
@@ -56,7 +56,7 @@ async function abrir(){
   if(error)return msg('Não foi possível abrir a guia agora. Tente de novo em instantes.','bad');
   if(!x)return msg('Este link de recebimento não existe.','bad');
   const s=x.snapshot;
-  if(x.expirado&&!x.usado_em)return msg(`O link da guia <b>${esc(x.gt_num)}</b> venceu (vale 7 dias).<br>Peça ao Hub para reenviar o link de recebimento.`,'bad');
+  if(x.expirado&&!x.usado_em)return msg(`O link da guia <b>${esc(x.gt_num)}</b> venceu (vale 7 dias).<br>Peça ao Galpão para reenviar o link de recebimento.`,'bad');
   if(x.usado_em)return msg(`A guia <b>${esc(x.gt_num)}</b> já foi recebida em ${dt(x.usado_em)}.<br>Código de recebimento: <span class="cod">${esc(x.codigo||'')}</span><br><a href="${verif(x.codigo||'')}">Ver autenticidade</a>`,'ok');
   app.innerHTML=`<div class="panel"><p class="muted" style="margin:0">Guia de transporte</p><h1>${esc(s.num)}</h1>
    <dl><dt>Origem</dt><dd>${esc(s.origem)}</dd><dt>Destino</dt><dd>${esc(s.destino)}</dd><dt>Liberado por</dt><dd>${esc(s.autorizador)}</dd>${s.veiculo?`<dt>Veículo</dt><dd>${esc(s.veiculo)}</dd>`:''}${s.motorista?`<dt>Motorista</dt><dd>${esc(s.motorista)}</dd>`:''}<dt>Recebedor</dt><dd>${esc(x.recebedor||'')}</dd></dl>
@@ -75,7 +75,7 @@ async function abrir(){
         $('#b').disabled=true;$('#er').textContent='Registrando…';
     const{data:r,error}=await sb.rpc('c360_gt_receber',{p_token:token,p_gt_id:null,p_itens:itens,p_nome:$('#nm').value.trim(),p_obs:$('#og').value.trim()});
     $('#b').disabled=false;
-    if(error||r?.erro){$('#er').textContent={ja_recebida:'Esta guia já foi recebida.',itens_invalidos:'Confira as quantidades.',link_invalido:'Link inválido.',link_expirado:'Este link venceu. Peça ao Hub para reenviar.'}[r?.erro]||'Não foi possível registrar. Tente de novo.';return}
+    if(error||r?.erro){$('#er').textContent={ja_recebida:'Esta guia já foi recebida.',itens_invalidos:'Confira as quantidades.',link_invalido:'Link inválido.',link_expirado:'Este link venceu. Peça ao Galpão para reenviar.'}[r?.erro]||'Não foi possível registrar. Tente de novo.';return}
     msg(`<b>Recebimento registrado${r.status==='recebida_divergencia'?' com divergência':''}.</b><br>Guia ${esc(s.num)} · ${dt(r.em)}<br>Código de recebimento:<br><span class="cod">${esc(r.codigo)}</span><br><a href="${verif(r.codigo)}">Ver comprovante de autenticidade</a>`,r.status==='recebida'?'ok':'bad');
   });
 }
