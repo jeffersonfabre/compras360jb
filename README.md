@@ -2,7 +2,7 @@
 
 Sistema web de compras para construtoras de obras públicas: requisição no canteiro, trava pela planilha orçamentária da licitação (importada em .xlsx), cotação com portal do fornecedor e mapa comparativo (frete + DIFAL), aprovação por alçada, ordem de compra, recebimento pelo XML da NF-e, estoque, contas a pagar, contratos guarda-chuva, medições de empreiteiros e compliance de fornecedores.
 
-- Versão: 1.12.2
+- Versão: 1.13.0
 - `index.html`: o sistema (login Google ou link por e-mail; dados no Supabase, tabelas `c360_*`).
 - `portal.html`: portal do fornecedor (abre pelo link enviado na cotação, sem login).
 - `receber.html`: conferência e recebimento da guia de transporte (link enviado ao recebedor).
@@ -20,6 +20,13 @@ Sistema web de compras para construtoras de obras públicas: requisição no can
 - Segredos da edge function: `RESEND_API_KEY` (obrigatório para enviar e-mail), `C360_FROM` (opcional, remetente), `C360_APP_URL` (opcional).
 
 Desenvolvido por DomDevLabs — domdevlabs@gmail.com
+
+## Novidades v1.13.0 — fluxo por setores
+- Setores: **Obras** (pedem material e mandam sobra para outras obras), **Galpão** (guarda e libera material), **Suprimento** (cota e compra), **Diretoria** (autoriza as compras) e **Finança** (paga). Cada pessoa tem um setor no cadastro.
+- Tem no Galpão: o próprio Galpão decide o que manda, gera a guia e libera na hora (qualquer pessoa do Galpão). Sobra de obra: libera o responsável da obra de origem.
+- Não tem no Galpão (o Galpão decide): vira requisição → Suprimento cota → Diretoria autoriza → Suprimento emite a OC → recebimento → Finança paga.
+- Requisições que estavam aguardando aprovação passaram para a autorização da Diretoria. OC também sai com o código da empresa (AG-OC / JB-OC).
+- Resend: avisos vão para o setor certo (o servidor acha as pessoas do setor), com o logo da empresa (Ágabo ou JESBAN) no topo do e-mail. Código da função em `supabase-c360-email.ts`.
 
 ## Novidades v1.12.0
 - Logo da JESBAN nas guias (tela e PDF) e nas requisições das obras JB (v1.12.1).

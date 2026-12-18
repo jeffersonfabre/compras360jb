@@ -131,7 +131,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div><b>Compras<span class="n360">360</span>JB</b><small>Suprimentos de obra</small></div>
   </div>
   <nav id="nav"></nav>
-  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.12.2</div>
+  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.13.0</div>
 </aside>
 <main>
   <div class="top">
@@ -139,7 +139,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div class="who"><span id="net" class="pill"></span><span id="melbl">Usando como</span><select id="me" aria-label="Usuário atual" style="width:auto"></select><button id="sair" class="g" style="display:none">Sair</button></div>
   </div>
   <div class="wrap" id="view"></div>
-  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.12.2 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
+  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.13.0 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
 </main>
 </div>
 <dialog id="dlg"><form method="dialog" id="dlgf"><div class="mh"><h2 id="mt"></h2><button value="x" class="g" aria-label="Fechar">✕</button></div><div class="mb" id="mbody"></div><div class="mf" id="mfoot"></div></form></dialog>
@@ -216,16 +216,29 @@ function checkOrc(r){
 
 /* ---------- alçadas ---------- */
 function chain(r){
-  const v=valor(r),A=S.alcadas,c=[{nivel:'Gerente da obra / centro de custo',user:OB(r.cc).gerente}];
-  if(v>A[0].ate||r.lib)c.push({nivel:r.lib&&v<=A[0].ate?'Diretoria (alçada especial — estouro)':A[1].nivel,user:A[1].user});
-  if(v>A[1].ate)c.push({nivel:A[2].nivel,user:A[2].user});
-  const seen=new Set();return c.filter(s=>!seen.has(s.user)&&seen.add(s.user)).map(s=>s.user&&s.user===r.solic?{...s,status:'aprovado',quando:r.criada,coment:'Autorizado ao fazer o pedido',aoPedir:true}:{...s,status:'pendente',quando:'',coment:''});
+  const c=[{nivel:'Diretoria',setor:'diretoria',user:''}];
+  const seen=new Set();return c.filter(s=>!seen.has(s.user)&&seen.add(s.user)).map(s=>(s.setor?setorDe(U(r.solic))===s.setor:s.user&&s.user===r.solic)?{...s,status:'aprovado',quem:r.solic,quando:r.criada,coment:'Autorizado ao fazer o pedido',aoPedir:true}:{...s,status:'pendente',quem:'',quando:'',coment:''});
 }
 const curStep=r=>r.aprov.find(s=>s.status==='pendente');
+const minhaVez=(s,uid)=>{uid=uid||S.me;return!!s&&(s.setor?doSetor(s.setor,U(uid)):s.user===uid)};
+const quemStep=s=>s.quem?U(s.quem).nome:s.setor?SETORES[s.setor]:U(s.user).nome;
+const ehDiretoria=uid=>doSetor('diretoria',U(uid||S.me));
 
 /* ---------- fluxo ---------- */
 /* duas empresas usam o sistema: cada obra é de uma; o código vai no número dos documentos */
 const EMPRESAS={AG:'ÁGABO',JB:'JESBAN'};
+/* setores: Obras pedem (e mandam sobra a outras obras) · Galpão guarda e libera material · Suprimento compra · Diretoria autoriza compras · Finança paga */
+const SETORES={obra:'Obras',galpao:'Galpão',suprimento:'Suprimento',diretoria:'Diretoria',financa:'Finança',consulta:'Só consulta'};
+const setorDe=u=>{if(!u)return'';if(u.setor)return u.setor;const a=(u.assinatura||'')+' '+(u.cargo||'');
+  if(u.tipo==='consulta'||/Somente consulta/i.test(a))return'consulta';
+  if(/Liberação do (Hub|Galpão)|Recebimento|almox|galp/i.test(a))return'galpao';
+  if(/Compras|comprador|suprim/i.test(a))return'suprimento';
+  if(/Pagamento|financ/i.test(a)&&!/CFO|3ª/i.test(a))return'financa';
+  if(/2ª|3ª|diretor|CFO/i.test(a))return'diretoria';
+  if(/Solicitação|1ª|medi|engenh|gerente|obra/i.test(a))return'obra';return''};
+const doSetor=(st,u)=>!!u&&u.ativo!==false&&setorDe(u)===st;
+const pessoasSetor=st=>S.users.filter(u=>doSetor(st,u)).map(u=>u.id);
+const avisarSetor=(st,assunto,texto,rota,extra=[])=>avisar([...pessoasSetor(st),...extra],assunto,texto,rota,[st]);
 const empDe=id=>/^JB/i.test(String(id||''))?'JB':'AG';
 const empObra=id=>{if(!id||id==='HUB')return'';const o=(S.obras||[]).find(x=>x.id===id);return(o&&o.empresa)||empDe(id)};
 const EMPLOGO={AG:'logo-agabo.png',JB:'logo-jesban.png'};
@@ -248,8 +261,8 @@ function cobrar(r){const pend=Object.keys(r.cot.env).filter(f=>r.cot.env[f].stat
 function novaRodada(r,fids){r.cot.rodada++;fids.forEach(f=>{const p=lastProp(r,f);r.cot.env[f].status='enviado';if(p&&Math.random()<.85){const k=.92+Math.random()*.06;r.cot.props.push({...p,rodada:r.cot.rodada,precos:p.precos.map(v=>Math.round(v*k*100)/100),t:now()});r.cot.env[f].status='respondido'}});iris(r,`Abri a rodada ${r.cot.rodada} com ${fids.length} fornecedor(es) selecionados.`);log(r,`Nova rodada (${r.cot.rodada})`)}
 function escolher(r,f){r.cot.venc=f;log(r,`Vencedor: ${F(f).nome} (custo total ${brl(custo(r,lastProp(r,f)))})`)}
 function enviarAprov(r){r.aprov=chain(r);r.status='aprovacao';log(r,`Mapa enviado para aprovação por alçada (${brl(valor(r))}, ${r.aprov.length} nível(is))`);const ja=r.aprov.filter(s=>s.aoPedir);if(ja.length)log(r,`${ja.map(s=>s.nivel).join(', ')}: já autorizado por ${U(r.solic).nome} ao fazer o pedido`);if(!curStep(r))r.status='aprovada'}
-function decidir(r,ok,coment){const s=curStep(r);if(!s)return;s.status=ok?'aprovado':'reprovado';s.quando=now();s.coment=coment;log(r,`${ok?'Aprovado':'Reprovado'} por ${U(s.user).nome} (${s.nivel})${coment?': '+coment:''}`);if(!ok)r.status='reprovada';else if(!curStep(r))r.status='aprovada'}
-function gerarPedido(r,destino){r.destino=destino||r.destino;r.pedido={num:'OC-'+today().slice(0,4)+'-'+String(nextN(S.reqs.filter(x=>x.pedido).map(x=>x.pedido.num),/^OC-\d{4}-(\d+)/)).padStart(4,'0'),data:now(),valor:valor(r),erp:'',erpId:'',receb:[]};r.status='pedido';log(r,`Ordem de compra ${r.pedido.num} emitida (${r.destino==='central'?'Galpão':'aplicação direta na obra'})`)}
+function decidir(r,ok,coment){const s=curStep(r);if(!s)return;s.status=ok?'aprovado':'reprovado';s.quem=S.me;s.quando=now();s.coment=coment;log(r,`${ok?'Aprovado':'Reprovado'} por ${me().nome} (${s.nivel})${coment?': '+coment:''}`);if(!ok)r.status='reprovada';else if(!curStep(r))r.status='aprovada'}
+function gerarPedido(r,destino){r.destino=destino||r.destino;r.pedido={num:numDoc(r.empresa||empObra(r.cc)||'AG','OC',S.reqs.filter(x=>x.pedido).map(x=>x.pedido.num),true),data:now(),valor:valor(r),erp:'',erpId:'',receb:[]};r.status='pedido';log(r,`Ordem de compra ${r.pedido.num} emitida (${r.destino==='central'?'Galpão':'aplicação direta na obra'})`)}
 function atenderContrato(r,ct){
   r.viaContrato=ct.id;r.cot.env[ct.forn]={canal:'contrato',status:'respondido',cob:0};
   r.cot.props.push({f:ct.forn,rodada:0,precos:r.itens.map(()=>ct.preco),frete:0,prazo:2,cond:ct.cond||'28/56',t:now(),contrato:ct.num});
@@ -287,6 +300,7 @@ function lancar(r,rec){
   if(r.viaContrato){const ct=S.contratos.find(c=>c.id===r.viaContrato);ct.entregas.push({data:rec.data,qtd:rec.itens.reduce((a,i)=>a+i.qtd,0),obra:r.cc,nf:rec.nf})}
   const p=lastProp(r,r.cot.venc),ps=PARC[p.cond]||[30],tot=rec.total||rec.itens.reduce((a,i)=>a+i.qtd*i.preco,0);
   ps.forEach((d,j)=>S.pagar.push({id:uid(),origem:`NF ${rec.nf} (${r.pedido.num})${ps.length>1?` ${j+1}/${ps.length}`:''}`,forn:r.cot.venc,obra:r.cc,venc:addDays(rec.data,d),valor:Math.round(tot/ps.length*100)/100,status:'Previsto',req:r.id}));
+  if(typeof avisarSetor==='function')avisarSetor('financa',`Pagamento a programar · ${r.pedido.num}`,`NF ${rec.nf} recebida (${r.num} · ${OB(r.cc).nome}).\nValor: ${brl(tot)} em ${ps.length} parcela(s).`,'financeiro');
   log(r,`NF ${rec.nf} lançada: entrada no estoque (${local}) e ${ps.length} parcela(s) no contas a pagar`);
 }
 function xmlExemplo(r,divergir){
@@ -317,8 +331,8 @@ function aprovarBM(ct,bm,ok,coment){bm.status=ok?'Aprovado':'Reprovado';bm.quem=
 /* ---------- pendências do usuário ---------- */
 function pendencias(){
   const P=[];
-  S.reqs.forEach(r=>{if(r.status==='bloqueada'&&r.lib?.status==='pendente'&&S.alcadas[1].user===S.me)P.push({tipo:'Liberação de estouro',ref:r.num,txt:r.titulo,go:'req-'+r.id,v:est(r)});
-    if(r.status==='aprovacao'&&curStep(r)?.user===S.me)P.push({tipo:'Aprovação de compra',ref:r.num,txt:r.titulo,go:'req-'+r.id,v:valor(r)});
+  S.reqs.forEach(r=>{if(r.status==='bloqueada'&&r.lib?.status==='pendente'&&ehDiretoria())P.push({tipo:'Liberação de estouro',ref:r.num,txt:r.titulo,go:'req-'+r.id,v:est(r)});
+    if(r.status==='aprovacao'&&minhaVez(curStep(r)))P.push({tipo:'Aprovação de compra',ref:r.num,txt:r.titulo,go:'req-'+r.id,v:valor(r)});
     (r.pedido?.receb||[]).forEach(x=>{if(x.status==='Bloqueada'&&OB(r.cc).gerente===S.me)P.push({tipo:'NF bloqueada',ref:'NF '+x.nf,txt:r.pedido.num+' · '+r.titulo,go:'req-'+r.id,v:x.total})})});
   S.contratos.forEach(c=>(c.bms||[]).forEach(b=>{if(b.status==='Aguardando engenheiro'&&OB(c.obra).eng===S.me)P.push({tipo:'Boletim de medição',ref:b.num,txt:c.num+' · '+F(c.forn).nome,go:'contratos',v:b.valor})}));
   (S.guias||[]).forEach(g=>{if(g.status==='rascunho'&&ehAutorizador(g))P.push({tipo:'Liberar guia de transporte',ref:g.num,txt:g.origemNome+' > '+g.destinoNome,go:'gt-'+g.id,v:null});if(g.status==='liberada'&&ehRecebedor(g))P.push({tipo:'Receber guia de transporte',ref:g.num,txt:g.origemNome+' > '+g.destinoNome,go:'gt-'+g.id,v:null})});
@@ -341,7 +355,7 @@ function seed(){
   users.push({id:'cfo',nome:'Marina Costa (exemplo)',cargo:'Diretora Financeira (CFO)',tipo:'aprovador',email:''});
   users.push({id:'fin',nome:'Patrícia Gomes (exemplo)',cargo:'Analista Financeiro',tipo:'operador',email:''});
   users.push({id:'aud',nome:'Helena Martins (exemplo)',cargo:'Auditoria interna',tipo:'consulta',email:''});
-  users.forEach(u=>{u.assinatura=u.assinatura||({e:'Solicitação (abre requisições)',g:'1ª assinatura (gerente da obra)'}[u.id[0]])||({alm:'Recebimento (confere NF e estoque)',dir:'2ª assinatura (diretoria)',cfo:'3ª assinatura (CFO)',fin:'Pagamento (financeiro)',aud:'Somente consulta'}[u.id])||''});
+  users.forEach(u=>{const SM={u1:'suprimento',rodrigo:'',hubaut:'galpao',alm:'galpao',dir:'diretoria',cfo:'diretoria',fin:'financa',aud:'consulta'};u.setor=u.id in SM?SM[u.id]:'obra';u.assinatura=u.assinatura||({e:'Solicitação (abre requisições)',g:'1ª assinatura (gerente da obra)'}[u.id[0]])||({alm:'Recebimento (confere NF e estoque)',dir:'2ª assinatura (diretoria)',cfo:'3ª assinatura (CFO)',fin:'Pagamento (financeiro)',aud:'Somente consulta'}[u.id])||''});
   const OBR=[
    ['OB-01','Escola Municipal Vila Nova','Prefeitura de Duque de Caxias','escola',1,'RJ',1],
    ['OB-02','UBS Jardim Primavera','Prefeitura de Nova Iguaçu','ubs',1,'RJ',1],
@@ -407,16 +421,16 @@ function seed(){
   const r1=novaReq({titulo:'Blocos e areia — alvenaria 2º pavimento',cc:'OB-01',etapa:'Alvenaria',cat:'Materiais',solic:'e2',itens:[IT('OB-01','Bloco cerâmico 14x19x29',6000),IT('OB-01','Areia média lavada',40)],criada:addDays(t,-4)+' 08:10'});
   dispatch(r1,['f2','f7'],'e-mail');respond(r1,'f2',.97);respond(r1,'f7',.86);
   const r2=novaReq({titulo:'Cimento CP-II — lajes do bloco A',cc:'OB-01',etapa:'Estrutura',cat:'Materiais',solic:'e2',itens:[IT('OB-01','Cimento CP-II 50kg',400)],criada:addDays(t,-8)+' 07:40'});
-  dispatch(r2,['f1','f2'],'e-mail');respond(r2,'f1',1.02);respond(r2,'f2',.94);escolher(r2,'f2');enviarAprov(r2);as('g2',()=>decidir(r2,true,'Dentro do previsto para a etapa.'));
+  dispatch(r2,['f1','f2'],'e-mail');respond(r2,'f1',1.02);respond(r2,'f2',.94);escolher(r2,'f2');enviarAprov(r2);
   const r3=novaReq({titulo:'Cabos e disjuntores — quadro geral',cc:'OB-01',etapa:'Instalações',cat:'Elétrica',solic:'alm',itens:[IT('OB-01','Cabo flexível 10mm (rolo 100m)',8),IT('OB-01','Disjuntor tripolar 63A',12)],criada:addDays(t,-12)+' 09:00'});
   dispatch(r3,['f3','f9'],'e-mail');respond(r3,'f3',.9);respond(r3,'f9',.97);
-  escolher(r3,custo(r3,lastProp(r3,'f3'))<custo(r3,lastProp(r3,'f9'))?'f3':'f9');enviarAprov(r3);as('g2',()=>decidir(r3,true,''));as('dir',()=>decidir(r3,true,'Ok.'));gerarPedido(r3,'obra');enviarERP(r3);
+  escolher(r3,custo(r3,lastProp(r3,'f3'))<custo(r3,lastProp(r3,'f9'))?'f3':'f9');enviarAprov(r3);as('dir',()=>decidir(r3,true,'Ok.'));gerarPedido(r3,'obra');enviarERP(r3);
   const r4=novaReq({titulo:'Concreto usinado — sapatas',cc:'OB-02',etapa:'Fundação',cat:'Concreto',solic:'e2',itens:[IT('OB-02','Concreto usinado fck 30 MPa',60)],criada:addDays(t,-6)+' 06:50'});
   atenderContrato(r4,S.contratos[0]);gerarPedido(r4,'obra');enviarERP(r4);receber(r4,{nf:'000.873.441',cnpj:F('f4').cnpj,data:addDays(t,-2),itens:[{k:0,qtd:60,preco:505}],total:30300,origem:'XML'});
   novaReq({titulo:'Porcelanato 60x60 — salas de aula',cc:'OB-01',etapa:'Acabamento',cat:'Materiais',solic:'e2',itens:[IT('OB-01','Porcelanato 60x60',2000,1.08)],criada:addDays(t,-1)+' 10:15'});
   novaReq({titulo:'Tinta acrílica — infiltração na recepção',cc:'OB-02',etapa:'Acabamento',cat:'Materiais',solic:'alm',urg:'Alta',emerg:true,just:'Infiltração após chuva forte; vistoria do órgão marcada para sexta.',itens:[IT('OB-02','Tinta acrílica 18L',20)],criada:t+' 07:05'});
   const r7=novaReq({titulo:'Material de escritório — reposição',cc:'ADM',etapa:'Geral',cat:'Escritório',solic:'u1',destino:'central',itens:[{orc:'',desc:'Papel A4 75g (caixa)',un:'cx',qtd:20,est:185},{orc:'',desc:'Toner HP 105A',un:'un',qtd:6,est:240}],criada:addDays(t,-15)+' 11:00'});
-  dispatch(r7,['f6'],'e-mail');respond(r7,'f6',.91);lastProp(r7,'f6').cond='30 dias';escolher(r7,'f6');enviarAprov(r7);as('g1',()=>decidir(r7,true,''));gerarPedido(r7,'central');enviarERP(r7);
+  dispatch(r7,['f6'],'e-mail');respond(r7,'f6',.91);lastProp(r7,'f6').cond='30 dias';escolher(r7,'f6');enviarAprov(r7);as('dir',()=>decidir(r7,true,''));gerarPedido(r7,'central');enviarERP(r7);
   receber(r7,{nf:'000.184.552',cnpj:F('f6').cnpj,data:addDays(t,-1),itens:[{k:0,qtd:20,preco:Math.round(precoPed(r7,0)*1.06*100)/100},{k:1,qtd:6,preco:precoPed(r7,1)}],total:0,origem:'XML'});
   r7.pedido.receb[0].total=r7.pedido.receb[0].itens.reduce((a,i)=>a+i.qtd*i.preco,0);
   const r8=novaReq({titulo:'CBUQ faixa C — 1ª camada de rolamento',cc:'OB-03',etapa:'Pavimentação',cat:'Asfalto',solic:'e2',itens:[IT('OB-03','CBUQ faixa C',400)],criada:addDays(t,-3)+' 14:30'});
@@ -461,7 +475,15 @@ const ASSIN=['Liberação do Galpão (guias de transporte)','Solicitação (abre
 const defMods=t=>MODS.map(m=>m[0]).filter(k=>k!=='config'&&!(t==='aprovador'&&k==='estoque'));
 const simAdmin=()=>!ONLINE?!!me().admin:(isAdmin()&&S.me===REAL_ME);
 /* telas que cada função vê por padrão (o administrador pode ajustar pessoa por pessoa) */
-function modsPadrao(assin,tipo){
+function modsPadrao(assin,tipo,setor){
+  setor=setor||setorDe({assinatura:assin,tipo});
+  const POR={obra:['painel','pedirhub','fluxos','guias','requisicoes','estoque'],
+    galpao:['painel','pedirhub','fluxos','guias','estoque','catalogo','pedidos'],
+    suprimento:['painel','pedirhub','fluxos','guias','requisicoes','pedidos','fornecedores','contratos','catalogo','orcamento','estoque'],
+    diretoria:['painel','fluxos','requisicoes','aprovacoes','pedidos','orcamento','financeiro','contratos','estoque','guias','despesas'],
+    financa:['painel','fluxos','requisicoes','pedidos','financeiro','despesas','contratos','fornecedores'],
+    consulta:['painel','fluxos','estoque']};
+  if(POR[setor])return POR[setor];
   const a=String(assin||''),B=['painel','pedirhub','fluxos'],add=(...k)=>B.push(...k);
   if(tipo==='consulta'||/Somente consulta/.test(a))return['painel','fluxos','estoque'];
   if(/Administração|2ª assinatura|3ª assinatura/.test(a))return MODS.map(m=>m[0]).filter(k=>k!=='config');
@@ -475,7 +497,7 @@ function modsPadrao(assin,tipo){
   if(tipo==='aprovador'&&!B.includes('aprovacoes'))B.push('aprovacoes');
   return[...new Set(B)];
 }
-const userMods=u=>u.admin?MODS.map(m=>m[0]):(u.modulos&&u.modulos.length?u.modulos:modsPadrao(u.assinatura,u.tipo));
+const userMods=u=>u.admin?MODS.map(m=>m[0]):(u.modulos&&u.modulos.length?u.modulos:modsPadrao(u.assinatura,u.tipo,u.setor));
 const podeVer=k=>{if(k==='acessos'||k==='cadastro')return simAdmin();if(k==='pedirhub')return simAdmin()||me().tipo!=='consulta';if(k==='fluxos')return true;if(simAdmin())return true;const u=me();if(k==='config')return !!u.admin;return userMods(u).includes(k)};
 const obrasDe=u=>[...new Set([...(u.obras||[]),...(S.obras||[]).filter(o=>o.gerente===u.id||o.eng===u.id).map(o=>o.id)])];
 const obraVis=(u,ob)=>u.admin||!u.escopo||u.escopo==='todas'||obrasDe(u).includes(ob);
@@ -513,11 +535,11 @@ function reqFalta(pd,faltas){if(!faltas.length)return null;
   const its=faltas.map(f=>{const l=S.orc.find(x=>x.obra===pd.obra&&normH(x.insumo)===normH(f.desc));return{orc:l?l.id:'',ins:f.ins||'',desc:f.desc,qtd:Math.round(f.qtd*1000)/1000,un:f.un,est:l?l.preco:0}});
   const r=novaReq({titulo:`Falta no Galpão · pedido ${pd.num}`,cc:pd.obra,etapa:'Geral',cat:'Materiais',solic:pd.por,pedidoOrig:pd.id,destino:'obra',just:`O Galpão não tinha saldo suficiente para o pedido ${pd.num} de ${U(pd.por).nome||''}. Comprar a diferença e entregar na obra.`,itens:its});
   pd.req=r.id;pd.reqNum=r.num;log(r,`Gerada a partir do pedido ${pd.num} (falta no Galpão)`);
-  avisar(S.users.filter(u=>u.ativo!==false&&(u.admin||/financ|compra|suprim/i.test((u.cargo||'')+' '+(u.assinatura||'')))).map(u=>u.id),`Compra da falta do pedido ${pd.num} · ${OB(pd.obra).nome}`,`${r.num} aberta automaticamente:\n${its.map(i=>`${num(i.qtd)} ${i.un} ${i.desc}`).join('\n')}`,'req-'+r.id);
+  avisarSetor('suprimento',`Compra da falta do pedido ${pd.num} · ${OB(pd.obra).nome}`,`${r.num} aberta automaticamente:\n${its.map(i=>`${num(i.qtd)} ${i.un} ${i.desc}`).join('\n')}`,'req-'+r.id);
   return r}
 /* ---------- pedido de material ao Galpão (feito pelo celular pelo responsável da obra) ---------- */
 const PH=id=>(S.pedhub||[]).find(p=>p.id===id);
-const ehHub=u=>!!(u&&(u.admin||/Liberação do (Hub|Galpão)/i.test(u.assinatura||'')||/hub|almox|galp/i.test(u.cargo||'')));
+const ehHub=u=>!!(u&&(u.admin||setorDe(u)==='galpao'));
 let cadF='',cadB='';
 let carHub=[],buscaHub='',obraPed='',segHub='',instEvt=null,origPed='HUB',DISP=null,DISP_T=0;
 /* saldo de cada material em cada local; online vem do servidor (só quantidades, de todas as obras) */
@@ -576,7 +598,7 @@ function pedirhub(){
 function painelPedidosHub(){const L=(S.pedhub||[]).filter(p=>p.status==='pendente'&&(atendePed(p)||p.por===S.me)).sort((a,b)=>String(a.ate||'').localeCompare(String(b.ate||'')));
   if(!L.length)return'';
   return `<div class="panel"><div class="ph"><h2>Pedidos de material para atender</h2><span class="muted">${L.length} aguardando</span></div><table class="stack"><thead><tr><th>Pedido</th><th>De → para</th><th>Pedido por</th><th>Precisa até</th><th>Itens</th><th></th></tr></thead><tbody>
-  ${L.map(p=>`<tr><td data-l="Pedido"><b>${esc(p.num)}</b><br><span class="muted">${fd(String(p.criado).slice(0,10))}</span></td><td data-l="De → para">${esc(nomeOrig(p.origem||'HUB'))} → ${esc(OB(p.obra).nome)}</td><td data-l="Pedido por">${esc(U(p.por).nome||'')}</td><td data-l="Precisa até" class="${p.ate&&p.ate<=today()?'bad':''}">${p.ate?fd(p.ate):'—'}</td><td data-l="Itens">${p.itens.map(i=>{const sd=saldoEm((p.origem||'HUB')==='HUB'?HUB:OB(p.origem).nome,i.desc);return`${num(i.qtd)} ${esc(i.un)} ${esc(i.desc)}${i.qtd>sd?` <span class="warn-t">(origem tem ${num(Math.max(0,sd))}; falta ${num(i.qtd-Math.max(0,sd))} vai para compra)</span>`:''}`}).join('<br>')}${p.obs?'<br><span class="muted">Obs.: '+esc(p.obs)+'</span>':''}</td><td>${atendePed(p)?`<div class="row"><button class="b" data-a="phAtender" data-id="${p.id}">Gerar guia</button><button data-a="phRecusa" data-id="${p.id}">Recusar</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`}
+  ${L.map(p=>`<tr><td data-l="Pedido"><b>${esc(p.num)}</b><br><span class="muted">${fd(String(p.criado).slice(0,10))}</span></td><td data-l="De → para">${esc(nomeOrig(p.origem||'HUB'))} → ${esc(OB(p.obra).nome)}</td><td data-l="Pedido por">${esc(U(p.por).nome||'')}</td><td data-l="Precisa até" class="${p.ate&&p.ate<=today()?'bad':''}">${p.ate?fd(p.ate):'—'}</td><td data-l="Itens">${p.itens.map(i=>{const sd=saldoEm((p.origem||'HUB')==='HUB'?HUB:OB(p.origem).nome,i.desc);return`${num(i.qtd)} ${esc(i.un)} ${esc(i.desc)}${i.qtd>sd?` <span class="warn-t">(origem tem ${num(Math.max(0,sd))}; falta ${num(i.qtd-Math.max(0,sd))} vai para compra)</span>`:''}`}).join('<br>')}${p.obs?'<br><span class="muted">Obs.: '+esc(p.obs)+'</span>':''}</td><td>${atendePed(p)?`<div class="row"><button class="b" data-a="phAtender" data-id="${p.id}">Tem: gerar guia</button><button data-a="phCompra" data-id="${p.id}">Não tem: mandar para compra</button><button data-a="phRecusa" data-id="${p.id}">Recusar</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`}
 
 
 /* ---------- fluxo de assinaturas (acompanhamento com dias parados) ---------- */
@@ -616,27 +638,28 @@ function fluxoHTML(fx,mini){
 const setorNivel=(n,r)=>/gerente|centro de custo/i.test(n)?'Gerência da obra '+(OB(r.cc).id||''):/CFO|financ/i.test(n)?'Diretoria financeira':/diretor|alçada/i.test(n)?'Diretoria':/contrato/i.test(n)?'Contrato':n;
 const histT=(r,re)=>{const h=[...(r.hist||[])].reverse().find(x=>re.test(x.acao||''));return h||null};
 function fluxoReq(r){
-  const st=r.status,diretor=S.alcadas?.[1]?.user,fases=[];
-  const f1={titulo:'Solicitação (obra)',etapas:[{papel:'Solicitante',ico:'grupo',nome:U(r.solic).nome,status:'ok',em:r.criada}]};
-  if(r.trava?.length||r.lib)f1.etapas.push({papel:'Diretoria · estouro',setor:'Diretoria',nome:U(r.lib?.quem||diretor).nome,status:r.lib?.status==='liberado'?'ok':r.lib?.status==='negado'?'neg':'pend',em:r.lib?.quando,nota:r.lib?.coment||''});
-  fases.push(f1);
-  const hc=histT(r,/^Cotação disparada|^Atendida pelo contrato/),hv=histT(r,/^Mapa enviado|^Atendida pelo contrato|^Vencedor/);
+  const st=r.status,fases=[];
+  fases.push({titulo:'Obra',etapas:[{papel:'Solicitante',ico:'grupo',nome:U(r.solic).nome,status:'ok',em:r.criada,nota:r.num}]});
+  const hc=histT(r,/^Cotação disparada|^Atendida pelo contrato/),hv=histT(r,/^Mapa enviado|^Atendida pelo contrato|^Vencedor/),ho=histT(r,/^Ordem de compra/);
   const cotOk=!!(r.viaContrato||['aprovacao','aprovada','pedido'].includes(st)||(st==='reprovada'&&r.aprov.length));
-  fases.push({titulo:'Cotação (suprimentos)',etapas:[{papel:r.viaContrato?'Contrato vigente':'Comprador',setor:'Suprimentos',nome:hc?.quem||'Suprimentos',status:cotOk?'ok':'pend',em:cotOk?(hv?.t||hc?.t):''}]});
-  const ap=r.aprov.length?r.aprov.map(s=>({papel:s.nivel,setor:setorNivel(s.nivel,r),nome:U(s.user).nome,status:s.status==='aprovado'?'ok':s.status==='reprovado'?'neg':'pend',em:s.quando,nota:s.coment||''})):[{papel:'Alçadas',nome:'definidas após a cotação',status:'fila'}];
-  fases.push({titulo:'Aprovação (alçadas)',etapas:ap});
-  const ps=pedStatus(r),rb=(r.pedido?.receb||[]),ult=rb.length?rb[rb.length-1]:null,ho=histT(r,/^Ordem de compra/);
-  fases.push({titulo:'Compra e entrega',etapas:[
-    {papel:'Ordem de compra',setor:'Suprimentos',nome:ho?.quem||'Suprimentos',status:r.pedido?'ok':'pend',em:r.pedido?.data,nota:r.pedido?.num||''},
-    {papel:'Recebimento (NF)',ico:'hub',nome:r.destino==='central'?'Galpão':OB(r.cc).nome,status:ps==='Recebido'?'ok':ps==='NF bloqueada'?'neg':'pend',em:ult?(ult.em||ult.data):'',nota:ps==='Parcial'?'entrega parcial':ps==='NF bloqueada'?'NF com divergência':''}]});
+  const ap=r.aprov.length?r.aprov.map(s=>({papel:s.setor==='diretoria'?'Autorização da compra':s.nivel,ico:'grupo',setor:s.setor?SETORES[s.setor]:setorNivel(s.nivel,r),nome:quemStep(s),status:s.status==='aprovado'?'ok':s.status==='reprovado'?'neg':'pend',em:s.quando,nota:s.coment||''})):[{papel:'Autorização da compra',ico:'grupo',setor:'Diretoria',nome:'Diretoria',status:'fila'}];
+  if(r.trava?.length||r.lib)ap.unshift({papel:'Estouro de planilha',ico:'grupo',setor:'Diretoria',nome:U(r.lib?.quem).nome,status:r.lib?.status==='liberado'?'ok':r.lib?.status==='negado'?'neg':'pend',em:r.lib?.quando,nota:r.lib?.coment||''});
+  fases.push({titulo:'Suprimento',etapas:[{papel:r.viaContrato?'Contrato vigente':'Cotação',ico:'hub',setor:'Suprimento',nome:hc?.quem||'Suprimento',status:cotOk?'ok':'pend',em:cotOk?(hv?.t||hc?.t):''}]});
+  if(r.trava?.length||r.lib){const e=ap.shift();fases.splice(1,0,{titulo:'Diretoria',etapas:[e]})}
+  fases.push({titulo:'Diretoria',etapas:ap});
+  fases.push({titulo:'Suprimento',etapas:[{papel:'Ordem de compra',ico:'hub',setor:'Suprimento',nome:ho?.quem||'Suprimento',status:r.pedido?'ok':'pend',em:r.pedido?.data,nota:r.pedido?.num||''}]});
+  const ps=pedStatus(r),rb=(r.pedido?.receb||[]),ult=rb.length?rb[rb.length-1]:null;
+  fases.push({titulo:r.destino==='central'?'Galpão':'Obra',etapas:[{papel:'Recebimento (NF)',ico:'hub',setor:r.destino==='central'?'Galpão':'Obra '+(OB(r.cc).id||''),nome:r.destino==='central'?'Galpão':OB(r.cc).nome,status:ps==='Recebido'?'ok':ps==='NF bloqueada'?'neg':'pend',em:ult?(ult.em||ult.data):'',nota:ps==='Parcial'?'entrega parcial':ps==='NF bloqueada'?'NF com divergência':''}]});
+  const pg=S.pagar.filter(x=>x.req===r.id),pago=pg.length>0&&pg.every(x=>x.status==='Pago');
+  fases.push({titulo:'Finança',etapas:[{papel:'Pagamento',ico:'pessoa',setor:'Finança',nome:'Finança',status:pago?'ok':'pend',em:pago?pg.map(x=>x.pagoEm||'').sort().pop():'',nota:pg.length?pg.length+' parcela(s)':''}]});
   return fxCalc(fases,r.criada);
 }
 function fluxoGT(g){
   const pd=g.pedido?PH(g.pedido):null,fases=[],lb=g.liberacao,rc=g.recebimento;
   if(pd)fases.push({titulo:'Pedido (obra)',etapas:[{papel:'Solicitante',ico:'grupo',nome:U(pd.por).nome,status:'ok',em:pd.criado,nota:pd.num}]});
   fases.push({titulo:g.origem==='HUB'?'Galpão':'Origem: '+g.origemNome,etapas:[
-    {papel:'Emissão da guia',ico:'hub',nome:U(g.criadoPor).nome,status:'ok',em:g.criada,nota:g.num},
-    {papel:'Autorizador',setor:g.origem==='HUB'?'Galpão':'Obra '+g.origem,nome:lb?.nome||U(g.autorizador).nome,status:lb?'ok':g.status==='cancelada'?'neg':'pend',em:lb?.em||(g.status==='cancelada'?g.cancelamento?.em:''),nota:g.status==='cancelada'?'guia cancelada':''}]});
+    {papel:'Emissão da guia',ico:'hub',setor:g.origem==='HUB'?'Galpão':'Obra '+g.origem,nome:U(g.criadoPor).nome,status:'ok',em:g.criada,nota:g.num},
+    {papel:'Liberação',setor:g.origem==='HUB'?'Galpão':'Obra '+g.origem,nome:lb?.nome||'',status:lb?'ok':g.status==='cancelada'?'neg':'pend',em:lb?.em||(g.status==='cancelada'?g.cancelamento?.em:''),nota:g.status==='cancelada'?'guia cancelada':''}]});
   fases.push({titulo:'Destino: '+g.destinoNome,etapas:[{papel:'Recebedor',setor:g.destino==='HUB'?'Galpão':'Obra '+g.destino,nome:rc?.nome||g.recebedor?.nome,status:g.status==='recebida'?'ok':g.status==='recebida_divergencia'?'div':'pend',em:rc?.em,nota:g.status==='recebida_divergencia'?'recebida com divergência':''}]});
   return fxCalc(fases,pd?pd.criado:g.criada);
 }
@@ -651,7 +674,7 @@ function fluxoPH(p){
 const adminReal=()=>ONLINE?isAdmin():!!me().admin;
 function envolvido(tipo,o,uid){
   uid=uid||S.me;const nm=U(uid).nome;
-  if(tipo==='req')return o.solic===uid||o.aprov.some(s=>s.user===uid)||OB(o.cc).gerente===uid||((o.trava?.length||o.lib)&&S.alcadas?.[1]?.user===uid)||o.lib?.quem===uid||(o.hist||[]).some(h=>h.quem===nm);
+  if(tipo==='req')return o.solic===uid||o.aprov.some(s=>s.user===uid||s.quem===uid||(s.setor&&doSetor(s.setor,U(uid))))||['suprimento','financa'].includes(setorDe(U(uid)))||OB(o.cc).gerente===uid||((o.trava?.length||o.lib)&&S.alcadas?.[1]?.user===uid)||o.lib?.quem===uid||(o.hist||[]).some(h=>h.quem===nm);
   if(tipo==='gt'){const pd=o.pedido?PH(o.pedido):null;return o.criadoPor===uid||o.autorizador===uid||o.recebedor?.user===uid||pd?.por===uid}
   if(tipo==='ph')return o.por===uid||o.atendidoPor===uid||(o.status==='pendente'&&atendePed(o,U(uid)));
   return false;
@@ -725,7 +748,7 @@ function detalhe(id){
 
   ${r.trava.length?`<div class="panel"><div class="ph"><h2>Trava orçamentária</h2>${r.lib?.status==='pendente'?tag('Aguardando diretoria','bad'):r.lib?.status==='liberado'?tag('Liberado','ok'):tag('Negado','bad')}</div>
    <div class="alert bad">${r.trava.map(m=>`<div>${esc(m)}</div>`).join('')}</div>
-   ${r.lib?.status==='pendente'?(S.alcadas[1].user===S.me?`<div class="row" style="margin-top:12px"><button class="p" data-a="liberar">Liberar com alçada especial</button><button data-a="negar">Negar</button></div>`:`<p class="muted">Só ${esc(U(S.alcadas[1].user).nome)} (diretoria) pode liberar. Troque o usuário no topo para simular.</p>`):`<p class="muted">${r.lib?.status==='liberado'?'Liberado':'Negado'} por ${esc(U(r.lib?.quem).nome)} em ${fd(r.lib?.quando)}${r.lib?.coment?' · '+esc(r.lib.coment):''}. A diretoria entra na cadeia de aprovação.</p>`}</div>`:''}
+   ${r.lib?.status==='pendente'?(ehDiretoria()?`<div class="row" style="margin-top:12px"><button class="p" data-a="liberar">Liberar com alçada especial</button><button data-a="negar">Negar</button></div>`:`<p class="muted">Só a Diretoria pode liberar. Troque o usuário no topo para simular.</p>`):`<p class="muted">${r.lib?.status==='liberado'?'Liberado':'Negado'} por ${esc(U(r.lib?.quem).nome)} em ${fd(r.lib?.quando)}${r.lib?.coment?' · '+esc(r.lib.coment):''}. A diretoria entra na cadeia de aprovação.</p>`}</div>`:''}
 
   ${cts.length&&!ro()?`<div class="alert info">Existe contrato guarda-chuva vigente para este insumo: <b>${esc(cts[0].num)}</b> · ${esc(F(cts[0].forn).nome)} · ${brl(cts[0].preco)}/${esc(cts[0].un)} · saldo ${num(saldoCt(cts[0]))} ${esc(cts[0].un)}. ${r.itens[0].qtd<=saldoCt(cts[0])?`<button class="b" data-a="viaCt" data-id="${cts[0].id}" style="margin-left:8px">Atender pelo contrato</button>`:'<b>Saldo insuficiente.</b>'}</div>`:''}
 
@@ -749,8 +772,8 @@ function detalhe(id){
    </tbody></table></div>${canCot&&r.cot.venc?`<div class="row" style="margin-top:12px;justify-content:flex-end"><span class="muted">Economia vs. orçado: <b>${brl(est(r)-valor(r))}</b></span><button class="p" data-a="enviarAprov">Enviar mapa para aprovação</button></div>`:''}</div>`:''}
 
   <div class="grid2">
-  <div class="panel"><h2 style="margin-bottom:10px">Aprovação por alçada</h2>${r.aprov.length?`<table><tbody>${r.aprov.map(s=>`<tr><td><b>${esc(s.nivel)}</b><br><span class="muted">${esc(U(s.user).nome)}</span></td><td>${s.status==='pendente'?(s===st?tag('Aguardando','acc'):tag('Na fila')):`${tag(s.status==='aprovado'?'Aprovado':'Reprovado',s.status==='aprovado'?'ok':'bad')}<br><span class="muted">${fd(s.quando)}${s.coment?' · '+esc(s.coment):''}</span>`}</td></tr>`).join('')}</tbody></table>
-   ${st?(st.user===S.me?`<div class="row" style="margin-top:12px"><button class="p" data-a="aprovar">Aprovar</button><button data-a="reprovar">Reprovar</button></div>`:`<p class="muted">Vez de ${esc(U(st.user).nome)}. Troque o usuário no topo para aprovar como ele.</p>`):''}`:`<p class="muted">Até ${brl(S.alcadas[0].ate)} o gerente da obra aprova; até ${brl(S.alcadas[1].ate)} entra a diretoria; acima, o CFO. Estouro de planilha sempre passa pela diretoria.</p>`}</div>
+  <div class="panel"><h2 style="margin-bottom:10px">Aprovação por alçada</h2>${r.aprov.length?`<table><tbody>${r.aprov.map(s=>`<tr><td><b>${esc(s.nivel)}</b><br><span class="muted">${esc(quemStep(s))}</span></td><td>${s.status==='pendente'?(s===st?tag('Aguardando','acc'):tag('Na fila')):`${tag(s.status==='aprovado'?'Aprovado':'Reprovado',s.status==='aprovado'?'ok':'bad')}<br><span class="muted">${fd(s.quando)}${s.coment?' · '+esc(s.coment):''}</span>`}</td></tr>`).join('')}</tbody></table>
+   ${st?(minhaVez(st)?`<div class="row" style="margin-top:12px"><button class="p" data-a="aprovar">Aprovar</button><button data-a="reprovar">Reprovar</button></div>`:`<p class="muted">Vez de ${esc(st.setor?'alguém da '+SETORES[st.setor]:U(st.user).nome)}. Troque o usuário no topo para simular.</p>`):''}`:`<p class="muted">Depois da cotação do Suprimento, a compra vai para a autorização da Diretoria. Estouro de planilha também passa pela Diretoria.</p>`}</div>
   <div class="panel"><h2 style="margin-bottom:10px">Ordem de compra e recebimento</h2>
    ${r.status==='aprovada'?`<p class="muted">Aprovada. Valor: <b>${brl(valor(r))}</b>.</p><label>Entrega<select id="dest">${opt([['obra','Aplicação direta no canteiro'],['central','Galpão']],r.destino)}</select></label><div class="row" style="margin-top:10px"><button class="p" data-a="gerarPedido"${dis()}>Emitir ordem de compra</button></div>`:
     r.pedido?`<table><tbody><tr><td>OC</td><td><b>${r.pedido.num}</b> · ${brl(r.pedido.valor)} ${tag(ps,ps==='Recebido'?'ok':ps==='NF bloqueada'?'bad':'warn')}</td></tr><tr><td>Fornecedor</td><td>${esc(F(r.cot.venc).nome)}${r.viaContrato?' · '+esc(S.contratos.find(c=>c.id===r.viaContrato)?.num):''}</td></tr><tr><td>ERP</td><td>${r.pedido.erp?`${esc(r.pedido.erp)} · ${esc(r.pedido.erpId)}`:'Não enviado'}</td></tr></tbody></table>
@@ -766,7 +789,7 @@ function aprovacoes(){
   <table class="stack"><thead><tr><th>Tipo</th><th>Referência</th><th>Descrição</th><th class="n">Valor</th><th></th></tr></thead><tbody>
   ${P.map(p=>`<tr><td>${esc(p.tipo)}</td><td><b>${esc(p.ref)}</b></td><td>${esc(p.txt)}</td><td class="n">${p.v==null?'—':brl(p.v)}</td><td>${p.desp?`<button class="p" data-a="dAprov" data-id="${p.desp}">Aprovar</button> <button data-a="dRepr" data-id="${p.desp}">Reprovar</button>`:`<a class="btn" href="#${p.go}">Abrir</a>`}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Nada com você agora. Troque o usuário no topo para ver a fila de cada aprovador.</td></tr>'}</tbody></table></div>
   <div class="panel"><h2 style="margin-bottom:10px">Toda a fila da empresa</h2><table class="stack"><thead><tr><th>Nº</th><th>Título</th><th class="n">Valor</th><th>Etapa</th><th>Com</th></tr></thead><tbody>
-  ${S.reqs.filter(r=>r.status==='aprovacao'||r.status==='bloqueada').map(r=>{const s=curStep(r);return`<tr class="click" data-go="req-${r.id}"><td><b>${r.num}</b></td><td>${esc(r.titulo)}</td><td class="n">${brl(valor(r))}</td><td>${r.status==='bloqueada'?'Liberação de estouro':esc(s.nivel)}</td><td>${esc(U(r.status==='bloqueada'?S.alcadas[1].user:s.user).nome)}</td></tr>`}).join('')||'<tr><td colspan="5" class="muted">Fila vazia.</td></tr>'}</tbody></table></div>`;
+  ${S.reqs.filter(r=>r.status==='aprovacao'||r.status==='bloqueada').map(r=>{const s=curStep(r);return`<tr class="click" data-go="req-${r.id}"><td><b>${r.num}</b></td><td>${esc(r.titulo)}</td><td class="n">${brl(valor(r))}</td><td>${r.status==='bloqueada'?'Liberação de estouro':esc(s.nivel)}</td><td>${esc(r.status==='bloqueada'?'Diretoria':quemStep(s))}</td></tr>`}).join('')||'<tr><td colspan="5" class="muted">Fila vazia.</td></tr>'}</tbody></table></div>`;
 }
 function pedidos(){
   const P=S.reqs.filter(r=>r.pedido).slice().reverse();
@@ -861,15 +884,15 @@ function assinaEm(u){
 }
 function cadastro(){
   const U_=S.users,sem=u=>!u.admin&&u.escopo==='obras'&&!(u.obras||[]).length,semAc=u=>!u.email;
-  const porF={};U_.forEach(u=>{const f=(u.assinatura||'Sem função definida').replace(/\s*\(.*\)$/,'');porF[f]=(porF[f]||0)+1});
+  const porF={};U_.forEach(u=>{const f=SETORES[setorDe(u)]||'Sem setor';porF[f]=(porF[f]||0)+1});
   const fs=[['','Todos',U_.length],['adm','Administradores',U_.filter(u=>u.admin).length],['semobra','Sem obra',U_.filter(sem).length],['semacesso','Sem e-mail de acesso',U_.filter(semAc).length],['inativo','Inativos',U_.filter(u=>u.ativo===false).length]];
-  const q=normH(cadB),L=U_.filter(u=>(!cadF||(cadF==='adm'&&u.admin)||(cadF==='semobra'&&sem(u))||(cadF==='semacesso'&&semAc(u))||(cadF==='inativo'&&u.ativo===false)||(cadF.startsWith('f:')&&(u.assinatura||'Sem função definida').replace(/\s*\(.*\)$/,'')===cadF.slice(2)))&&(!q||normH([u.nome,u.email,u.cargo,u.assinatura].join(' ')).includes(q))).sort((a,b)=>a.nome.localeCompare(b.nome));
+  const q=normH(cadB),L=U_.filter(u=>(!cadF||(cadF==='adm'&&u.admin)||(cadF==='semobra'&&sem(u))||(cadF==='semacesso'&&semAc(u))||(cadF==='inativo'&&u.ativo===false)||(cadF.startsWith('f:')&&(SETORES[setorDe(u)]||'Sem setor')===cadF.slice(2)))&&(!q||normH([u.nome,u.email,u.cargo,u.assinatura].join(' ')).includes(q))).sort((a,b)=>a.nome.localeCompare(b.nome));
   return `<div class="kpis">${fs.map(([k,l,n])=>`<button type="button" class="kpi${cadF===k?' hot':''}" data-a="cadFiltro" data-v="${k}" style="text-align:left;cursor:pointer"><span>${l}</span><b>${n}</b></button>`).join('')}</div>
   <div class="panel"><div class="ph"><h2>Quem está cadastrado</h2><div class="row"><button data-a="xlsCad">Exportar (XLSX)</button><button class="p" data-a="pessoa">Incluir pessoa</button></div></div>
-   <div class="ph-segs" role="group" aria-label="Por função">${Object.entries(porF).sort((a,b)=>b[1]-a[1]).map(([f,n])=>`<button type="button" class="${cadF==='f:'+f?'on':''}" data-a="cadFiltro" data-v="f:${esc(f)}">${esc(f)} · ${n}</button>`).join('')}</div>
+   <div class="ph-segs" role="group" aria-label="Por setor">${Object.entries(porF).sort((a,b)=>b[1]-a[1]).map(([f,n])=>`<button type="button" class="${cadF==='f:'+f?'on':''}" data-a="cadFiltro" data-v="f:${esc(f)}">${esc(f)} · ${n}</button>`).join('')}</div>
    <label>Buscar pessoa<input id="cad-b" type="search" value="${esc(cadB)}" placeholder="Nome, e-mail, cargo ou função" autocomplete="off"></label>
-   <table class="stack"><thead><tr><th>Nome</th><th>Cargo · função</th><th>E-mail</th><th>Papel</th><th>Obras</th><th>Telas do menu</th><th></th></tr></thead><tbody>
-   ${L.map(u=>{const m=userMods(u);return`<tr><td data-l="Nome"><b>${esc(u.nome)}</b>${u.ativo===false?' '+tag('Inativo','bad'):''}</td><td data-l="Cargo · função">${esc(u.cargo||'—')}<br><span class="muted">${esc(u.assinatura||'sem função')}</span></td><td data-l="E-mail">${u.email?esc(u.email):tag('sem acesso','warn')}</td><td data-l="Papel">${tag(papelTxt(u),u.admin?'acc':u.tipo==='aprovador'?'blue':u.tipo==='consulta'?'':'ok')}</td><td data-l="Obras">${u.admin||!u.escopo||u.escopo==='todas'?'Todas':(u.obras||[]).length?esc((u.obras||[]).join(', ')):tag('nenhuma','bad')}</td><td data-l="Telas"><span class="muted">${m.length===MODS.length?'Todas':m.map(k=>esc((ROUTES.find(r=>r[0]===k)||[,k])[1])).join(', ')}</span></td><td><button data-a="pessoa" data-id="${u.id}">Editar</button></td></tr>`}).join('')||'<tr><td colspan="7" class="muted">Ninguém encontrado.</td></tr>'}</tbody></table></div>`}
+   <table class="stack"><thead><tr><th>Nome</th><th>Setor · cargo</th><th>E-mail</th><th>Papel</th><th>Obras</th><th>Telas do menu</th><th></th></tr></thead><tbody>
+   ${L.map(u=>{const m=userMods(u);return`<tr><td data-l="Nome"><b>${esc(u.nome)}</b>${u.ativo===false?' '+tag('Inativo','bad'):''}</td><td data-l="Setor · cargo"><b>${esc(SETORES[setorDe(u)]||'Sem setor')}</b><br><span class="muted">${esc(u.cargo||'—')}</span></td><td data-l="E-mail">${u.email?esc(u.email):tag('sem acesso','warn')}</td><td data-l="Papel">${tag(papelTxt(u),u.admin?'acc':u.tipo==='aprovador'?'blue':u.tipo==='consulta'?'':'ok')}</td><td data-l="Obras">${u.admin||!u.escopo||u.escopo==='todas'?'Todas':(u.obras||[]).length?esc((u.obras||[]).join(', ')):tag('nenhuma','bad')}</td><td data-l="Telas"><span class="muted">${m.length===MODS.length?'Todas':m.map(k=>esc((ROUTES.find(r=>r[0]===k)||[,k])[1])).join(', ')}</span></td><td><button data-a="pessoa" data-id="${u.id}">Editar</button></td></tr>`}).join('')||'<tr><td colspan="7" class="muted">Ninguém encontrado.</td></tr>'}</tbody></table></div>`}
 function acessos(){
   const ap=S.users.filter(u=>u.tipo==='aprovador').map(u=>[u.id,u.nome]),op=S.users.filter(u=>u.tipo!=='consulta').map(u=>[u.id,u.nome]);
   const regs=[...new Set(OBA().map(o=>o.regiao||'—'))].sort((a,b)=>a.localeCompare(b));
@@ -920,7 +943,8 @@ function saldosLocal(local){const g={};allMov().filter(m=>m.local===local).forEa
 const GT=id=>(S.guias||[]).find(g=>g.id===id);
 function cadeia(g){const up=[];let p=g;while(p&&p.sobraDe){p=GT(p.sobraDe);if(p)up.unshift(p)}const down=[];let c=g;for(;;){const n=(S.guias||[]).find(x=>x.sobraDe===c.id&&x.status!=='cancelada');if(!n)break;down.push(n);c=n}return up.concat([g],down)}
 const testeAss=()=>ONLINE&&isAdmin()&&S.me!==REAL_ME;
-const ehAutorizador=g=>ONLINE?((g.autorizador===REAL_ME&&S.me===REAL_ME)||(testeAss()&&S.me===g.autorizador)):S.me===g.autorizador;
+const podeLiberar=(g,uid)=>{const u=U(uid);return g.origem==='HUB'?doSetor('galpao',u):respObra(u,g.origem)};
+const ehAutorizador=g=>ONLINE?((S.me===REAL_ME&&podeLiberar(g,REAL_ME))||(testeAss()&&podeLiberar(g,S.me))):podeLiberar(g,S.me);
 const ehRecebedor=g=>{if(ONLINE)return(S.me===REAL_ME&&(g.recebedor?.email||'').toLowerCase()===EMAIL)||(testeAss()&&(g.recebedor?.user?S.me===g.recebedor.user:false));return g.recebedor?.user?S.me===g.recebedor.user:S.me==='u1'};
 async function sha12(txt){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return(Math.random().toString(16)+Math.random().toString(16)).replace(/0\./g,'')}}
 const codFmt=h=>(h.slice(0,4)+'-'+h.slice(4,8)+'-'+h.slice(8,12)).toUpperCase();
@@ -989,11 +1013,11 @@ function modalGuia(pre){
    <label>Previsão de entrega<input type="date" id="g-p" value="${today()}"></label><label>Veículo / placa<input id="g-v" placeholder="Ex.: Caminhão baú ABC-1D23"></label><label>Motorista<input id="g-m"></label></div>
    <p class="muted" style="margin:0" id="g-disp"></p>
    <div id="g-its" style="display:grid;gap:8px">${(pre?.itens||[null]).map(it=>itemGuiaRow(orig,it)).join('')}</div><div class="row"><button type="button" id="g-add">+ Adicionar item</button></div>
-   <h3>Quem libera e quem recebe</h3><div class="f2"><label>Autorizado por (assina a liberação)<select id="g-a">${opt(comMail.map(u=>[u.id,u.nome+(u.email?' · '+u.email:' · sem e-mail (só teste)')]),comMail.some(u=>u.id==='hubaut')&&orig==='HUB'?'hubaut':comMail.some(u=>u.id===REAL_ME)?REAL_ME:'')}</select></label>
+   <h3>Quem libera e quem recebe</h3><div class="f2"><label>Liberação<input id="g-a" value="${orig==='HUB'?'Galpão (qualquer pessoa do Galpão)':'Responsável da obra de origem'}" disabled></label>
    <label>Recebedor na obra<select id="g-r">${opt([...comMail.map(u=>[u.id,u.nome+(u.email?' · '+u.email:' · sem e-mail (só teste)')]),['ext','Outra pessoa (informar abaixo)']],pre?.recebedor||'')}</select></label></div>
    <div class="f2" id="g-ext" style="display:none"><label>Nome do recebedor<input id="g-rn"></label><label>E-mail do recebedor<input type="email" id="g-re"></label></div>
    <label>Observações<textarea id="g-obs" rows="2">${esc(pre?.obs||'')}</textarea></label>
-   <p class="muted">Só quem tem e-mail cadastrado pode assinar: o autorizador libera logado no sistema e o recebedor confere pelo link que chega no e-mail dele.</p><p class="muted" id="g-x"></p>`,'Salvar guia',()=>{
+   <p class="muted">Quem tem o material libera: o Galpão libera o que sai do Galpão; o responsável da obra libera a sobra que sai da obra. O recebedor confere pelo link que chega no e-mail dele.</p><p class="muted" id="g-x"></p>`,'Salvar guia',()=>{
    const origem=pre?.sobraDe?orig:v('g-o'),dest=v('g-d');if(!dest)return err('g-x','Escolha o destino.');if(dest===origem)return err('g-x','Origem e destino iguais.');
    const loc=localNome(origem),itens=[];
    for(const box of $$('.gi')){const d=box.querySelector('.gi-d').value.trim(),q=+box.querySelector('.gi-q').value,et=box.querySelector('.gi-e').value;if(!d&&!q)continue;
@@ -1002,15 +1026,16 @@ function modalGuia(pre){
      if(itens.some(i=>i.desc===sal.desc))return err('g-x',`"${d}" está repetido.`);
      const ci=INS(sal.ins)||insPorDesc(sal.desc)||{};itens.push({ins:sal.ins||ci.id||'',desc:sal.desc,un:sal.un,etapa:et,qtd:q,vu:Math.round(vuEm(loc,sal.desc)*100)/100,seg:ci.seg||'',cat:ci.cat||''})}
    if(!itens.length)return err('g-x','Inclua pelo menos um item.');
-   const aut=v('g-a');if(!aut)return err('g-x','Escolha quem autoriza (precisa ter e-mail cadastrado).');
    let rec;if(v('g-r')==='ext'){const n=v('g-rn'),e=v('g-re').toLowerCase();if(!n||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return err('g-x','Informe nome e e-mail válido do recebedor.');rec={tipo:'externo',nome:n,email:e}}
    else{const u=U(v('g-r'));if(!u.id)return err('g-x','Escolha o recebedor.');rec={tipo:'user',user:u.id,nome:u.nome,email:u.email||''}}
-   const empG=empObra(v('g-d')==='HUB'?v('g-o'):v('g-d'))||'AG',g={id:uid(),empresa:empG,num:numDoc(empG,'GT',(S.guias||[]).map(x=>x.num),true),criada:now(),criadoPor:S.me,origem,origemNome:loc,destino:dest,destinoNome:localNome(dest),devolucao:dest==='HUB',previsao:v('g-p'),veiculo:v('g-v'),motorista:v('g-m'),obs:v('g-obs'),itens,autorizador:aut,recebedor:rec,status:'rascunho',sobraDe:pre?.sobraDe||'',sobraDeNum:pre?.sobraDeNum||'',pedido:pre?.pedido||'',pedidoNum:pre?.pedidoNum||''};
+   const empG=empObra(v('g-d')==='HUB'?v('g-o'):v('g-d'))||'AG',g={id:uid(),empresa:empG,num:numDoc(empG,'GT',(S.guias||[]).map(x=>x.num),true),criada:now(),criadoPor:S.me,origem,origemNome:loc,destino:dest,destinoNome:localNome(dest),devolucao:dest==='HUB',previsao:v('g-p'),veiculo:v('g-v'),motorista:v('g-m'),obs:v('g-obs'),itens,autorizador:'',autSetor:origem==='HUB'?'galpao':'obra',recebedor:rec,status:'rascunho',sobraDe:pre?.sobraDe||'',sobraDeNum:pre?.sobraDeNum||'',pedido:pre?.pedido||'',pedidoNum:pre?.pedidoNum||''};
    if(pre?.pedido){const pd=PH(pre.pedido);if(pd){pd.status='atendido';pd.guia=g.id;pd.guiaNum=g.num;pd.atendidoPor=S.me;pd.atendidoEm=now();
      if(!pd.req){const fal=pd.itens.map(i=>({...i,qtd:i.qtd-itens.filter(x=>x.desc===i.desc).reduce((a,x)=>a+x.qtd,0)})).filter(i=>i.qtd>1e-9);const rq=reqFalta(pd,fal);if(rq)setTimeout(()=>toast(`A falta do pedido virou a requisição ${rq.num} para compra.`),3000)}avisar([pd.por],`Seu pedido ${pd.num} virou a guia ${g.num}`,`${HUB} > ${g.destinoNome}\n${itens.map(i=>`${num(i.qtd)} ${i.un} ${i.desc}`).join('\n')}`,'pedirhub')}}
    S.guias=S.guias||[];S.guias.push(g);log(null,`Guia ${g.num} criada: ${loc} > ${g.destinoNome} (${itens.length} item(ns))`);
-   if(aut!==S.me)avisar([aut],`Guia ${g.num} aguardando sua liberação`,`${loc} > ${g.destinoNome}\n${itens.map(i=>`${num(i.qtd)} ${i.un} ${i.desc}`).join('\n')}`,'gt-'+g.id);
-   location.hash='gt-'+g.id;toast('Guia salva. Falta a liberação.')});
+   const txtG=`${loc} > ${g.destinoNome}\n${itens.map(i=>`${num(i.qtd)} ${i.un} ${i.desc}`).join('\n')}`;
+   location.hash='gt-'+g.id;
+   if(ehAutorizador(g)){toast('Guia salva. Liberando…');setTimeout(()=>A.liberarGT(),400)}
+   else{if(origem==='HUB')avisarSetor('galpao',`Guia ${g.num} aguardando liberação do Galpão`,txtG,'gt-'+g.id);else avisar(S.users.filter(u=>u.id!==S.me&&respObra(u,origem)).map(u=>u.id),`Guia ${g.num} aguardando sua liberação`,txtG,'gt-'+g.id);toast('Guia salva. Falta a liberação de quem tem o material.')}});
   const disp=()=>{const loc=localNome(oAt()),n=saldosLocal(loc).length;$('#g-disp').innerHTML=n?`Escolha os materiais em estoque em <b>${esc(loc)}</b> (${n} disponível(is)).`:`<b>${esc(loc)}</b> não tem material em estoque.`};
   const refresh=()=>{const o=oAt();$('#g-d').innerHTML=opt(destGT(o));$('#g-its').innerHTML=itemGuiaRow(o);disp();tot()};
   const oAt=()=>pre?.sobraDe?orig:v('g-o');
@@ -1145,8 +1170,8 @@ const A={
    setTimeout(()=>{const up=()=>{const e=$('#nm-desc');if(e)e.textContent=(v('nm-nome')+' '+v('nm-esp')).toUpperCase().replace(/\s+/g,' ').trim()};['nm-nome','nm-esp'].forEach(i=>$('#'+i)?.addEventListener('input',up))},0)},
  cadFiltro(b){cadF=b.dataset.v||'';render()},
  async xlsCad(){try{await loadXLSX()}catch(e){return toast('Não consegui carregar o gerador de planilha.')}
-   const rows=[['NOME COMPLETO','E-MAIL','CARGO/FUNÇÃO','PAPEL','O QUE ASSINA','OBRAS QUE VÊ','TELAS QUE VÊ','ATIVO']].concat(S.users.map(u=>[u.nome,u.email||'',u.cargo||'',papelTxt(u),u.assinatura||'',u.admin||!u.escopo||u.escopo==='todas'?'Todas':(u.obras||[]).join(', '),userMods(u).map(k=>(ROUTES.find(r=>r[0]===k)||[,k])[1]).join(', '),u.ativo===false?'Não':'Sim']));
-   const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[30,32,26,14,36,30,60,8].map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Cadastro');XLSX.writeFile(wb,`Cadastro de pessoas ${today()}.xlsx`)},
+   const rows=[['NOME COMPLETO','E-MAIL','SETOR','CARGO/FUNÇÃO','PAPEL','O QUE ASSINA','OBRAS QUE VÊ','TELAS QUE VÊ','ATIVO']].concat(S.users.map(u=>[u.nome,u.email||'',SETORES[setorDe(u)]||'',u.cargo||'',papelTxt(u),u.assinatura||'',u.admin||!u.escopo||u.escopo==='todas'?'Todas':(u.obras||[]).join(', '),userMods(u).map(k=>(ROUTES.find(r=>r[0]===k)||[,k])[1]).join(', '),u.ativo===false?'Não':'Sim']));
+   const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[30,32,14,26,14,36,30,60,8].map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Cadastro');XLSX.writeFile(wb,`Cadastro de pessoas ${today()}.xlsx`)},
  phAdd(b){const d=b.dataset.v,s=dispLista().find(x=>x.desc===d)||(()=>{const c=insPorDesc(d);return c?{ins:c.id,desc:c.desc,un:c.un}:null})();if(!s)return;const c=carHub.find(i=>i.desc===d);if(c)c.qtd+=1;else carHub.push({ins:s.ins||'',desc:s.desc,un:s.un,qtd:1});salvaCar();phRefaz();toast('Adicionado: '+d)},
  phMais(b){const i=carHub[+b.dataset.k];if(i){i.qtd=Math.round((i.qtd+(+b.dataset.n||1))*1000)/1000;salvaCar();phRefaz()}},
  phMenos(b){const i=carHub[+b.dataset.k];if(!i)return;i.qtd=Math.round((i.qtd-1)*1000)/1000;if(i.qtd<=0)carHub.splice(+b.dataset.k,1);salvaCar();phRefaz()},
@@ -1158,9 +1183,10 @@ const A={
    carHub=[];buscaHub='';salvaCar();commit(`Pedido ${p.num} enviado para ${nomeOrig(p.origem)}`);setTimeout(()=>carregaDisp(true),1500)},
  phCancela(b){const p=PH(b.dataset.id);if(!p||p.status!=='pendente')return;p.status='cancelado';commit('Pedido cancelado')},
  phAtender(b){const p=PH(b.dataset.id);if(!p)return;const og=p.origem||'HUB',ol=og==='HUB'?HUB:OB(og).nome;const its=p.itens.map(i=>({...i,qtd:Math.min(i.qtd,Math.max(0,saldoEm(ol,i.desc)))})).filter(i=>i.qtd>0);
-   if(!its.length)return modal('Pedido '+p.num+' · sem saldo',`<p>${esc(nomeOrig(og))} não tem saldo de nenhum item deste pedido. Tudo vai para compra: será aberta uma requisição para a obra ${esc(OB(p.obra).nome)}, com entrega direto na obra.</p><ul>${p.itens.map(i=>`<li>${num(i.qtd)} ${esc(i.un)} ${esc(i.desc)}</li>`).join('')}</ul>`,'Mandar tudo para compra',()=>{const r=reqFalta(p,p.itens);p.status='compra';p.atendidoPor=S.me;p.atendidoEm=now();avisar([p.por],`Seu pedido ${p.num} foi para compra`,`O Galpão não tinha saldo. Requisição ${r.num} aberta; o material será comprado e entregue na obra.`,'pedirhub');commit(`Pedido ${p.num} enviado para compra (${r.num})`)});
+   if(!its.length)return modal('Pedido '+p.num+' · sem saldo',`<p>${esc(nomeOrig(og))} não tem saldo de nenhum item deste pedido. Tudo vai para compra: será aberta uma requisição para a obra ${esc(OB(p.obra).nome)}, com entrega direto na obra.</p><ul>${p.itens.map(i=>`<li>${num(i.qtd)} ${esc(i.un)} ${esc(i.desc)}</li>`).join('')}</ul>`,'Mandar tudo para compra',()=>{const r=reqFalta(p,p.itens);p.status='compra';p.atendidoPor=S.me;p.atendidoEm=now();avisar([p.por],`Seu pedido ${p.num} foi para compra`,`${nomeOrig(og)} não tem o material. Requisição ${r.num} aberta no Suprimento; depois da autorização da Diretoria, o material será comprado e entregue na obra.`,'pedirhub');commit(`Pedido ${p.num} enviado para compra (${r.num})`)});
    const falta=p.itens.filter(i=>saldoEm(ol,i.desc)<i.qtd).map(i=>i.desc);
    modalGuia({origem:og,destino:p.obra,recebedor:p.por,pedido:p.id,pedidoNum:p.num,itens:its,obs:`Pedido ${p.num} de ${U(p.por).nome||''}`+(p.obs?' · '+p.obs:'')+(falta.length?` · Falta na origem (vai para compra ao salvar): ${falta.join('; ')}`:'')})},
+ phCompra(b){const p=PH(b.dataset.id);if(!p)return;const og=p.origem||'HUB';modal('Pedido '+p.num+' · mandar para compra',`<p>${esc(nomeOrig(og))} decidiu não enviar este material. Tudo vai para o <b>Suprimento</b> comprar, passa pela autorização da <b>Diretoria</b> e a entrega é direto na obra ${esc(OB(p.obra).nome)}.</p><ul>${p.itens.map(i=>`<li>${num(i.qtd)} ${esc(i.un)} ${esc(i.desc)}</li>`).join('')}</ul>`,'Mandar tudo para compra',()=>{const r=reqFalta(p,p.itens);p.status='compra';p.atendidoPor=S.me;p.atendidoEm=now();avisar([p.por],`Seu pedido ${p.num} foi para compra`,`${nomeOrig(og)} não vai enviar este material. Requisição ${r.num} aberta no Suprimento; depois da autorização da Diretoria, o material será comprado e entregue na obra.`,'pedirhub');commit(`Pedido ${p.num} enviado para compra (${r.num})`)})},
  phRecusa(b){const p=PH(b.dataset.id);if(!p)return;modal('Recusar pedido '+p.num,`<label>Motivo (vai para quem pediu)<textarea id="ph-m" rows="3" placeholder="Ex.: material em falta, será comprado"></textarea></label><p class="muted" id="ph-mx"></p>`,'Recusar pedido',()=>{const m=v('ph-m');if(!m)return err('ph-mx','Informe o motivo.');p.status='recusado';p.motivo=m;p.recusadoPor=S.me;avisar([p.por],`Pedido ${p.num} recusado pelo Galpão`,m,'pedirhub');commit('Pedido recusado')})},
 
  sobraGT(){const g=GT(curGT());if(!g)return;const its=g.itens.map(it=>({...it,qtd:Math.max(0,Math.round(saldoEm(g.destinoNome,it.desc)*1000)/1000)})).filter(it=>it.qtd>0);
@@ -1168,10 +1194,10 @@ const A={
  cancelarGT(){const g=GT(curGT());modal('Cancelar guia','<label>Motivo<textarea id="c-t" rows="2"></textarea></label><p class="muted" id="c-e"></p>','Cancelar guia',()=>{if(!v('c-t'))return err('c-e','Informe o motivo.');g.status='cancelada';g.cancelamento={por:S.me,em:now(),motivo:v('c-t')};log(null,`Guia ${g.num} cancelada: ${v('c-t')}`);toast('Guia cancelada')})},
  async liberarGT(){const g=GT(curGT());if(!g||g.status!=='rascunho')return;
    for(const it of g.itens){const s=saldoEm(g.origemNome,it.desc);if(it.qtd>s+1e-9)return toast(`Saldo insuficiente de ${it.desc} em ${g.origemNome} (${num(s)} ${it.un}).`)}
-   if(!ONLINE){const h=await sha12(JSON.stringify(g)+'|lib|'+Date.now());const u=U(g.autorizador);g.liberacao={nome:u.nome,email:u.email,em:new Date().toISOString(),codigo:codFmt(h),demo:true};g.status='liberada';log(null,`Guia ${g.num} liberada por ${u.nome}`);commit('Guia liberada. Material em trânsito.');return}
+   if(!ONLINE){const h=await sha12(JSON.stringify(g)+'|lib|'+Date.now());const u=me();g.autorizador=S.me;g.liberacao={nome:u.nome,email:u.email,em:new Date().toISOString(),codigo:codFmt(h),demo:true};g.status='liberada';log(null,`Guia ${g.num} liberada por ${u.nome}`);commit('Guia liberada. Material em trânsito.');return}
    toast('Registrando a liberação no servidor…');await flush();
    const{data,error}=await sb.rpc('c360_gt_liberar',{p_gt_id:g.id,p_teste:testeAss()});
-   if(error||data?.erro)return toast({nao_autorizado:'Só o autorizador indicado, logado com o próprio e-mail, pode liberar.',ja_liberada:'Esta guia já foi liberada.',recebedor_sem_email:'O recebedor precisa ter e-mail (ou faça uma liberação de teste simulando o autorizador).',status_invalido:'A guia não está aguardando liberação.',guia_nao_encontrada:'A guia ainda não foi salva no servidor. Tente de novo em instantes.'}[data?.erro]||'Erro ao liberar: '+(error?.message||data?.erro));
+   if(error||data?.erro)return toast({nao_autorizado:g.origem==='HUB'?'Só quem é do Galpão, logado com o próprio e-mail, pode liberar.':'Só o responsável da obra de origem, logado com o próprio e-mail, pode liberar.',ja_liberada:'Esta guia já foi liberada.',recebedor_sem_email:'O recebedor precisa ter e-mail (ou faça uma liberação de teste simulando o autorizador).',status_invalido:'A guia não está aguardando liberação.',guia_nao_encontrada:'A guia ainda não foi salva no servidor. Tente de novo em instantes.'}[data?.erro]||'Erro ao liberar: '+(error?.message||data?.erro));
    await recarregar('guias',g.id);log(null,`Guia ${g.num} liberada por ${me().nome} · código ${data.codigo}`);save();render();
    const res=await emailFn({tipo:'guia',gt_id:g.id});const st=Object.values(res?.resultado||{})[0];
    toast(st==='enviado'?`Liberada (código ${data.codigo}). Link de conferência enviado a ${g.recebedor.email}.`:`Liberada (código ${data.codigo}). E-mail ao recebedor: ${st==='simulado'?'simulado (e-mail de exemplo)':st||res?.erro||'não enviado'}.`)},
@@ -1257,8 +1283,8 @@ const A={
  manual(){const r=curReq(),fs=Object.keys(r.cot.env);modal('Lançar proposta recebida',`<p class="muted" style="margin:0">Para propostas que chegaram por telefone, PDF ou planilha. As enviadas pelo portal entram sozinhas no mapa.</p><label>Fornecedor<select id="p-f">${opt(fs.map(f=>[f,F(f).nome]))}</select></label>${r.itens.map((i,k)=>`<label>${esc(i.desc)} (${num(i.qtd)} ${esc(i.un)}) — preço unitário<input type="number" step="0.01" class="p-p" value="${i.est}"></label>`).join('')}<div class="f2"><label>Frete (R$)<input type="number" step="0.01" id="p-fr" value="0"></label><label>Prazo de entrega (dias)<input type="number" id="p-pr" value="7"></label><label>Pagamento<select id="p-c">${opt(CONDS.map(x=>[x,x]))}</select></label></div>`,'Registrar proposta',()=>{
    const f=v('p-f');r.cot.props.push({f,rodada:r.cot.rodada,precos:$$('.p-p').map(x=>+x.value),frete:+v('p-fr'),prazo:+v('p-pr'),cond:v('p-c'),t:now(),via:'manual'});r.cot.env[f].status='respondido';iris(r,`Proposta de ${F(f).nome} lançada manualmente por ${me().nome}.`);log(r,`Proposta de ${F(f).nome} lançada manualmente`);toast('Proposta registrada')})},
  escolher(b){escolher(curReq(),b.dataset.f);commit('Vencedor escolhido')},
- enviarAprov(){const r=curReq();enviarAprov(r);encerrarConvites(r);commit('Mapa enviado para aprovação');const s=curStep(r);if(s)avisar([s.user],`Compra ${r.num} aguardando sua aprovação`,`${r.titulo}\nObra: ${OB(r.cc).nome}\nValor: ${brl(valor(r))}\nEtapa: ${s.nivel}`,'req-'+r.id)},
- aprovar(){modal('Aprovar compra','<label>Comentário (opcional)<textarea id="c-t" rows="2"></textarea></label>','Aprovar',()=>{const r=curReq();decidir(r,true,v('c-t'));toast('Aprovado');const s=curStep(r);if(s)avisar([s.user],`Compra ${r.num} aguardando sua aprovação`,`${r.titulo}\nObra: ${OB(r.cc).nome}\nValor: ${brl(valor(r))}\nEtapa: ${s.nivel}`,'req-'+r.id);else avisar([r.solic],`Compra ${r.num} aprovada`,`${r.titulo} foi aprovada em todas as alçadas e pode virar ordem de compra.`,'req-'+r.id)})},
+ enviarAprov(){const r=curReq();enviarAprov(r);encerrarConvites(r);commit('Mapa enviado para aprovação');const s=curStep(r);if(s)avisarSetor('diretoria',`Compra ${r.num} aguardando autorização da Diretoria`,`${r.titulo}\nObra: ${OB(r.cc).nome}\nValor: ${brl(valor(r))}\nEtapa: ${s.nivel}`,'req-'+r.id)},
+ aprovar(){modal('Aprovar compra','<label>Comentário (opcional)<textarea id="c-t" rows="2"></textarea></label>','Aprovar',()=>{const r=curReq();decidir(r,true,v('c-t'));toast('Aprovado');const s=curStep(r);if(s)avisarSetor(s.setor||'diretoria',`Compra ${r.num} aguardando autorização`,`${r.titulo}\nObra: ${OB(r.cc).nome}\nValor: ${brl(valor(r))}\nEtapa: ${s.nivel}`,'req-'+r.id);else avisarSetor('suprimento',`Compra ${r.num} autorizada pela Diretoria`,`${r.titulo}\nObra: ${OB(r.cc).nome}\nJá pode virar ordem de compra.`,'req-'+r.id,[r.solic])})},
  reprovar(){modal('Reprovar compra','<label>Motivo<textarea id="c-t" rows="2"></textarea></label><p class="muted" id="c-e"></p>','Reprovar',()=>{if(!v('c-t'))return err('c-e','Informe o motivo.');const r=curReq();decidir(r,false,v('c-t'));toast('Reprovado');encerrarConvites(r);avisar([r.solic],`Compra ${r.num} reprovada`,`${r.titulo}\nMotivo: ${v('c-t')}`,'req-'+r.id)})},
  gerarPedido(){gerarPedido(curReq(),v('dest'));commit('Ordem de compra emitida')},
  verPayload(){const j=JSON.stringify(payload(curReq()),null,2);modal('Payload para '+S.erp,`<pre>${esc(j)}</pre><button type="button" id="cp">Copiar</button>`);$('#cp').onclick=()=>navigator.clipboard.writeText(j).then(()=>toast('Copiado'),()=>toast('Não foi possível copiar'))},
@@ -1324,17 +1350,17 @@ const A={
  salvarCfg(){if(!simAdmin())return toast('Só administradores alteram alçadas e configurações.');S.alcadas[0].ate=+v('a0');S.alcadas[1].ate=+v('a1');S.alcadas[1].user=v('u1');S.alcadas[2].user=v('u2');S.erp=v('erp');$$('.lic').forEach(i=>S.lic[i.dataset.k]=+i.value);log(null,'Configurações atualizadas');commit('Configurações salvas')},
  novaObra(){const ap=S.users.filter(u=>u.tipo==='aprovador'),op=S.users.filter(u=>u.tipo==='operador');modal('Nova obra',`<div class="f2"><label>Código<input id="x-i" placeholder="OB-03"></label><label>Nome<input id="x-n"></label><label>Órgão contratante<input id="x-g"></label><label>Contrato<input id="x-c"></label><label>Município<input id="x-mu"></label><label>UF<select id="x-u">${opt(Object.keys(ALIQ).map(x=>[x,x]),'RJ')}</select></label><label>Empresa<select id="x-em">${opt(Object.entries(EMPRESAS).map(([k,n])=>[k,k+' · '+n]),'AG')}</select></label><label>Gerente (aprovador)<select id="x-d">${opt(ap.map(u=>[u.id,u.nome]))}</select></label><label>Engenheiro<select id="x-e">${opt(op.map(u=>[u.id,u.nome]))}</select></label></div><label class="ck"><input type="checkbox" id="x-t" checked> Aplicar trava pela planilha orçamentária</label><p class="muted" id="x-x"></p>`,'Salvar',()=>{if(!v('x-i')||!v('x-n'))return err('x-x','Informe código e nome.');S.obras.push({id:v('x-i'),empresa:v('x-em')||'AG',nome:v('x-n'),municipio:v('x-mu').toUpperCase(),regiao:v('x-mu').toUpperCase()||'—',ativo:true,orgao:v('x-g')||'—',contrato:v('x-c')||'—',uf:v('x-u'),gerente:v('x-d'),eng:v('x-e'),controla:$('#x-t').checked});toast('Obra cadastrada. Importe a planilha em Orçamento.')})},
  pessoa(b){if(!simAdmin())return toast('Só administradores editam pessoas');const u=b&&b.dataset.id?S.users.find(x=>x.id===b.dataset.id):null;
-   const mods=u?userMods(u):modsPadrao('','operador'),esc_=u&&u.escopo==='obras',obs=new Set(u?.obras||[]);
-   setTimeout(()=>{const ap=()=>{const m=modsPadrao(v('pe-a'),v('pe-t'));$$('.pe-m').forEach(x=>x.checked=m.includes(x.value))};const b=$('#pe-pad');if(b)b.onclick=ap;if(!u){$('#pe-a').addEventListener('change',ap);$('#pe-t').addEventListener('change',ap)}},0);
+   const mods=u?userMods(u):modsPadrao('','operador','obra'),esc_=u&&u.escopo==='obras',obs=new Set(u?.obras||[]);
+   setTimeout(()=>{const ap=()=>{const m=modsPadrao(v('pe-a'),v('pe-t'),v('pe-st'));$$('.pe-m').forEach(x=>x.checked=m.includes(x.value))};const b=$('#pe-pad');if(b)b.onclick=ap;if(!u){$('#pe-a').addEventListener('change',ap);$('#pe-t').addEventListener('change',ap)}$('#pe-st').addEventListener('change',ap)},0);
    const regs=[...new Set(OBA().map(o=>o.regiao||'—'))].sort((a,b)=>a.localeCompare(b));
-   modal(u?'Editar pessoa':'Incluir pessoa',`<div class="f2"><label>Nome<input id="pe-n" value="${esc(u?.nome||'')}"></label><label>Função / cargo<input id="pe-c" value="${esc(u?.cargo||'')}" placeholder="Ex.: Gerente regional Baixada"></label>
-   <label>Etapa em que assina<select id="pe-a">${opt([['','—'],...ASSIN.map(x=>[x,x])],u?.assinatura||'')}</select></label><label>E-mail de acesso<input type="email" id="pe-e" value="${esc(u?.email||'')}" placeholder="opcional"></label>
+   modal(u?'Editar pessoa':'Incluir pessoa',`<div class="f2"><label>Nome<input id="pe-n" value="${esc(u?.nome||'')}"></label><label>Função / cargo<input id="pe-c" value="${esc(u?.cargo||'')}" placeholder="Ex.: Engenheiro da obra AG-02"></label>
+   <label>Setor<select id="pe-st">${opt(Object.entries(SETORES),u?setorDe(u)||'obra':'obra')}</select></label><label>Etapa em que assina<select id="pe-a">${opt([['','—'],...ASSIN.map(x=>[x,x])],u?.assinatura||'')}</select></label><label>E-mail de acesso<input type="email" id="pe-e" value="${esc(u?.email||'')}" placeholder="opcional"></label>
    <label>Perfil<select id="pe-t">${opt([['operador','Opera (pede, cota, recebe)'],['aprovador','Aprova (assina compras)'],['consulta','Só consulta']],u?.tipo||'operador')}</select></label></div>
    <label class="ck"><input type="checkbox" id="pe-adm"${u?.admin?' checked':''}> Administrador (vê tudo e edita pessoas e assinaturas)</label>
    <label class="ck"><input type="checkbox" id="pe-at"${u?.ativo===false?'':' checked'}> Ativo (pode entrar no sistema)</label>
    <h3>Obras que pode ver</h3><div class="row"><label class="ck"><input type="radio" name="pe-s" value="todas"${esc_?'':' checked'}> Todas</label><label class="ck"><input type="radio" name="pe-s" value="obras"${esc_?' checked':''}> Só as marcadas</label></div>
    <div class="scroll" style="max-height:220px;border:1px solid var(--line);border-radius:8px;padding:8px">${regs.map(rg=>`<div class="muted" style="margin-top:6px"><b>${esc(rg)}</b></div>`+OBA().filter(o=>(o.regiao||'—')===rg).map(o=>`<label class="ck"><input type="checkbox" class="pe-ob" value="${esc(o.id)}"${obs.has(o.id)?' checked':''}> ${esc(o.id)} · ${esc(o.nome)}</label>`).join('')).join('')}</div>
-   <div class="ph" style="margin-top:10px"><h3 style="margin:0">Telas que pode ver (menu lateral)</h3><button type="button" id="pe-pad">Usar o padrão da função</button></div><div class="f2">${MODS.map(([k,l])=>`<label class="ck"><input type="checkbox" class="pe-m" value="${k}"${mods.includes(k)?' checked':''}> ${l}</label>`).join('')}</div>
+   <div class="ph" style="margin-top:10px"><h3 style="margin:0">Telas que pode ver (menu lateral)</h3><button type="button" id="pe-pad">Usar o padrão do setor</button></div><div class="f2">${MODS.map(([k,l])=>`<label class="ck"><input type="checkbox" class="pe-m" value="${k}"${mods.includes(k)?' checked':''}> ${l}</label>`).join('')}</div>
    <p class="muted">Administrador vê todas as obras e telas, independentemente das marcações.</p><p class="muted" id="pe-x"></p>`,'Salvar',()=>{
    if(!v('pe-n'))return err('pe-x','Informe o nome.');const em=v('pe-e').toLowerCase();if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return err('pe-x','E-mail inválido.');
    if(em&&S.users.some(x=>x!==u&&(x.email||'').toLowerCase()===em))return err('pe-x','Esse e-mail já está em outra pessoa.');
@@ -1344,7 +1370,7 @@ const A={
    if(escopo==='obras'&&!obras.length&&!adm)return err('pe-x','Marque pelo menos uma obra ou escolha "Todas".');
    if(!modulos.length&&!adm)return err('pe-x','Marque pelo menos uma tela.');
    const antigo=(u?.email||'').toLowerCase(),x=u||{id:uid()};
-   Object.assign(x,{nome:v('pe-n'),cargo:v('pe-c'),assinatura:v('pe-a'),tipo:v('pe-t'),email:em,admin:adm,ativo:at,escopo,obras,modulos});if(!u)S.users.push(x);
+   Object.assign(x,{nome:v('pe-n'),setor:v('pe-st'),cargo:v('pe-c'),assinatura:v('pe-a'),tipo:v('pe-t'),email:em,admin:adm,ativo:at,escopo,obras,modulos});if(!u)S.users.push(x);
    log(null,`${u?'Pessoa atualizada':'Pessoa incluída'}: ${x.nome} (${papelTxt(x)})`);
    if(ONLINE&&sb){const ops=[];if(antigo&&antigo!==em)ops.push(sb.from('c360_membros').delete().eq('email',antigo));
      if(em)ops.push(sb.from('c360_membros').upsert({email:em,nome:x.nome,papel:adm?'admin':x.tipo,user_key:x.id,ativo:at}));if(em&&at)ops.push(emailFn({tipo:'acesso',emails:[em]}).then(()=>null));
@@ -1441,9 +1467,10 @@ function resumoEnvio(res,n){
   if(er)p.push(`${er} com erro no Resend — use "Copiar link"`);
   return(p.join('; ')||`${n} convite(s) criado(s)`)+'.';
 }
-function avisar(ids,assunto,texto,rota){
-  if(!sb)return;const para=[...new Set(ids.map(i=>U(i).email).filter(Boolean))];if(!para.length)return;
-  emailFn({tipo:'aviso',para,assunto,texto,rota});
+function avisar(ids,assunto,texto,rota,setores){
+  if(!sb)return;const para=[...new Set(ids.map(i=>U(i).email).filter(Boolean))];if(!para.length&&!(setores||[]).length)return;
+  const m=String(assunto||'').match(/\b(AG|JB)-[A-Z]{2,3}-/);
+  emailFn({tipo:'aviso',para,assunto,texto,rota,setores:setores||[],empresa:m?m[1]:''});
 }
 async function criarConvites(r,fids){
   const rows=fids.map(fid=>{const fo=F(fid);return{req_id:r.id,req_num:r.num,titulo:r.titulo,obra:OB(r.cc).nome,forn_id:fid,forn_nome:fo.nome,forn_email:fo.email||'',rodada:r.cot.rodada,itens:r.itens.map(i=>({desc:i.desc,qtd:i.qtd,un:i.un}))}});
