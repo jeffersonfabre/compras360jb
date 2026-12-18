@@ -95,7 +95,30 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
 .ph-segs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.ph-segs::-webkit-scrollbar{display:none}.ph-segs button{flex:none;min-height:38px;border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap}.ph-segs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .ph-go[hidden]{display:none}.warn-t{color:#9a5b00;font-weight:600}.ph-it.fora{border-style:dashed}.ph-rep{width:100%;min-height:46px;margin-top:8px;font-weight:600}.ph-q .ph-10{font-size:15px;min-width:52px}
 .ph-inst{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#eef1fd;border:1px solid #c9d1f5;border-radius:12px;padding:12px 14px}.ph-inst[hidden]{display:none}.ph-inst small{display:block;color:#3b4670;font-size:13.5px;margin-top:3px}
-.fx{display:flex;border:1.5px solid #2f3440;border-radius:6px;overflow-x:auto;background:#fff;-webkit-overflow-scrolling:touch}.fx-f{flex:1 0 auto;display:flex;flex-direction:column}.fx-f+.fx-f{border-left:1.5px solid #2f3440}.fx-h{text-align:center;font-size:13px;color:#1f2a8a;padding:3px 10px;border-bottom:1.5px solid #2f3440;white-space:nowrap}.fx-e{display:flex;justify-content:space-around;flex:1}.fx-s{width:150px;flex:none;padding:8px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}.fx-p{font-size:12.5px;color:#1f2a8a;min-height:16px}.fx-n{font-size:12.5px;color:#1f2a8a;font-weight:600;line-height:1.25}.fx-t{font-size:12px;color:#1f2a8a}.fx-l{font-size:11.5px;color:var(--mute)}.fx-d{font-size:12px;font-weight:700;color:#1f2a8a;background:#eef1fd;border-radius:999px;padding:2px 8px}.fx-d.warn{background:#fff1d6;color:#8a5200}.fx-d.bad{background:#fde3e2;color:#b00400}.fx-fila{opacity:.55}.fx-mini .fx-s{width:118px;padding:6px 4px 8px;gap:3px}.fx-mini svg{transform:scale(.85)}.fx-mini .fx-p,.fx-mini .fx-n{font-size:11.5px}.ph-fx{width:100%}.ph-fx summary{cursor:pointer;color:var(--blue);font-weight:600;padding:4px 0}
+.fx{display:flex;border:1px solid #e2e6ef;border-radius:14px;overflow-x:auto;background:#fff;box-shadow:0 2px 10px rgba(16,24,64,.06);-webkit-overflow-scrolling:touch}
+.fx-f{flex:1 0 auto;display:flex;flex-direction:column}
+.fx-f+.fx-f{border-left:1px solid #e2e6ef}
+.fx-h{text-align:center;font-size:15px;font-weight:500;color:#17257a;padding:9px 14px;border-bottom:1px solid #e2e6ef;white-space:nowrap;background:#eef4fd}
+.fx-f:first-child .fx-h{background:#f4f5f7}
+.fx-h.fx-on{color:#1d5fd6}
+.fx-e{display:flex;justify-content:space-around;flex:1}
+.fx-s{position:relative;width:180px;flex:none;padding:14px 10px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.fx-e .fx-s+.fx-s::before,.fx-f+.fx-f .fx-s:first-child::before{content:"";position:absolute;top:78px;left:-34px;width:54px;height:2px;background:#e2e6ef;border-radius:2px}
+.fx-p{font-size:14px;color:#4a5068;min-height:18px}
+.fx-n{font-size:15px;color:#17257a;font-weight:700;line-height:1.3}
+.fx-t{font-size:14px;color:#4a5068}
+.fx-l{font-size:13px;color:#7a8095}
+.fx-c{font-size:13px;color:#4a5068;background:#eef0f4;border-radius:999px;padding:3px 10px;letter-spacing:.2px}
+.fx-d{white-space:nowrap;font-size:13.5px;font-weight:700;color:#17257a;background:#eef1fd;border-radius:999px;padding:3px 12px}
+.fx-d.warn{background:#fdf0d2;color:#9a6200}
+.fx-d.bad{background:#fde3e2;color:#b00400}
+.fx-fila{opacity:.55}
+.fx-mini .fx-s{width:130px;padding:8px 4px 10px;gap:4px}
+.fx-mini .fx-s::before{top:58px!important;left:-24px!important;width:40px!important}
+.fx-mini svg{transform:scale(.8)}
+.fx-mini .fx-h{font-size:13px;padding:6px 10px}
+.fx-mini .fx-p,.fx-mini .fx-t,.fx-mini .fx-c,.fx-mini .fx-d{font-size:11.5px}
+.fx-mini .fx-n{font-size:12.5px}.ph-fx{width:100%}.ph-fx summary{cursor:pointer;color:var(--blue);font-weight:600;padding:4px 0}
 .emp-logo{height:34px;width:auto;vertical-align:middle;margin-right:6px;background:#fff;border-radius:6px;padding:2px 4px}.tag.emp{font-weight:800;letter-spacing:.3px}.tag.emp-AG{background:#e8ebfb;color:#00139e}.tag.emp-JB{background:#e7f6ee;color:#0b6b3a}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -108,7 +131,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div><b>Compras<span class="n360">360</span>JB</b><small>Suprimentos de obra</small></div>
   </div>
   <nav id="nav"></nav>
-  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.12.1</div>
+  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.12.2</div>
 </aside>
 <main>
   <div class="top">
@@ -116,7 +139,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div class="who"><span id="net" class="pill"></span><span id="melbl">Usando como</span><select id="me" aria-label="Usuário atual" style="width:auto"></select><button id="sair" class="g" style="display:none">Sair</button></div>
   </div>
   <div class="wrap" id="view"></div>
-  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.12.1 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
+  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.12.2 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
 </main>
 </div>
 <dialog id="dlg"><form method="dialog" id="dlgf"><div class="mh"><h2 id="mt"></h2><button value="x" class="g" aria-label="Fechar">✕</button></div><div class="mb" id="mbody"></div><div class="mf" id="mfoot"></div></form></dialog>
@@ -561,14 +584,14 @@ const tsx=x=>{if(!x)return NaN;const t=String(x);return Date.parse(t.includes('T
 const fdh=x=>{const t=tsx(x);if(isNaN(t))return'';const d=new Date(t);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
 const diasDesde=x=>{const t=tsx(x);return isNaN(t)?0:Math.max(0,Math.floor((Date.now()-t)/864e5))};
 const FXI={
- pessoa:'<svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><circle cx="24" cy="24" r="21.5" fill="#fff" stroke="#3b3f4a" stroke-width="3"/><circle cx="24" cy="19" r="7.5" fill="#3b3f4a"/><path d="M11 37.5c2.6-6.4 7.8-9.5 13-9.5s10.4 3.1 13 9.5" fill="#3b3f4a"/></svg>',
- grupo:'<svg viewBox="0 0 56 44" width="50" height="40" aria-hidden="true" fill="#3b3f4a"><circle cx="28" cy="12" r="7"/><circle cx="12" cy="16" r="5.5"/><circle cx="44" cy="16" r="5.5"/><path d="M15 40c1-9 6-14 13-14s12 5 13 14z"/><path d="M1 40c.6-7 4-11 10-11 2.5 0 4.6.7 6.2 2-2.4 2.6-3.9 5.7-4.4 9z"/><path d="M55 40c-.6-7-4-11-10-11-2.5 0-4.6.7-6.2 2 2.4 2.6 3.9 5.7 4.4 9z"/></svg>',
- hub:'<svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true" fill="#3b3f4a"><path d="M4 20 24 8l20 12v22H4z"/><rect x="14" y="26" width="20" height="16" fill="#fff"/><path d="M14 31h20M14 36h20" stroke="#3b3f4a" stroke-width="2"/></svg>',
- ok:'<svg viewBox="0 0 28 28" width="26" height="26" aria-label="concluído"><rect x="1" y="1" width="26" height="26" rx="5" fill="#2f3440"/><path d="M7.5 14.5l4.2 4.2L20.8 9.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
- div:'<svg viewBox="0 0 28 28" width="26" height="26" aria-label="concluído com divergência"><rect x="1" y="1" width="26" height="26" rx="5" fill="#b26a00"/><path d="M7.5 14.5l4.2 4.2L20.8 9.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
- pend:'<svg viewBox="0 0 28 28" width="26" height="26" aria-label="aguardando"><path d="M6 2h16M6 26h16" stroke="#2f3440" stroke-width="3" stroke-linecap="round"/><path d="M8 3c0 7 12 7 12 11S8 18 8 25h12c0-7-12-7-12-11s12-4 12-11z" fill="#2f3440"/></svg>',
- neg:'<svg viewBox="0 0 28 28" width="26" height="26" aria-label="recusado"><circle cx="14" cy="14" r="13" fill="#2f3440"/><path d="M9.5 9.5l9 9M18.5 9.5l-9 9" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
- fila:'<svg viewBox="0 0 28 28" width="26" height="26" aria-label="na fila"><circle cx="14" cy="14" r="11.5" fill="none" stroke="#b7bccb" stroke-width="2.5" stroke-dasharray="4 3"/></svg>'
+ pessoa:'<svg viewBox="0 0 48 48" width="50" height="50" aria-hidden="true"><circle cx="24" cy="24" r="21.5" fill="#fff" stroke="#1f2f8a" stroke-width="3"/><circle cx="24" cy="19" r="7.5" fill="#1f2f8a"/><path d="M10.5 37.8c2.7-6.6 7.9-9.8 13.5-9.8s10.8 3.2 13.5 9.8" fill="#1f2f8a"/></svg>',
+ grupo:'<svg viewBox="0 0 56 44" width="58" height="46" aria-hidden="true" fill="#1f2f8a"><circle cx="28" cy="11" r="7.5"/><circle cx="11" cy="16" r="5.8"/><circle cx="45" cy="16" r="5.8"/><path d="M14 41c1-9.5 6.3-15 14-15s13 5.5 14 15z"/><path d="M0 41c.6-7.5 4.3-11.5 10.5-11.5 2.6 0 4.8.7 6.5 2.1-2.5 2.7-4.1 6-4.6 9.4z"/><path d="M56 41c-.6-7.5-4.3-11.5-10.5-11.5-2.6 0-4.8.7-6.5 2.1 2.5 2.7 4.1 6 4.6 9.4z"/></svg>',
+ hub:'<svg viewBox="0 0 48 48" width="50" height="50" aria-hidden="true"><path d="M4 19.5 24 8l20 11.5V42H4z" fill="#1f2f8a"/><rect x="13" y="24" width="22" height="18" rx="1" fill="#fff"/><path d="M15 29h18M15 34h18M15 39h18" stroke="#1f2f8a" stroke-width="2.6"/></svg>',
+ ok:'<svg viewBox="0 0 28 28" width="28" height="28" aria-label="concluído"><circle cx="14" cy="14" r="13" fill="#16a36d"/><path d="M8 14.4l4 4 8-8.6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ div:'<svg viewBox="0 0 28 28" width="28" height="28" aria-label="concluído com divergência"><circle cx="14" cy="14" r="13" fill="#d9921b"/><path d="M14 7.5v8M14 20v.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>',
+ pend:'<svg viewBox="0 0 28 28" width="30" height="30" aria-label="aguardando"><path d="M6.5 3h15M6.5 25h15" stroke="#d9a21b" stroke-width="3.2" stroke-linecap="round"/><path d="M8.5 4.5c0 6 11 6.5 11 9.5s-11 3.5-11 9.5h11c0-6-11-6.5-11-9.5s11-3.5 11-9.5z" fill="none" stroke="#d9a21b" stroke-width="3" stroke-linejoin="round"/><path d="M11.5 7.5h5c-.5 2-2.5 3-2.5 3s-2-1-2.5-3zM10.6 22c1-2.4 5.8-2.4 6.8 0z" fill="#d9a21b"/></svg>',
+ neg:'<svg viewBox="0 0 28 28" width="28" height="28" aria-label="recusado"><circle cx="14" cy="14" r="13" fill="#e10600"/><path d="M9.5 9.5l9 9M18.5 9.5l-9 9" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+ fila:'<svg viewBox="0 0 28 28" width="28" height="28" aria-label="na fila"><circle cx="14" cy="14" r="11.5" fill="none" stroke="#b7bccb" stroke-width="2.5" stroke-dasharray="4 3"/></svg>'
 };
 /* normaliza: só a 1ª etapa não concluída fica "aguardando"; calcula dias parados e quanto cada etapa levou */
 function fxCalc(fases,inicio){
@@ -582,13 +605,13 @@ function fxCalc(fases,inicio){
   return{fases,parou,concluido:!parou,fimEm:prev};
 }
 function fluxoHTML(fx,mini){
-  return `<div class="fx${mini?' fx-mini':''}" role="group" aria-label="Fluxo de assinaturas">${fx.fases.map(f=>`<div class="fx-f"><div class="fx-h">${esc(f.titulo)}</div><div class="fx-e">${f.etapas.map(e=>`<div class="fx-s fx-${e.status}">
+  return `<div class="fx${mini?' fx-mini':''}" role="group" aria-label="Fluxo de assinaturas">${fx.fases.map(f=>`<div class="fx-f"><div class="fx-h${f.etapas.some(e=>e.status==='pend')?' fx-on':''}">${esc(f.titulo)}</div><div class="fx-e">${f.etapas.map(e=>`<div class="fx-s fx-${e.status}">
    <div class="fx-p">${esc(e.papel)}</div>${FXI[e.ico||'pessoa']}${FXI[e.status]}
    <div class="fx-n">${esc((e.status==='ok'||e.status==='neg'||e.status==='div')?(e.nome||e.setor||'—'):(e.setor||e.nome||'—'))}</div>
    ${e.status==='pend'?`<div class="fx-d ${e.dias>=7?'bad':e.dias>=3?'warn':''}">${e.dias?'parado há '+e.dias+' dia'+(e.dias>1?'s':''):'aguardando desde hoje'}</div>`:''}
    ${(e.status==='ok'||e.status==='div'||e.status==='neg')&&e.em?`<div class="fx-t">${fdh(e.em)}</div>`:''}
    ${(e.status==='ok'||e.status==='div')&&e.dur!=null&&!mini?`<div class="fx-l">${e.dur?'levou '+e.dur+' dia'+(e.dur>1?'s':''):'no mesmo dia'}</div>`:''}
-   ${e.nota&&!mini?`<div class="fx-l">${esc(e.nota)}</div>`:''}</div>`).join('')}</div></div>`).join('')}</div>`;
+   ${e.nota&&!mini?`<div class="${/^[A-Z]{2,3}-[A-Z]{0,3}-?\d{4}/.test(e.nota)?'fx-c':'fx-l'}">${esc(e.nota)}</div>`:''}</div>`).join('')}</div></div>`).join('')}</div>`;
 }
 const setorNivel=(n,r)=>/gerente|centro de custo/i.test(n)?'Gerência da obra '+(OB(r.cc).id||''):/CFO|financ/i.test(n)?'Diretoria financeira':/diretor|alçada/i.test(n)?'Diretoria':/contrato/i.test(n)?'Contrato':n;
 const histT=(r,re)=>{const h=[...(r.hist||[])].reverse().find(x=>re.test(x.acao||''));return h||null};
