@@ -2,7 +2,7 @@
 
 Sistema web de compras para construtoras de obras públicas: requisição no canteiro, trava pela planilha orçamentária da licitação (importada em .xlsx), cotação com portal do fornecedor e mapa comparativo (frete + DIFAL), aprovação por alçada, ordem de compra, recebimento pelo XML da NF-e, estoque, contas a pagar, contratos guarda-chuva, medições de empreiteiros e compliance de fornecedores.
 
-- Versão: 1.12.0
+- Versão: 1.12.1
 - `index.html`: o sistema (login Google ou link por e-mail; dados no Supabase, tabelas `c360_*`).
 - `portal.html`: portal do fornecedor (abre pelo link enviado na cotação, sem login).
 - `receber.html`: conferência e recebimento da guia de transporte (link enviado ao recebedor).
@@ -22,6 +22,7 @@ Sistema web de compras para construtoras de obras públicas: requisição no can
 Desenvolvido por DomDevLabs — domdevlabs@gmail.com
 
 ## Novidades v1.12.0
+- Logo da JESBAN nas guias (tela e PDF) e nas requisições das obras JB (v1.12.1).
 - "Hub" passou a se chamar **Galpão** (Almoxarifado Central) em todo o sistema, nos PDFs e nos dados já gravados.
 - Duas empresas: **AG · ÁGABO** e **JB · JESBAN**. Cada obra é de uma empresa, e os números saem com o código dela: pedido `AG-PED-2026-0001`, guia `AG-GT-2026-0001`, requisição `AG-RQ-0001`. A etiqueta da empresa aparece nas listas, no detalhe e no PDF da guia (obras JB saem sem o logo da Ágabo).
 - Fluxo: quem já assinou aparece pelo nome; quem falta aparece só pelo setor (Galpão, Obra AG-02, Diretoria…).

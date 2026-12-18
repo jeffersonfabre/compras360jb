@@ -96,7 +96,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
 .ph-go[hidden]{display:none}.warn-t{color:#9a5b00;font-weight:600}.ph-it.fora{border-style:dashed}.ph-rep{width:100%;min-height:46px;margin-top:8px;font-weight:600}.ph-q .ph-10{font-size:15px;min-width:52px}
 .ph-inst{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#eef1fd;border:1px solid #c9d1f5;border-radius:12px;padding:12px 14px}.ph-inst[hidden]{display:none}.ph-inst small{display:block;color:#3b4670;font-size:13.5px;margin-top:3px}
 .fx{display:flex;border:1.5px solid #2f3440;border-radius:6px;overflow-x:auto;background:#fff;-webkit-overflow-scrolling:touch}.fx-f{flex:1 0 auto;display:flex;flex-direction:column}.fx-f+.fx-f{border-left:1.5px solid #2f3440}.fx-h{text-align:center;font-size:13px;color:#1f2a8a;padding:3px 10px;border-bottom:1.5px solid #2f3440;white-space:nowrap}.fx-e{display:flex;justify-content:space-around;flex:1}.fx-s{width:150px;flex:none;padding:8px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}.fx-p{font-size:12.5px;color:#1f2a8a;min-height:16px}.fx-n{font-size:12.5px;color:#1f2a8a;font-weight:600;line-height:1.25}.fx-t{font-size:12px;color:#1f2a8a}.fx-l{font-size:11.5px;color:var(--mute)}.fx-d{font-size:12px;font-weight:700;color:#1f2a8a;background:#eef1fd;border-radius:999px;padding:2px 8px}.fx-d.warn{background:#fff1d6;color:#8a5200}.fx-d.bad{background:#fde3e2;color:#b00400}.fx-fila{opacity:.55}.fx-mini .fx-s{width:118px;padding:6px 4px 8px;gap:3px}.fx-mini svg{transform:scale(.85)}.fx-mini .fx-p,.fx-mini .fx-n{font-size:11.5px}.ph-fx{width:100%}.ph-fx summary{cursor:pointer;color:var(--blue);font-weight:600;padding:4px 0}
-.tag.emp{font-weight:800;letter-spacing:.3px}.tag.emp-AG{background:#e8ebfb;color:#00139e}.tag.emp-JB{background:#e7f6ee;color:#0b6b3a}
+.emp-logo{height:34px;width:auto;vertical-align:middle;margin-right:6px;background:#fff;border-radius:6px;padding:2px 4px}.tag.emp{font-weight:800;letter-spacing:.3px}.tag.emp-AG{background:#e8ebfb;color:#00139e}.tag.emp-JB{background:#e7f6ee;color:#0b6b3a}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -108,7 +108,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div><b>Compras<span class="n360">360</span>JB</b><small>Suprimentos de obra</small></div>
   </div>
   <nav id="nav"></nav>
-  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.12.0</div>
+  <div class="credit"><a class="dev" href="mailto:domdevlabs@gmail.com" title="DomDevLabs"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="20" height="19"><span>Desenvolvido por <b>DomDevLabs</b></span></a>domdevlabs@gmail.com · v1.12.1</div>
 </aside>
 <main>
   <div class="top">
@@ -116,7 +116,7 @@ footer{padding:0 clamp(16px,3vw,32px) 30px;color:var(--mute);font-size:12px}
     <div class="who"><span id="net" class="pill"></span><span id="melbl">Usando como</span><select id="me" aria-label="Usuário atual" style="width:auto"></select><button id="sair" class="g" style="display:none">Sair</button></div>
   </div>
   <div class="wrap" id="view"></div>
-  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.12.0 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
+  <footer><span class="devf"><img src="logo-domdevlabs.png" alt="DomDevLabs" width="22" height="21"> Desenvolvido por DomDevLabs · domdevlabs@gmail.com</span> · Compras360JB v1.12.1 · <span id="ft-modo">Dados de demonstração salvos só neste navegador.</span> DIFAL em simulação simplificada (alíquota interestadual de 12%).</footer>
 </main>
 </div>
 <dialog id="dlg"><form method="dialog" id="dlgf"><div class="mh"><h2 id="mt"></h2><button value="x" class="g" aria-label="Fechar">✕</button></div><div class="mb" id="mbody"></div><div class="mf" id="mfoot"></div></form></dialog>
@@ -205,6 +205,8 @@ const curStep=r=>r.aprov.find(s=>s.status==='pendente');
 const EMPRESAS={AG:'ÁGABO',JB:'JESBAN'};
 const empDe=id=>/^JB/i.test(String(id||''))?'JB':'AG';
 const empObra=id=>{if(!id||id==='HUB')return'';const o=(S.obras||[]).find(x=>x.id===id);return(o&&o.empresa)||empDe(id)};
+const EMPLOGO={AG:'logo-agabo.png',JB:'logo-jesban.png'};
+const empLogo=e=>EMPLOGO[e]?`<img class="emp-logo" src="${EMPLOGO[e]}" alt="${esc(EMPRESAS[e]||e)}" height="34">`:'';
 const empTag=e=>e?`<span class="tag emp emp-${e}" title="${esc(EMPRESAS[e]||e)}">${e} · ${esc(EMPRESAS[e]||e)}</span>`:'';
 const numDoc=(e,tipo,lista,ano)=>{e=e||'AG';const pre=e+'-'+tipo+'-'+(ano?today().slice(0,4)+'-':''),re=new RegExp('^'+pre.replace(/-/g,'\\-')+'(\\d+)');return pre+String(nextN(lista,re)).padStart(4,'0')};
 function novaReq(d){
@@ -692,7 +694,7 @@ function detalhe(id){
   const best=r.itens.map((_,k)=>Math.min(...resp.map(f=>lastProp(r,f).precos[k])));
   const tots=resp.map(f=>custo(r,lastProp(r,f))),bestT=Math.min(...tots);
   const st=curStep(r),cts=r.itens.length===1&&['aberta','cotacao'].includes(r.status)?ctPara(r.itens[0].desc):[];
-  return `<div class="panel"><div class="ph"><div><a href="#requisicoes" class="muted">← Requisições</a><h2 style="margin-top:6px">${r.num} · ${esc(r.titulo)} ${empTag((r.empresa||empObra(r.cc)||'AG'))} ${r.emerg?tag('Emergencial','bad'):''}</h2><div class="muted">${esc(o.nome)} (${esc(r.cc)}) · etapa ${esc(r.etapa)} · ${esc(U(r.solic).nome)} · urgência ${esc(r.urg)} · aberta ${fd(r.criada)} · destino: ${r.destino==='central'?'Galpão':'aplicação direta na obra'}</div></div>${pill(r.status)}</div>
+  return `<div class="panel"><div class="ph"><div><a href="#requisicoes" class="muted">← Requisições</a><h2 style="margin-top:6px">${empLogo((r.empresa||empObra(r.cc)||'AG'))} ${r.num} · ${esc(r.titulo)} ${empTag((r.empresa||empObra(r.cc)||'AG'))} ${r.emerg?tag('Emergencial','bad'):''}</h2><div class="muted">${esc(o.nome)} (${esc(r.cc)}) · etapa ${esc(r.etapa)} · ${esc(U(r.solic).nome)} · urgência ${esc(r.urg)} · aberta ${fd(r.criada)} · destino: ${r.destino==='central'?'Galpão':'aplicação direta na obra'}</div></div>${pill(r.status)}</div>
    <div class="track">${steps.map((s,i)=>`<div class="${i<idx?'done':i===idx?'cur':''}">${s}</div>`).join('')}</div>
    ${painelFluxo('req',r)}
    <p class="muted" style="margin:10px 0 6px">${esc(r.just)}</p>
@@ -918,7 +920,7 @@ function detalheGT(id){
   const ch=cadeia(g),rc=g.recebimento,lb=g.liberacao;
   const insOf=it=>INS(it.ins)||{};
   const sobra=['recebida','recebida_divergencia'].includes(g.status)&&g.destino!=='HUB'&&g.itens.some(it=>saldoEm(g.destinoNome,it.desc)>0);
-  return `<div class="panel"><div class="ph"><div><a href="#guias" class="muted">&lt; Guias de transporte</a><h2 style="margin-top:6px">Guia de transporte ${esc(g.num)} ${empTag((g.empresa||empObra(g.destino==='HUB'?g.origem:g.destino)||'AG'))}</h2><div class="muted">Emitida em ${fd(g.criada||'')} por ${esc(U(g.criadoPor).nome)}${g.previsao?' · previsão de entrega '+fd(g.previsao):''}${g.veiculo?' · veículo '+esc(g.veiculo):''}${g.motorista?' · motorista '+esc(g.motorista):''}</div></div>${tag(GST[g.status]||g.status,GCOL[g.status])}</div>
+  return `<div class="panel"><div class="ph"><div><a href="#guias" class="muted">&lt; Guias de transporte</a><h2 style="margin-top:6px">${empLogo((g.empresa||empObra(g.destino==='HUB'?g.origem:g.destino)||'AG'))} Guia de transporte ${esc(g.num)} ${empTag((g.empresa||empObra(g.destino==='HUB'?g.origem:g.destino)||'AG'))}</h2><div class="muted">Emitida em ${fd(g.criada||'')} por ${esc(U(g.criadoPor).nome)}${g.previsao?' · previsão de entrega '+fd(g.previsao):''}${g.veiculo?' · veículo '+esc(g.veiculo):''}${g.motorista?' · motorista '+esc(g.motorista):''}</div></div>${tag(GST[g.status]||g.status,GCOL[g.status])}</div>
    ${painelFluxo('gt',g)}<div class="chain" style="margin:6px 0 10px">${ch.map((x,i)=>`${i?'<span style="background:none">&gt;</span>':''}<span style="${x.id===g.id?'background:var(--blue);color:#fff':''}">${i===0?esc(x.origemNome)+' &gt; ':''}${esc(x.destinoNome)} <small>(${esc(x.num)})</small></span>`).join('')}</div>
    ${g.obs?`<p class="muted" style="margin:0 0 8px">${esc(g.obs)}</p>`:''}
    <div class="scroll"><table><thead><tr><th>Segmento</th><th>Descrição padronizada</th><th>Un</th><th>Etapa da obra</th><th class="n">Quantidade</th><th class="n">Recebido</th><th>Conferido</th></tr></thead><tbody>
@@ -1012,13 +1014,14 @@ async function pdfGuia(g){
     if(!window.qrcode)await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js');
   }catch(e){return toast('Não consegui carregar o gerador de PDF. Verifique a internet.')}
   const img=async u=>{try{const r=await fetch(u);if(!r.ok)return null;const b=await r.blob();return await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)})}catch(e){return null}};
-  let[agabo,dev]=await Promise.all([img('logo-agabo.png'),img('logo-domdevlabs.png')]);
+  const EMPL=g.empresa||empObra(g.destino==='HUB'?g.origem:g.destino)||'AG';
+  let[agabo,dev]=await Promise.all([img(EMPL==='JB'?'logo-jesban.png':'logo-agabo.png'),img('logo-domdevlabs.png')]);
   const{jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'}),W=210,AZ=[0,19,158],VM=[225,6,0];
   const lb=g.liberacao,rc=g.recebimento;
   d.setFillColor(...AZ);d.rect(0,0,W,26,'F');d.setFillColor(...VM);d.rect(0,26,W,1.6,'F');
-  const EMPG0=g.empresa||empObra(g.destino==='HUB'?g.origem:g.destino)||'AG';if(EMPG0!=='AG')agabo=null;if(agabo){d.setFillColor(255,255,255);d.roundedRect(10,4,26,18,2,2,'F');d.addImage(agabo,'PNG',11.5,4.8,23,16.4)}
+  if(agabo){d.setFillColor(255,255,255);d.roundedRect(10,4,26,18,2,2,'F');if(EMPL==='JB')d.addImage(agabo,'PNG',11.5,5.9,23,14.1);else d.addImage(agabo,'PNG',11.5,4.8,23,16.4)}
   d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(15);d.text('GUIA DE TRANSPORTE DE MATERIAIS',agabo?40:12,12);
-  d.setFont('helvetica','normal');d.setFontSize(9);const EMPG=g.empresa||empObra(g.destino==='HUB'?g.origem:g.destino)||'AG';d.text(`Empresa ${EMPG} · ${EMPRESAS[EMPG]||''} · Compras360JB`,agabo&&EMPG==='AG'?40:12,18);
+  d.setFont('helvetica','normal');d.setFontSize(9);const EMPG=g.empresa||empObra(g.destino==='HUB'?g.origem:g.destino)||'AG';d.text(`Empresa ${EMPG} · ${EMPRESAS[EMPG]||''} · Compras360JB`,agabo?40:12,18);
   d.setFont('helvetica','bold');d.setFontSize(14);d.text(g.num,W-12,12,{align:'right'});d.setFont('helvetica','normal');d.setFontSize(9);d.text((GST[g.status]||g.status).toUpperCase(),W-12,18,{align:'right'});
   d.setTextColor(15,23,48);
   const info=[['Empresa',(g.empresa||EMPG)+' · '+(EMPRESAS[g.empresa||EMPG]||'')],['Emissão',fd(g.criada||'')],['Origem',g.origemNome],['Destino',g.destinoNome],['Previsão de entrega',g.previsao?fd(g.previsao):'—'],['Veículo / placa',g.veiculo||'—'],['Motorista',g.motorista||'—'],['Autorizado por',U(g.autorizador).nome],['Recebedor',(g.recebedor?.nome||'')+(g.recebedor?.email?' ('+g.recebedor.email+')':'')]];
